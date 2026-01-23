@@ -98,8 +98,9 @@ class _IndicesListPageState extends State<IndicesListPage> {
     final time = "$h12:$mm$ap";
 
     // if only date in api
-    if (dt.hour == 0 && dt.minute == 0 && dt.second == 0)
+    if (dt.hour == 0 && dt.minute == 0 && dt.second == 0) {
       return "$day $mon $yr";
+    }
     return "$day $mon $yr $time";
   }
 
@@ -126,9 +127,7 @@ class _IndicesListPageState extends State<IndicesListPage> {
       "name": name,
       "price": last != null ? _n2(last) : "--",
       "changeAbs": changeAbs != null ? _n2(changeAbs.abs()) : null,
-      "changePct": changePct != null
-          ? changePct.abs().toStringAsFixed(2)
-          : null,
+      "changePct": changePct?.abs().toStringAsFixed(2),
       "up": up,
       "date": dateStr,
     };

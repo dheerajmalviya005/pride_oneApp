@@ -11,8 +11,25 @@ class UserService {
     return Map<String, dynamic>.from(res.data);
   }
 
-  Future<Map<String, dynamic>> getLatestResultCalendar() async {
-    final res = await ApiClient.dio.get("result-calendar/latest");
+  Future<Map<String, dynamic>> getLatestResultCalendar({
+    int skip = 0,
+    int limit = 20,
+  }) async {
+    final res = await ApiClient.dio.get(
+      "result-calendar/latest",
+      queryParameters: {"skip": skip, "limit": limit},
+    );
+    return Map<String, dynamic>.from(res.data);
+  }
+
+  Future<Map<String, dynamic>> getPreopenMovers({
+    String index = "NIFTY50",
+    int limit = 50,
+  }) async {
+    final res = await ApiClient.dio.get(
+      "preopen-movers/",
+      queryParameters: {"index": index, "limit": limit},
+    );
     return Map<String, dynamic>.from(res.data);
   }
 

@@ -20,6 +20,7 @@ import '../menu/side_menu_all_screen/corporate_actions_screen.dart';
 import '../menu/side_menu_all_screen/ipo_analytics_screen.dart';
 import '../menu/side_menu_all_screen/calendar_screen.dart';
 import '../screens/markets/market_events_subscreens/indices_list_page.dart';
+import '../screens/markets/market_events_subscreens/top_gainers_losers_screen.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -44,6 +45,8 @@ class AppRoutes {
   static const ipoAnalytics = "/ipo_analytics";
   static const corporateCalendar = "/corp_calendar";
   static const indicesListPage = "/indices_list_page";
+  static const topGainersLosers = "/top_gainers_losers";
+
   static Map<String, WidgetBuilder> get routes => {
     splash: (_) => const SplashScreen(),
     login: (_) => const LoginScreen(),
@@ -65,5 +68,6 @@ class AppRoutes {
     ipoAnalytics: (_) => const IpoAnalyticsScreen(),
     corporateCalendar: (_) => const CalendarScreen(),
     indicesListPage: (_) => const IndicesListPage(),
+    topGainersLosers: (_) => const TopGainersLosersScreen(),
   };
 }

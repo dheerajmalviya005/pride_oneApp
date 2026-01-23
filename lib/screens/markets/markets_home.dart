@@ -8,14 +8,15 @@ import '../../core/constants/colors.dart';
 import '../../widgets/app_scaffold.dart';
 import '../../widgets/loader.dart';
 import '../../../services/user_service.dart';
+import '../../menu/side_menu_all_screen/calendar_screen.dart';
+import '../../app/routes.dart';
 
 // ✅ calendar components + model (needed for items)
 import '../../menu/side_menu_all_screen/calendar_component/today_events.dart';
 import '../../menu/side_menu_all_screen/calendar_component/upcoming_events.dart';
-import '../../menu/side_menu_all_screen/calendar_component/past_events.dart';
 import '../../menu/side_menu_all_screen/calendar_component/calendar_models.dart';
 
-import 'market_events_subscreens/ipo_card.dart';
+import '../../menu/side_menu_all_screen/ipo_analytics_screen.dart';
 import 'market_events_subscreens/ofs.dart';
 
 class MarketsHome extends StatefulWidget {
@@ -37,8 +38,8 @@ class _MarketsHomeState extends State<MarketsHome> {
     "OFS",
   ];
 
-  // Events sub tabs
-  static const List<String> _eventTabs = ["Today", "Upcoming", "Past"];
+  // ✅ Events sub tabs (PAST removed)
+  static const List<String> _eventTabs = ["Today", "Upcoming"];
 
   String activeTopTab = "Indices";
   String activeEventTab = "Upcoming";
@@ -335,21 +336,25 @@ class _MarketsHomeState extends State<MarketsHome> {
     return months[month - 1];
   }
 
+  // ✅ Today -> only 5 items
   List<ResultCalendarItem> _getTodayEventItems() {
     final today = DateTime.now();
     final todayStr = "${today.day} ${_getMonthAbbreviation(today.month)}";
 
-    return _eventItems.where((item) {
+    final list = _eventItems.where((item) {
       final d = item.date;
       if (d == null) return false;
       return d.contains(todayStr);
     }).toList();
+
+    return list.take(5).toList();
   }
 
+  // ✅ Upcoming -> only 5 items
   List<ResultCalendarItem> _getUpcomingEventItems() {
     final today = DateTime.now();
 
-    return _eventItems.where((item) {
+    final list = _eventItems.where((item) {
       final d = item.date;
       if (d == null) return false;
 
@@ -360,22 +365,8 @@ class _MarketsHomeState extends State<MarketsHome> {
       }
       return false;
     }).toList();
-  }
 
-  List<ResultCalendarItem> _getPastEventItems() {
-    final today = DateTime.now();
-
-    return _eventItems.where((item) {
-      final d = item.date;
-      if (d == null) return false;
-
-      final dayMatch = RegExp(r'(\d+)').firstMatch(d);
-      if (dayMatch != null) {
-        final day = int.tryParse(dayMatch.group(1) ?? '');
-        if (day != null && day < today.day) return true;
-      }
-      return false;
-    }).toList();
+    return list.take(5).toList();
   }
 
   Widget _eventsLoader() {
@@ -417,6 +408,7 @@ class _MarketsHomeState extends State<MarketsHome> {
     );
   }
 
+  // ✅ Past tab removed, PastEvents removed
   Widget _eventContent() {
     if (_loadingEvents) return _eventsLoader();
     if (_eventsErr.isNotEmpty) return _eventsErrorBox();
@@ -424,10 +416,8 @@ class _MarketsHomeState extends State<MarketsHome> {
     if (activeEventTab == "Today") {
       return TodayEvents(items: _getTodayEventItems());
     }
-    if (activeEventTab == "Upcoming") {
-      return UpcomingEvents(items: _getUpcomingEventItems());
-    }
-    return PastEvents(items: _getPastEventItems());
+    // default Upcoming
+    return UpcomingEvents(items: _getUpcomingEventItems());
   }
 
   // ===================== EXISTING =====================
@@ -787,7 +777,17 @@ class _MarketsHomeState extends State<MarketsHome> {
                             final item = screeners[i];
                             return _ScreenerCard(
                               title: item["title"] ?? "",
-                              onTap: () {},
+                              onTap: () {
+                                final id = item["id"];
+
+                                if (id == "1") {
+                                  Navigator.pushNamed(
+                                    context,
+                                    AppRoutes.topGainersLosers,
+                                  );
+                                  return;
+                                }
+                              },
                               brand: brand,
                               border: border,
                               card: card,
@@ -803,7 +803,14 @@ class _MarketsHomeState extends State<MarketsHome> {
                         _SectionHeader(
                           title: "Events",
                           showViewAll: true,
-                          onViewAll: () {},
+                          onViewAll: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => CalendarScreen(),
+                              ),
+                            );
+                          },
                         ),
                         const SizedBox(height: 8),
 
@@ -860,10 +867,21 @@ class _MarketsHomeState extends State<MarketsHome> {
                         _SectionHeader(
                           title: "IPO",
                           showViewAll: true,
-                          onViewAll: () {},
+                          onViewAll: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const IpoAnalyticsScreen(),
+                              ),
+                            );
+                          },
                         ),
                         const SizedBox(height: 8),
-                        const IpoCardWidget(),
+                        const IpoAnalyticsMini(
+                          limit: 5,
+                          section: "upcoming", // ya "current" / "listed"
+                        ),
 
                         const SizedBox(height: 14),
 

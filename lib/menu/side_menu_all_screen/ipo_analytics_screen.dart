@@ -1114,3 +1114,168 @@ class _FilterOptionTile extends StatelessWidget {
     );
   }
 }
+
+// ✅ MINI / INLINE IPO LIST (for MarketsHome)
+class IpoAnalyticsMini extends StatefulWidget {
+  final int limit; // show only N items
+  final String section; // "current" | "upcoming" | "listed"
+  final bool showTitle; // optional
+
+  const IpoAnalyticsMini({
+    super.key,
+    this.limit = 5,
+    this.section = "upcoming",
+    this.showTitle = false,
+  });
+
+  @override
+  State<IpoAnalyticsMini> createState() => _IpoAnalyticsMiniState();
+}
+
+class _IpoAnalyticsMiniState extends State<IpoAnalyticsMini> {
+  bool _loading = true;
+  String _err = "";
+  List<IpoApiItem> _items = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetch();
+  }
+
+  Future<void> _fetch() async {
+    try {
+      setState(() {
+        _loading = true;
+        _err = "";
+      });
+
+      final service = UserService();
+      final json = await service.getLatestIpos(section: widget.section);
+
+      final dataObj = (json["data"] is Map)
+          ? Map<String, dynamic>.from(json["data"])
+          : {};
+
+      final List list = (dataObj["data"] as List?) ?? [];
+
+      final items = list
+          .map((e) => IpoApiItem.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+
+      if (!mounted) return;
+
+      setState(() {
+        _items = items.take(widget.limit).toList(); // ✅ LIMIT HERE
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _err = e.toString();
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = AppColors.primary;
+    final text = AppColors.text(context);
+    final subText = AppColors.textMuted(context);
+    final card = AppColors.card(context);
+
+    if (_loading) {
+      return Column(
+        children: const [
+          SkeletonCard(),
+          SizedBox(height: 12),
+          SkeletonCard(),
+          SizedBox(height: 12),
+          SkeletonCard(),
+        ],
+      );
+    }
+
+    if (_err.isNotEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: card,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFFFEECC), width: 1.5),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                "Error: $_err",
+                style: TextStyle(color: text, fontWeight: FontWeight.w700),
+              ),
+            ),
+            InkWell(
+              onTap: _fetch,
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: brand,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Text(
+                  "Retry",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_items.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(
+          "No IPOs found",
+          style: TextStyle(color: subText, fontWeight: FontWeight.w700),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.showTitle) ...[
+          Text(
+            "IPO (Top ${widget.limit})",
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: text,
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        ..._items.map(
+          (it) => Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _IpoAccordionCard(
+              item: it,
+              brand: brand,
+              text: text,
+              subText: subText,
+              card: card,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

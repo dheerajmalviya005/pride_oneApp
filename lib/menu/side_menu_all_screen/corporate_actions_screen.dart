@@ -582,12 +582,12 @@
 //   bool shouldRepaint(covariant _SparkPainter oldDelegate) =>
 //       oldDelegate.data != data || oldDelegate.activeIndex != activeIndex;
 // }
+
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../core/constants/app_icons.dart';
 import '../../core/constants/colors.dart';
 import '../../core/constants/assets.dart';
 import '../../widgets/app_scaffold.dart';
