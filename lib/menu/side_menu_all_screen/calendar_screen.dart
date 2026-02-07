@@ -178,9 +178,6 @@
 //   }
 // }
 
-
-
-
 import 'package:flutter/material.dart';
 
 import '../../widgets/app_scaffold.dart';
@@ -256,10 +253,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
       final skip = reset ? 0 : _items.length;
 
-      final res = await UserService().getLatestResultCalendar(
-        skip: skip,
-        limit: _limit,
-      );
+      final res = await UserService().getLatestResultCalendar(skip: skip, limit: _limit);
 
       if (!res.containsKey('data')) {
         throw Exception("No 'data' key in response");
@@ -352,20 +346,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   String _getMonthAbbreviation(int month) {
-    const months = [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ];
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     return months[month - 1];
   }
 
@@ -400,13 +381,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 18),
       child: Center(
-        child: _loadingMore
-            ? const SizedBox(
-                height: 26,
-                width: 26,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : const SizedBox(height: 26, width: 26), // reserve space
+        child: _loadingMore ? const SizedBox(height: 26, width: 26, child: CircularProgressIndicator(strokeWidth: 2)) : const SizedBox(height: 26, width: 26), // reserve space
       ),
     );
   }
@@ -426,11 +401,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           const SizedBox(height: 10),
           const Text(
             "Error Loading Data",
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Colors.red,
-            ),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.red),
           ),
           const SizedBox(height: 5),
           Text(
@@ -441,9 +412,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           const SizedBox(height: 10),
           ElevatedButton(
             onPressed: () => _loadData(reset: true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: CalendarColors.brand,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: CalendarColors.brand),
             child: const Text("Retry", style: TextStyle(color: Colors.white)),
           ),
         ],
@@ -464,7 +433,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
     return AppScaffold(
       title: "Calendar",
-      menuKey: "calendar",
+      menuKey: "corp_calendar",
       child: RefreshIndicator(
         onRefresh: _onRefresh,
         child: CustomScrollView(
@@ -479,11 +448,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   children: [
                     const Text(
                       "Calendar",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: CalendarColors.text,
-                      ),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: CalendarColors.text),
                     ),
                     const SizedBox(height: 10),
 
@@ -492,10 +457,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       decoration: BoxDecoration(
                         color: CalendarColors.white,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: CalendarColors.border,
-                          width: 2,
-                        ),
+                        border: Border.all(color: CalendarColors.border, width: 2),
                       ),
                       child: Row(
                         children: List.generate(summary.length, (i) {
@@ -503,36 +465,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           final isLast = i == summary.length - 1;
                           return Expanded(
                             child: Container(
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 12),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
                               decoration: BoxDecoration(
-                                border: !isLast
-                                    ? const Border(
-                                        right: BorderSide(
-                                          color: CalendarColors.border,
-                                          width: 1,
-                                        ),
-                                      )
-                                    : null,
+                                border: !isLast ? const Border(right: BorderSide(color: CalendarColors.border, width: 1)) : null,
                               ),
                               child: Column(
                                 children: [
                                   Text(
                                     _loading ? "..." : "${s["value"]}",
-                                    style: const TextStyle(
-                                      fontSize: 25,
-                                      fontWeight: FontWeight.w500,
-                                      color: CalendarColors.text,
-                                    ),
+                                    style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w500, color: CalendarColors.text),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     "${s["label"]}",
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      color: CalendarColors.subText,
-                                    ),
+                                    style: const TextStyle(fontSize: 13, color: CalendarColors.subText),
                                   ),
                                 ],
                               ),
@@ -549,10 +496,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: const Color(0xFFFFEECC),
-                          width: 1,
-                        ),
+                        border: Border.all(color: const Color(0xFFFFEECC), width: 1),
                       ),
                       child: Row(
                         children: CalendarTabs.items.map((t) {
@@ -562,38 +506,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               borderRadius: BorderRadius.circular(12),
                               onTap: () {
                                 setState(() => tab = t);
-                                _scroll.animateTo(
-                                  0,
-                                  duration: const Duration(milliseconds: 250),
-                                  curve: Curves.easeOut,
-                                );
+                                _scroll.animateTo(0, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
                               },
                               child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 10,
-                                ),
+                                padding: const EdgeInsets.symmetric(vertical: 10),
                                 decoration: BoxDecoration(
-                                  color: active
-                                      ? CalendarColors.brandSoft
-                                      : Colors.transparent,
+                                  color: active ? CalendarColors.brandSoft : Colors.transparent,
                                   borderRadius: BorderRadius.circular(12),
-                                  border: active
-                                      ? Border.all(
-                                          color: CalendarColors.border,
-                                          width: 1,
-                                        )
-                                      : null,
+                                  border: active ? Border.all(color: CalendarColors.border, width: 1) : null,
                                 ),
                                 child: Center(
                                   child: Text(
                                     t,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w800,
-                                      color: active
-                                          ? CalendarColors.text
-                                          : Colors.black,
-                                    ),
+                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: active ? CalendarColors.text : Colors.black),
                                   ),
                                 ),
                               ),
@@ -607,11 +532,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
                     Text(
                       tab,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: CalendarColors.text,
-                      ),
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: CalendarColors.text),
                     ),
                     const SizedBox(height: 8),
 
@@ -625,35 +546,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             decoration: BoxDecoration(
                               color: CalendarColors.white,
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: CalendarColors.border,
-                                width: 2,
-                              ),
+                              border: Border.all(color: CalendarColors.border, width: 2),
                             ),
                             child: Row(
                               children: [
                                 SkeletonCircle(size: 42),
                                 const SizedBox(width: 12),
                                 Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      SkeletonLine(height: 14, width: 160),
-                                      const SizedBox(height: 8),
-                                      SkeletonLine(height: 10, width: 110),
-                                    ],
-                                  ),
+                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SkeletonLine(height: 14, width: 160), const SizedBox(height: 8), SkeletonLine(height: 10, width: 110)]),
                                 ),
                                 const SizedBox(width: 10),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    SkeletonLine(height: 14, width: 60),
-                                    const SizedBox(height: 4),
-                                    SkeletonLine(height: 10, width: 40),
-                                  ],
-                                ),
+                                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [SkeletonLine(height: 14, width: 60), const SizedBox(height: 4), SkeletonLine(height: 10, width: 40)]),
                               ],
                             ),
                           ),
@@ -667,22 +570,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         decoration: BoxDecoration(
                           color: CalendarColors.white,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: CalendarColors.border,
-                            width: 2,
-                          ),
+                          border: Border.all(color: CalendarColors.border, width: 2),
                         ),
                         child: Center(
                           child: Text(
                             tab == "Today"
                                 ? "No events for Today."
                                 : tab == "Upcoming"
-                                    ? "No upcoming events."
-                                    : "No past events.",
-                            style: TextStyle(
-                              color: CalendarColors.subText,
-                              fontWeight: FontWeight.w800,
-                            ),
+                                ? "No upcoming events."
+                                : "No past events.",
+                            style: TextStyle(color: CalendarColors.subText, fontWeight: FontWeight.w800),
                           ),
                         ),
                       ),
@@ -696,29 +593,22 @@ class _CalendarScreenState extends State<CalendarScreen> {
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      // bottom loader row
-                      if (index == list.length) return _buildBottomLoader();
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    // bottom loader row
+                    if (index == list.length) return _buildBottomLoader();
 
-                      // ✅ VERY IMPORTANT: auto-load when last visible item builds
-                      if (index == list.length - 1) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          _loadMore();
-                        });
-                      }
+                    // ✅ VERY IMPORTANT: auto-load when last visible item builds
+                    if (index == list.length - 1) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        _loadMore();
+                      });
+                    }
 
-                      final item = list[index];
-                      final itemMap = _toItemMap(item);
+                    final item = list[index];
+                    final itemMap = _toItemMap(item);
 
-                      return CorporateCalendarMain(
-                        item: itemMap,
-                        index: index,
-                        isLast: index == list.length - 1,
-                      );
-                    },
-                    childCount: list.length + 1,
-                  ),
+                    return CorporateCalendarMain(item: itemMap, index: index, isLast: index == list.length - 1);
+                  }, childCount: list.length + 1),
                 ),
               ),
 
@@ -733,4 +623,3 @@ class _CalendarScreenState extends State<CalendarScreen> {
 class CalendarTabs {
   static const List<String> items = ["Today", "Upcoming", "Past"];
 }
-

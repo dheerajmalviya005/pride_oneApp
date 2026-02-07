@@ -38,7 +38,16 @@ dependencies:
   flutter_svg: ^2.0.10
   dio: ^5.7.0
   cached_network_image: ^3.3.0
-
+  intl: ^0.19.0
+  image_picker: ^1.0.7
+  permission_handler: ^11.3.1
+  syncfusion_flutter_charts: ^26.1.41
+  screenshot: ^3.0.0
+  share_plus: ^10.0.2
+  path_provider: ^2.1.4
+  webview_flutter: ^4.7.0
+  file_picker: ^8.0.0
+  
 dev_dependencies:
   flutter_test:
     sdk: flutter

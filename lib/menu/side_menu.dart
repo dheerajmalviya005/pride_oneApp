@@ -8,20 +8,15 @@ class SideMenu extends StatefulWidget {
   final SideMenuController controller;
   final List<MenuItemModel> items;
 
-  const SideMenu({
-    super.key,
-    required this.controller,
-    this.items = MENU_ITEMS,
-  });
+  const SideMenu({super.key, required this.controller, this.items = MENU_ITEMS});
 
   @override
   State<SideMenu> createState() => _SideMenuState();
 }
 
-class _SideMenuState extends State<SideMenu>
-    with SingleTickerProviderStateMixin {
+class _SideMenuState extends State<SideMenu> with SingleTickerProviderStateMixin {
   late final AnimationController _ac;
-  late final Animation<double> _slide; // 0..1
+  late final Animation<double> _slide;
   bool _showMore = false;
 
   double get _menuW {
@@ -34,10 +29,7 @@ class _SideMenuState extends State<SideMenu>
   @override
   void initState() {
     super.initState();
-    _ac = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 260),
-    );
+    _ac = AnimationController(vsync: this, duration: const Duration(milliseconds: 260));
     _slide = CurvedAnimation(parent: _ac, curve: Curves.easeOutCubic);
 
     widget.controller.addListener(_syncWithController);
@@ -66,27 +58,17 @@ class _SideMenuState extends State<SideMenu>
       builder: (_) {
         return Dialog(
           backgroundColor: AppColors.card(context),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  AppIcons.featherTrash2,
-                  size: 28,
-                  color: AppColors.danger(context),
-                ),
+                Icon(AppIcons.featherTrash2, size: 28, color: AppColors.danger(context)),
                 const SizedBox(height: 10),
                 Text(
                   "Delete Account?",
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.text(context),
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.text(context)),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -104,21 +86,14 @@ class _SideMenuState extends State<SideMenu>
                           side: BorderSide(color: AppColors.border(context)),
                           shape: const StadiumBorder(),
                         ),
-                        child: Text(
-                          "Cancel",
-                          style: TextStyle(color: AppColors.text(context)),
-                        ),
+                        child: Text("Cancel", style: TextStyle(color: AppColors.text(context))),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () => Navigator.pop(context, true),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.danger(context),
-                          shape: const StadiumBorder(),
-                          elevation: 0,
-                        ),
+                        style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger(context), shape: const StadiumBorder(), elevation: 0),
                         child: const Text("Delete"),
                       ),
                     ),
@@ -160,9 +135,7 @@ class _SideMenuState extends State<SideMenu>
     final lastItem = items.isNotEmpty ? items.last : null;
 
     final mainItems = items.where((e) => e.key != "delete").toList();
-    final childItems = items
-        .where((e) => MORE_CHILD_KEYS.contains(e.key))
-        .toList();
+    final childItems = items.where((e) => MORE_CHILD_KEYS.contains(e.key)).toList();
 
     final scrim = AnimatedBuilder(
       animation: _slide,
@@ -171,9 +144,7 @@ class _SideMenuState extends State<SideMenu>
         if (v == 0) return const SizedBox.shrink();
         return GestureDetector(
           onTap: widget.controller.close,
-          child: Container(
-            color: Color.lerp(Colors.transparent, const Color(0x59000000), v),
-          ),
+          child: Container(color: Color.lerp(Colors.transparent, const Color(0x59000000), v)),
         );
       },
     );
@@ -205,22 +176,9 @@ class _SideMenuState extends State<SideMenu>
               height: double.infinity,
               decoration: BoxDecoration(
                 color: AppColors.surface(context),
-                borderRadius: const BorderRadius.only(
-                  topRight: Radius.circular(10),
-                ),
-                border: Border(
-                  right: BorderSide(
-                    color: AppColors.border(context),
-                    width: 0.5,
-                  ),
-                ),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x33000000),
-                    blurRadius: 12,
-                    offset: Offset(0, 6),
-                  ),
-                ],
+                borderRadius: const BorderRadius.only(topRight: Radius.circular(10)),
+                border: Border(right: BorderSide(color: AppColors.border(context), width: 0.5)),
+                boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 6))],
               ),
               child: Column(
                 children: [
@@ -228,42 +186,26 @@ class _SideMenuState extends State<SideMenu>
                   Container(
                     decoration: const BoxDecoration(
                       color: AppColors.primary,
-                      borderRadius: BorderRadius.only(
-                        topRight: Radius.circular(10),
-                      ),
+                      borderRadius: BorderRadius.only(topRight: Radius.circular(10)),
                     ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     child: Row(
                       children: [
                         Container(
                           width: 34,
                           height: 34,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: AppColors.white,
-                            borderRadius: BorderRadius.circular(17),
-                          ),
+                          decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(17)),
                           child: const Text(
                             "M",
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 12,
-                              color: AppColors.primary,
-                            ),
+                            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: AppColors.primary),
                           ),
                         ),
                         const SizedBox(width: 8),
                         const Expanded(
                           child: Text(
                             "Menu",
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.white,
-                            ),
+                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.white),
                           ),
                         ),
                         InkWell(
@@ -271,11 +213,7 @@ class _SideMenuState extends State<SideMenu>
                           borderRadius: BorderRadius.circular(18),
                           child: const Padding(
                             padding: EdgeInsets.all(4),
-                            child: Icon(
-                              AppIcons.entypoChevronRight,
-                              size: 52,
-                              color: AppColors.white,
-                            ),
+                            child: Icon(AppIcons.entypoChevronRight, size: 52, color: AppColors.white),
                           ),
                         ),
                       ],
@@ -285,10 +223,7 @@ class _SideMenuState extends State<SideMenu>
                   // LIST
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 4,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                       child: ListView(
                         padding: EdgeInsets.zero,
                         children: [
@@ -298,8 +233,7 @@ class _SideMenuState extends State<SideMenu>
                               return const SizedBox.shrink();
                             }
 
-                            final active =
-                                widget.controller.activeKey == it.key;
+                            final active = widget.controller.activeKey == it.key;
                             final isMore = it.key == "more";
 
                             return Column(
@@ -309,35 +243,16 @@ class _SideMenuState extends State<SideMenu>
                                   icon: it.icon,
                                   active: active || (isMore && _showMore),
                                   danger: it.danger,
-                                  trailing: isMore
-                                      ? Icon(
-                                          _showMore
-                                              ? AppIcons.featherChevronUp
-                                              : AppIcons.featherChevronDown,
-                                          size: 18,
-                                          color: AppColors.textMuted(context),
-                                        )
-                                      : null,
+                                  trailing: isMore ? Icon(_showMore ? AppIcons.featherChevronUp : AppIcons.featherChevronDown, size: 18, color: AppColors.textMuted(context)) : null,
                                   onTap: () => _onItemTap(it),
                                 ),
                                 if (isMore && _showMore)
                                   Padding(
-                                    padding: const EdgeInsets.only(
-                                      left: 18,
-                                      top: 2,
-                                    ),
+                                    padding: const EdgeInsets.only(left: 18, top: 2),
                                     child: Column(
                                       children: childItems.map((c) {
-                                        final a =
-                                            widget.controller.activeKey ==
-                                            c.key;
-                                        return _MenuRow(
-                                          label: c.label,
-                                          icon: c.icon,
-                                          active: a,
-                                          compact: true,
-                                          onTap: () => _onItemTap(c),
-                                        );
+                                        final a = widget.controller.activeKey == c.key;
+                                        return _MenuRow(label: c.label, icon: c.icon, active: a, compact: true, onTap: () => _onItemTap(c));
                                       }).toList(),
                                     ),
                                   ),
@@ -345,14 +260,7 @@ class _SideMenuState extends State<SideMenu>
                             );
                           }),
 
-                          if (lastItem != null && lastItem.key == "delete")
-                            _MenuRow(
-                              label: lastItem.label,
-                              icon: lastItem.icon,
-                              active: false,
-                              danger: true,
-                              onTap: () => _onItemTap(lastItem),
-                            ),
+                          if (lastItem != null && lastItem.key == "delete") _MenuRow(label: lastItem.label, icon: lastItem.icon, active: false, danger: true, onTap: () => _onItemTap(lastItem)),
                         ],
                       ),
                     ),
@@ -360,17 +268,9 @@ class _SideMenuState extends State<SideMenu>
 
                   // FOOTER
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      border: Border(
-                        top: BorderSide(
-                          color: AppColors.border(context),
-                          width: 0.5,
-                        ),
-                      ),
+                      border: Border(top: BorderSide(color: AppColors.border(context), width: 0.5)),
                     ),
                     child: InkWell(
                       onTap: () {
@@ -382,11 +282,7 @@ class _SideMenuState extends State<SideMenu>
                         child: Text(
                           "Logout",
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.text(context),
-                          ),
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.text(context)),
                         ),
                       ),
                     ),
@@ -407,14 +303,11 @@ class _SideMenuState extends State<SideMenu>
         return IgnorePointer(
           ignoring: !open,
           child: Stack(
-            fit: StackFit.expand, // ✅ full screen
+            fit: StackFit.expand,
             children: [
               Positioned.fill(child: scrim),
 
-              Align(
-                alignment: Alignment.centerLeft,
-                child: sheet, // ✅ sheet uses full height
-              ),
+              Align(alignment: Alignment.centerLeft, child: sheet),
             ],
           ),
         );
@@ -432,15 +325,7 @@ class _MenuRow extends StatelessWidget {
   final VoidCallback onTap;
   final Widget? trailing;
 
-  const _MenuRow({
-    required this.label,
-    required this.icon,
-    required this.active,
-    required this.onTap,
-    this.danger = false,
-    this.compact = false,
-    this.trailing,
-  });
+  const _MenuRow({required this.label, required this.icon, required this.active, required this.onTap, this.danger = false, this.compact = false, this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -453,10 +338,7 @@ class _MenuRow extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 8, vertical: compact ? 6 : 8),
         margin: const EdgeInsets.symmetric(vertical: 2),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(10),
-        ),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
         child: Row(
           children: [
             Container(
@@ -464,30 +346,15 @@ class _MenuRow extends StatelessWidget {
               height: compact ? 20 : 24,
               alignment: Alignment.center,
               margin: const EdgeInsets.only(right: 8),
-              decoration: BoxDecoration(
-                color: active ? AppColors.white : Colors.transparent,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Icon(
-                icon,
-                size: compact ? 18 : 20,
-                color: danger
-                    ? AppColors.danger(context)
-                    : (AppColors.isDark(context)
-                          ? AppColors.darkTextMuted2
-                          : AppColors.lightTextMuted2),
-              ),
+              decoration: BoxDecoration(color: active ? AppColors.white : Colors.transparent, borderRadius: BorderRadius.circular(6)),
+              child: Icon(icon, size: compact ? 18 : 20, color: danger ? AppColors.danger(context) : (AppColors.isDark(context) ? AppColors.darkTextMuted2 : AppColors.lightTextMuted2)),
             ),
             Expanded(
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: compact ? 14 : 15,
-                  fontWeight: danger ? FontWeight.w800 : FontWeight.w500,
-                  color: danger ? AppColors.danger(context) : color,
-                ),
+                style: TextStyle(fontSize: compact ? 14 : 15, fontWeight: danger ? FontWeight.w800 : FontWeight.w500, color: danger ? AppColors.danger(context) : color),
               ),
             ),
             if (trailing != null) trailing!,

@@ -4,11 +4,7 @@ class CurvedBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  const CurvedBottomNav({
-    super.key,
-    required this.currentIndex,
-    required this.onTap,
-  });
+  const CurvedBottomNav({super.key, required this.currentIndex, required this.onTap});
 
   static const double _barHeight = 70;
   static const double _fabSize = 65;
@@ -34,10 +30,7 @@ class CurvedBottomNav extends StatelessWidget {
             right: 0,
             child: CustomPaint(
               size: Size(w, _barHeight + 20),
-              painter: _CurvedBarPainter(
-                bgColor: Colors.white,
-                borderColor: const Color(0xFFFEC657),
-              ),
+              painter: _CurvedBarPainter(bgColor: Colors.white, borderColor: const Color(0xFFFEC657)),
             ),
           ),
 
@@ -53,7 +46,7 @@ class CurvedBottomNav extends StatelessWidget {
                   _tabItem(label: "Home", icon: Icons.home, index: 0),
                   _tabItem(label: "Market", icon: Icons.show_chart, index: 1),
 
-                  _searchTab(),
+                  _searchTab(), // ✅ NOW CLICKABLE
 
                   _tabItem(label: "Watchlist", icon: Icons.pie_chart, index: 3),
                   _tabItem(label: "Profile", icon: Icons.person, index: 4),
@@ -62,25 +55,24 @@ class CurvedBottomNav extends StatelessWidget {
             ),
           ),
 
+          // ✅ Center FAB
           Positioned(
             top: _fabTop,
-            child: GestureDetector(
-              onTap: () => onTap(2),
-              child: Container(
-                width: _fabSize,
-                height: _fabSize,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFEC657),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.25),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(_fabSize / 2),
+                onTap: () => onTap(2),
+                child: Container(
+                  width: _fabSize,
+                  height: _fabSize,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFEC657),
+                    shape: BoxShape.circle,
+                    boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 8, offset: const Offset(0, 3))],
+                  ),
+                  child: const Icon(Icons.search, color: Colors.white, size: 30),
                 ),
-                child: const Icon(Icons.search, color: Colors.white, size: 30),
               ),
             ),
           ),
@@ -89,39 +81,34 @@ class CurvedBottomNav extends StatelessWidget {
     );
   }
 
+  // ✅ FIXED: now this label-area is also tappable
   Widget _searchTab() {
     final bool active = currentIndex == 2;
     final color = active ? const Color(0xFFFEC657) : const Color(0xFFAAAAAA);
 
     return Expanded(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          const SizedBox(height: 40),
-
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              "Search",
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: color,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+      child: InkWell(
+        onTap: () => onTap(2), // ✅ ADDED
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            const SizedBox(height: 40),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                "Search",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _tabItem({
-    required String label,
-    required IconData icon,
-    required int index,
-  }) {
+  Widget _tabItem({required String label, required IconData icon, required int index}) {
     final bool active = currentIndex == index;
     final color = active ? const Color(0xFFFEC657) : const Color(0xFFAAAAAA);
 
@@ -139,11 +126,7 @@ class CurvedBottomNav extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
               ),
             ],
           ),

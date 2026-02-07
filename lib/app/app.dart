@@ -7,14 +7,6 @@ class PrideOneApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: "PrideOne",
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
-      routes: AppRoutes.routes,
-      initialRoute: AppRoutes.splash,
-    );
+    return MaterialApp(title: "PrideOne", debugShowCheckedModeBanner: false, theme: AppTheme.light, darkTheme: AppTheme.dark, themeMode: ThemeMode.system, routes: AppRoutes.routes, initialRoute: AppRoutes.splash);
   }
 }

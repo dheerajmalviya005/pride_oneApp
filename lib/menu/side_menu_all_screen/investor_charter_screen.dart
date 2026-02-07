@@ -14,63 +14,36 @@ class InvestorCharterScreen extends StatelessWidget {
       "id": "A",
       "title": "Vision and Mission Statements for Investors",
       "sections": [
-        {
-          "subtitle": "Vision :",
-          "content":
-              "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do",
-        },
-        {
-          "subtitle": "Mission :",
-          "content":
-              "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do",
-        },
+        {"subtitle": "Vision :", "content": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do"},
+        {"subtitle": "Mission :", "content": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do"},
       ],
     },
     {
       "id": "B",
-      "title":
-          "Details of Business Transacted by the Research Analyst with respect to the Investors",
-      "bullets": [
-        "Lorem ipsum dolor sit amet",
-        "Lorem ipsum dolor sit amet",
-        "Lorem ipsum dolor sit amet",
-        "Lorem ipsum dolor sit amet",
-      ],
+      "title": "Details of Business Transacted by the Research Analyst with respect to the Investors",
+      "bullets": ["Lorem ipsum dolor sit amet", "Lorem ipsum dolor sit amet", "Lorem ipsum dolor sit amet", "Lorem ipsum dolor sit amet"],
     },
     {
       "id": "C",
-      "title":
-          "Details of Services Provided to Investors (No Indicative Timelines)",
+      "title": "Details of Services Provided to Investors (No Indicative Timelines)",
       "sections": [
         {
           "subtitle": "Onboarding of Clients :",
-          "bullets": [
-            "Lorem ipsum dolor sit amet",
-            "Lorem ipsum dolor sit amet",
-          ],
+          "bullets": ["Lorem ipsum dolor sit amet", "Lorem ipsum dolor sit amet"],
         },
         {
           "subtitle": "Disclosure to Clients :",
-          "bullets": [
-            "Lorem ipsum dolor sit amet",
-            "Lorem ipsum dolor sit amet",
-          ],
+          "bullets": ["Lorem ipsum dolor sit amet", "Lorem ipsum dolor sit amet"],
         },
       ],
     },
     {
       "id": "D",
-      "title":
-          "Expectations from the Investors (Responsibilities of Investors)",
+      "title": "Expectations from the Investors (Responsibilities of Investors)",
       "sections": [
         {
           "subtitle": "Do’s :",
-          "bullets": [
-            "Lorem ipsum dolor sit amet",
-            "Lorem ipsum dolor sit amet",
-            "Lorem ipsum dolor sit amet",
-            "Lorem ipsum dolor sit amet",
-          ],
+          "bullets": ["Lorem ipsum dolor sit amet", "Lorem ipsum dolor sit amet", "Lorem ipsum dolor sit amet", "Lorem ipsum dolor sit amet"],
         },
       ],
       "link": "https://www.lorem.ipsum.com",
@@ -91,10 +64,8 @@ class InvestorCharterScreen extends StatelessWidget {
             children: investorCharterData.map((section) {
               final String id = (section["id"] ?? "").toString();
               final String title = (section["title"] ?? "").toString();
-              final List<dynamic>? sections =
-                  section["sections"] as List<dynamic>?;
-              final List<dynamic>? bullets =
-                  section["bullets"] as List<dynamic>?;
+              final List<dynamic>? sections = section["sections"] as List<dynamic>?;
+              final List<dynamic>? bullets = section["bullets"] as List<dynamic>?;
               final String? link = section["link"]?.toString();
 
               return Padding(
@@ -130,12 +101,10 @@ class InvestorCharterScreen extends StatelessWidget {
                     // Sections
                     if (sections != null)
                       ...sections.map((sec) {
-                        final Map<String, dynamic> s =
-                            Map<String, dynamic>.from(sec);
+                        final Map<String, dynamic> s = Map<String, dynamic>.from(sec);
                         final String? subtitle = s["subtitle"]?.toString();
                         final String? content = s["content"]?.toString();
-                        final List<dynamic>? secBullets =
-                            s["bullets"] as List<dynamic>?;
+                        final List<dynamic>? secBullets = s["bullets"] as List<dynamic>?;
 
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 8),
@@ -159,24 +128,18 @@ class InvestorCharterScreen extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w400,
-                                      color: AppColors.textMuted(
-                                        context,
-                                      ), // ✅ theme
+                                      color: AppColors.textMuted(context), // ✅ theme
                                     ),
                                   ),
                                 ),
-                              if (secBullets != null)
-                                ...secBullets.map(
-                                  (b) => _BulletText(text: b.toString()),
-                                ),
+                              if (secBullets != null) ...secBullets.map((b) => _BulletText(text: b.toString())),
                             ],
                           ),
                         );
                       }),
 
                     // Top-level bullets
-                    if (bullets != null)
-                      ...bullets.map((b) => _BulletText(text: b.toString())),
+                    if (bullets != null) ...bullets.map((b) => _BulletText(text: b.toString())),
 
                     // Link
                     if (link != null && link.isNotEmpty)
@@ -233,9 +196,7 @@ class _LinkBullet extends StatelessWidget {
 
     final ok = await canLaunchUrl(uri);
     if (!ok) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Cannot open link")));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Cannot open link")));
       return;
     }
     await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -259,11 +220,7 @@ class _LinkBullet extends StatelessWidget {
               children: [
                 Text(
                   "• ",
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: linkColor,
-                  ),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: linkColor),
                 ),
                 Icon(icon, size: 16, color: linkColor),
                 const SizedBox(width: 6),
@@ -271,12 +228,7 @@ class _LinkBullet extends StatelessWidget {
                   child: Text(
                     link,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: linkColor,
-                      decoration: TextDecoration.underline,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: linkColor, decoration: TextDecoration.underline),
                   ),
                 ),
               ],

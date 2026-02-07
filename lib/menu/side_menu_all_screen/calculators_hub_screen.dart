@@ -88,12 +88,7 @@ class _CalculatorsHubScreenState extends State<CalculatorsHubScreen> {
     final profit = proceeds - invested;
     final pct = invested == 0 ? 0.0 : (profit / invested) * 100.0;
 
-    return _PlResult(
-      invested: invested,
-      proceeds: proceeds,
-      profit: profit,
-      pct: pct,
-    );
+    return _PlResult(invested: invested, proceeds: proceeds, profit: profit, pct: pct);
   }
 
   // ------------------ LOAN EMI ------------------
@@ -144,58 +139,24 @@ class _CalculatorsHubScreenState extends State<CalculatorsHubScreen> {
           padding: EdgeInsets.fromLTRB(sidePad, 12, sidePad, 22),
           child: Center(
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: isWeb ? 820 : double.infinity,
-              ),
+              constraints: BoxConstraints(maxWidth: isWeb ? 820 : double.infinity),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _TopTabs(
-                    index: _tab,
-                    onChange: (i) => setState(() => _tab = i),
-                  ),
+                  _TopTabs(index: _tab, onChange: (i) => setState(() => _tab = i)),
                   const SizedBox(height: 12),
 
-                  if (_tab == 0)
-                    _SipCard(
-                      monthly: _sipMonthly,
-                      years: _sipYears,
-                      rate: _sipRate,
-                      result: _calcSip(),
-                    ),
+                  if (_tab == 0) _SipCard(monthly: _sipMonthly, years: _sipYears, rate: _sipRate, result: _calcSip()),
 
-                  if (_tab == 1)
-                    _ShareCard(
-                      qty: _qty,
-                      buy: _buy,
-                      sell: _sell,
-                      result: _calcPL(),
-                    ),
+                  if (_tab == 1) _ShareCard(qty: _qty, buy: _buy, sell: _sell, result: _calcPL()),
 
-                  if (_tab == 2)
-                    _EmiCard(
-                      loan: _loan,
-                      rate: _loanRate,
-                      years: _loanYears,
-                      result: _calcEmi(),
-                    ),
+                  if (_tab == 2) _EmiCard(loan: _loan, rate: _loanRate, years: _loanYears, result: _calcEmi()),
 
-                  if (_tab == 3)
-                    _PercentCard(
-                      base: _percentBase,
-                      rate: _percentRate,
-                      result: _calcPercent(),
-                    ),
+                  if (_tab == 3) _PercentCard(base: _percentBase, rate: _percentRate, result: _calcPercent()),
 
                   const SizedBox(height: 16),
 
-                  // ✅ Summary strip (nice premium look)
-                  _InfoStrip(
-                    leftTitle: "Tip",
-                    leftValue: "Values update live as you type.",
-                    rightTitle: "Note",
-                    rightValue: "Use SIP + EMI for planning.",
-                  ),
+                  _InfoStrip(leftTitle: "Tip", leftValue: "Values update live as you type.", rightTitle: "Note", rightValue: "Use SIP + EMI for planning."),
                 ],
               ),
             ),
@@ -205,10 +166,6 @@ class _CalculatorsHubScreenState extends State<CalculatorsHubScreen> {
     );
   }
 }
-
-// ===========================================================
-// TOP TABS
-// ===========================================================
 
 class _TopTabs extends StatelessWidget {
   final int index;
@@ -221,11 +178,7 @@ class _TopTabs extends StatelessWidget {
     final bg = const Color(0xFFFFF4D9);
     final active = const Color(0xFFFFB718);
 
-    Widget tab({
-      required int i,
-      required IconData icon,
-      required String label,
-    }) {
+    Widget tab({required int i, required IconData icon, required String label}) {
       final isOn = index == i;
       return Expanded(
         child: Material(
@@ -235,28 +188,17 @@ class _TopTabs extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(
-                color: isOn ? active : Colors.transparent,
-                borderRadius: BorderRadius.circular(18),
-              ),
+              decoration: BoxDecoration(color: isOn ? active : Colors.transparent, borderRadius: BorderRadius.circular(18)),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    icon,
-                    size: 18,
-                    color: isOn ? Colors.white : const Color(0xFF777777),
-                  ),
+                  Icon(icon, size: 18, color: isOn ? Colors.white : const Color(0xFF777777)),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
                       label,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
-                        color: isOn ? Colors.white : const Color(0xFF777777),
-                      ),
+                      style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: isOn ? Colors.white : const Color(0xFF777777)),
                     ),
                   ),
                 ],
@@ -269,10 +211,7 @@ class _TopTabs extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(22),
-      ),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(22)),
       child: Row(
         children: [
           tab(i: 0, icon: AppIcons.featherTrendingUp, label: "SIP"),
@@ -295,12 +234,7 @@ class _SipCard extends StatelessWidget {
   final TextEditingController rate;
   final _SipResult result;
 
-  const _SipCard({
-    required this.monthly,
-    required this.years,
-    required this.rate,
-    required this.result,
-  });
+  const _SipCard({required this.monthly, required this.years, required this.rate, required this.result});
 
   @override
   Widget build(BuildContext context) {
@@ -308,10 +242,7 @@ class _SipCard extends StatelessWidget {
     final gain = result.gain;
     final total = result.total;
 
-    final data = <_ChartSlice>[
-      _ChartSlice("Invested", invested),
-      _ChartSlice("Gain", max(0, gain)),
-    ];
+    final data = <_ChartSlice>[_ChartSlice("Invested", invested), _ChartSlice("Gain", max(0, gain))];
 
     return _CalcCardShell(
       title: "SIP Calculator",
@@ -335,15 +266,7 @@ class _SipCard extends StatelessWidget {
 
           const SizedBox(height: 14),
 
-          _ChartWithStats(
-            title: "Breakdown",
-            slices: data,
-            footerRows: [
-              _KV("Invested", _money(invested)),
-              _KV("Estimated Gain", _money(gain)),
-              _KV("Total Value", _money(total), bold: true),
-            ],
-          ),
+          _ChartWithStats(title: "Breakdown", slices: data, footerRows: [_KV("Invested", _money(invested)), _KV("Estimated Gain", _money(gain)), _KV("Total Value", _money(total), bold: true)]),
         ],
       ),
     );
@@ -354,11 +277,7 @@ class _SipResult {
   final double invested;
   final double total;
   final double gain;
-  const _SipResult({
-    required this.invested,
-    required this.total,
-    required this.gain,
-  });
+  const _SipResult({required this.invested, required this.total, required this.gain});
 }
 
 // ===========================================================
@@ -371,12 +290,7 @@ class _ShareCard extends StatelessWidget {
   final TextEditingController sell;
   final _PlResult result;
 
-  const _ShareCard({
-    required this.qty,
-    required this.buy,
-    required this.sell,
-    required this.result,
-  });
+  const _ShareCard({required this.qty, required this.buy, required this.sell, required this.result});
 
   @override
   Widget build(BuildContext context) {
@@ -385,10 +299,7 @@ class _ShareCard extends StatelessWidget {
     final profit = result.profit;
 
     // chart shows invested vs profit/loss magnitude
-    final data = <_ChartSlice>[
-      _ChartSlice("Invested", max(0, invested)),
-      _ChartSlice(profit >= 0 ? "Profit" : "Loss", max(0, profit.abs())),
-    ];
+    final data = <_ChartSlice>[_ChartSlice("Invested", max(0, invested)), _ChartSlice(profit >= 0 ? "Profit" : "Loss", max(0, profit.abs()))];
 
     return _CalcCardShell(
       title: "Share Market P/L",
@@ -412,16 +323,7 @@ class _ShareCard extends StatelessWidget {
 
           const SizedBox(height: 14),
 
-          _ChartWithStats(
-            title: "Breakdown",
-            slices: data,
-            footerRows: [
-              _KV("Invested", _money(invested)),
-              _KV("Proceeds", _money(proceeds)),
-              _KV(profit >= 0 ? "Profit" : "Loss", _money(profit), bold: true),
-              _KV("P/L %", "${result.pct.toStringAsFixed(2)}%"),
-            ],
-          ),
+          _ChartWithStats(title: "Breakdown", slices: data, footerRows: [_KV("Invested", _money(invested)), _KV("Proceeds", _money(proceeds)), _KV(profit >= 0 ? "Profit" : "Loss", _money(profit), bold: true), _KV("P/L %", "${result.pct.toStringAsFixed(2)}%")]),
         ],
       ),
     );
@@ -433,12 +335,7 @@ class _PlResult {
   final double proceeds;
   final double profit;
   final double pct;
-  const _PlResult({
-    required this.invested,
-    required this.proceeds,
-    required this.profit,
-    required this.pct,
-  });
+  const _PlResult({required this.invested, required this.proceeds, required this.profit, required this.pct});
 }
 
 // ===========================================================
@@ -451,12 +348,7 @@ class _EmiCard extends StatelessWidget {
   final TextEditingController years;
   final _EmiResult result;
 
-  const _EmiCard({
-    required this.loan,
-    required this.rate,
-    required this.years,
-    required this.result,
-  });
+  const _EmiCard({required this.loan, required this.rate, required this.years, required this.result});
 
   @override
   Widget build(BuildContext context) {
@@ -464,10 +356,7 @@ class _EmiCard extends StatelessWidget {
     final interest = max(0.0, result.interest);
     final total = result.totalPay;
 
-    final data = <_ChartSlice>[
-      _ChartSlice("Principal", max(0.0, principal)),
-      _ChartSlice("Interest", interest),
-    ];
+    final data = <_ChartSlice>[_ChartSlice("Principal", max(0.0, principal)), _ChartSlice("Interest", interest)];
 
     return _CalcCardShell(
       title: "Loan EMI",
@@ -491,15 +380,7 @@ class _EmiCard extends StatelessWidget {
 
           const SizedBox(height: 14),
 
-          _ChartWithStats(
-            title: "Breakdown",
-            slices: data,
-            footerRows: [
-              _KV("Monthly EMI", _money(result.emi), bold: true),
-              _KV("Total Payment", _money(total)),
-              _KV("Total Interest", _money(result.interest)),
-            ],
-          ),
+          _ChartWithStats(title: "Breakdown", slices: data, footerRows: [_KV("Monthly EMI", _money(result.emi), bold: true), _KV("Total Payment", _money(total)), _KV("Total Interest", _money(result.interest))]),
         ],
       ),
     );
@@ -510,11 +391,7 @@ class _EmiResult {
   final double emi;
   final double totalPay;
   final double interest;
-  const _EmiResult({
-    required this.emi,
-    required this.totalPay,
-    required this.interest,
-  });
+  const _EmiResult({required this.emi, required this.totalPay, required this.interest});
 }
 
 // ===========================================================
@@ -526,18 +403,11 @@ class _PercentCard extends StatelessWidget {
   final TextEditingController rate;
   final _PercentResult result;
 
-  const _PercentCard({
-    required this.base,
-    required this.rate,
-    required this.result,
-  });
+  const _PercentCard({required this.base, required this.rate, required this.result});
 
   @override
   Widget build(BuildContext context) {
-    final data = <_ChartSlice>[
-      _ChartSlice("Base", max(0, result.base)),
-      _ChartSlice("${result.rate.toStringAsFixed(0)}% Add", max(0, result.add)),
-    ];
+    final data = <_ChartSlice>[_ChartSlice("Base", max(0, result.base)), _ChartSlice("${result.rate.toStringAsFixed(0)}% Add", max(0, result.add))];
 
     return _CalcCardShell(
       title: "Percent / GST",
@@ -551,15 +421,7 @@ class _PercentCard extends StatelessWidget {
 
           const SizedBox(height: 14),
 
-          _ChartWithStats(
-            title: "Breakdown",
-            slices: data,
-            footerRows: [
-              _KV("Base", _money(result.base)),
-              _KV("Add", _money(result.add)),
-              _KV("Total", _money(result.total), bold: true),
-            ],
-          ),
+          _ChartWithStats(title: "Breakdown", slices: data, footerRows: [_KV("Base", _money(result.base)), _KV("Add", _money(result.add)), _KV("Total", _money(result.total), bold: true)]),
         ],
       ),
     );
@@ -571,12 +433,7 @@ class _PercentResult {
   final double rate;
   final double add;
   final double total;
-  const _PercentResult({
-    required this.base,
-    required this.rate,
-    required this.add,
-    required this.total,
-  });
+  const _PercentResult({required this.base, required this.rate, required this.add, required this.total});
 }
 
 // ===========================================================
@@ -589,12 +446,7 @@ class _CalcCardShell extends StatelessWidget {
   final IconData icon;
   final Widget child;
 
-  const _CalcCardShell({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.child,
-  });
+  const _CalcCardShell({required this.title, required this.subtitle, required this.icon, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -607,13 +459,7 @@ class _CalcCardShell extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: border, width: 0.6),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D000000),
-            blurRadius: 10,
-            offset: Offset(0, 8),
-          ),
-        ],
+        boxShadow: const [BoxShadow(color: Color(0x0D000000), blurRadius: 10, offset: Offset(0, 8))],
       ),
       child: Column(
         children: [
@@ -622,10 +468,7 @@ class _CalcCardShell extends StatelessWidget {
               Container(
                 width: 44,
                 height: 44,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF7A600),
-                  borderRadius: BorderRadius.circular(14),
-                ),
+                decoration: BoxDecoration(color: const Color(0xFFF7A600), borderRadius: BorderRadius.circular(14)),
                 alignment: Alignment.center,
                 child: Icon(icon, color: Colors.white, size: 20),
               ),
@@ -636,20 +479,12 @@ class _CalcCardShell extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.text(context),
-                      ),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.text(context)),
                     ),
                     const SizedBox(height: 1),
                     Text(
                       subtitle,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textMuted(context),
-                      ),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textMuted(context)),
                     ),
                   ],
                 ),
@@ -679,11 +514,7 @@ class _Field extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: AppColors.text(context),
-          ),
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.text(context)),
         ),
         const SizedBox(height: 6),
         TextField(
@@ -693,20 +524,14 @@ class _Field extends StatelessWidget {
             isDense: true,
             filled: true,
             fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 12,
-            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: BorderSide(color: border, width: 0.8),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(
-                color: Color(0xFFF7A600),
-                width: 1.2,
-              ),
+              borderSide: const BorderSide(color: Color(0xFFF7A600), width: 1.2),
             ),
           ),
         ),
@@ -724,11 +549,7 @@ class _ChartWithStats extends StatelessWidget {
   final List<_ChartSlice> slices;
   final List<_KV> footerRows;
 
-  const _ChartWithStats({
-    required this.title,
-    required this.slices,
-    required this.footerRows,
-  });
+  const _ChartWithStats({required this.title, required this.slices, required this.footerRows});
 
   @override
   Widget build(BuildContext context) {
@@ -749,20 +570,12 @@ class _ChartWithStats extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF101114),
-                  ),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF101114)),
                 ),
               ),
               Text(
                 show ? _money(total) : "—",
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF101114),
-                ),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF101114)),
               ),
             ],
           ),
@@ -778,9 +591,7 @@ class _ChartWithStats extends StatelessWidget {
                   SizedBox(
                     width: isWide ? 180 : 140,
                     height: isWide ? 180 : 140,
-                    child: show
-                        ? _PieChart(slices: slices)
-                        : const _EmptyChart(),
+                    child: show ? _PieChart(slices: slices) : const _EmptyChart(),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -795,10 +606,7 @@ class _ChartWithStats extends StatelessWidget {
                               Container(
                                 width: 10,
                                 height: 10,
-                                decoration: BoxDecoration(
-                                  color: s.color,
-                                  borderRadius: BorderRadius.circular(3),
-                                ),
+                                decoration: BoxDecoration(color: s.color, borderRadius: BorderRadius.circular(3)),
                               ),
                               const SizedBox(width: 8),
                               Expanded(
@@ -806,20 +614,12 @@ class _ChartWithStats extends StatelessWidget {
                                   s.label,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF101114),
-                                  ),
+                                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF101114)),
                                 ),
                               ),
                               Text(
                                 "${pct.toStringAsFixed(1)}%",
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF444444),
-                                ),
+                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF444444)),
                               ),
                             ],
                           ),
@@ -845,22 +645,12 @@ class _ChartWithStats extends StatelessWidget {
                   Expanded(
                     child: Text(
                       r.k,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF101114),
-                      ),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF101114)),
                     ),
                   ),
                   Text(
                     r.v,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: r.bold ? FontWeight.w900 : FontWeight.w700,
-                      color: r.bold
-                          ? const Color(0xFF101114)
-                          : const Color(0xFF444444),
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: r.bold ? FontWeight.w900 : FontWeight.w700, color: r.bold ? const Color(0xFF101114) : const Color(0xFF444444)),
                   ),
                 ],
               ),
@@ -878,17 +668,11 @@ class _EmptyChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFFF7F7F7),
-        borderRadius: BorderRadius.circular(999),
-      ),
+      decoration: BoxDecoration(color: const Color(0xFFF7F7F7), borderRadius: BorderRadius.circular(999)),
       child: const Center(
         child: Text(
           "Enter values",
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF777777),
-          ),
+          style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF777777)),
         ),
       ),
     );
@@ -929,13 +713,7 @@ class _PiePainter extends CustomPainter {
         ..style = PaintingStyle.fill
         ..color = s.color;
 
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        start,
-        sweep,
-        true,
-        paint,
-      );
+      canvas.drawArc(Rect.fromCircle(center: center, radius: radius), start, sweep, true, paint);
 
       start += sweep;
     }
@@ -976,12 +754,7 @@ class _InfoStrip extends StatelessWidget {
   final String rightTitle;
   final String rightValue;
 
-  const _InfoStrip({
-    required this.leftTitle,
-    required this.leftValue,
-    required this.rightTitle,
-    required this.rightValue,
-  });
+  const _InfoStrip({required this.leftTitle, required this.leftValue, required this.rightTitle, required this.rightValue});
 
   @override
   Widget build(BuildContext context) {
@@ -1021,22 +794,14 @@ class _MiniNote extends StatelessWidget {
       children: [
         Text(
           title,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            color: AppColors.text(context),
-          ),
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.text(context)),
         ),
         const SizedBox(height: 2),
         Text(
           value,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textMuted(context),
-          ),
+          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textMuted(context)),
         ),
       ],
     );

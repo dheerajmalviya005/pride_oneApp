@@ -1,0 +1,229 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../../app/routes.dart';
+import '../../../core/constants/colors.dart';
+import '../../../core/constants/assets.dart';
+import '../../../widgets/app_scaffold.dart';
+
+class PanCardKyc1Screen extends StatefulWidget {
+  const PanCardKyc1Screen({super.key});
+
+  @override
+  State<PanCardKyc1Screen> createState() => _PanCardKyc1ScreenState();
+}
+
+class _PanCardKyc1ScreenState extends State<PanCardKyc1Screen> {
+  final TextEditingController _panCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _panCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = AppColors.primary;
+    final text = AppColors.text(context);
+    final subText = AppColors.textMuted(context);
+    final card = AppColors.card(context);
+
+    return AppScaffold(
+      title: "KYC",
+      menuKey: "kyc",
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark, statusBarBrightness: Brightness.light),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _StepperRow(brand: brand, text: text),
+                const SizedBox(height: 18),
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: card,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: brand, width: 1),
+                  ),
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "PAN Number",
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: text),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "Please enter your Pan Card Number.",
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: subText),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.80,
+                        height: 150,
+                        child: Image.asset(AppAssets.kycIllustration, fit: BoxFit.contain),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "Pan Card number",
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: text.withOpacity(0.85)),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+
+                      TextField(
+                        controller: _panCtrl,
+                        keyboardType: TextInputType.text,
+                        textCapitalization: TextCapitalization.characters,
+                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r"[A-Za-z0-9]")), LengthLimitingTextInputFormatter(10)],
+                        decoration: InputDecoration(
+                          hintText: "Please enter your Pan Card Number.",
+                          hintStyle: TextStyle(color: subText, fontSize: 12, fontWeight: FontWeight.w600),
+                          filled: true,
+                          fillColor: Colors.white,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: Color(0xFFE0E0E0), width: 1),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: BorderSide(color: brand, width: 1.2),
+                          ),
+                        ),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: text),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.pushNamed(context, AppRoutes.panCardKYC2);
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: brand,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          ),
+                          child: const Text(
+                            "Submit",
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StepperRow extends StatelessWidget {
+  final Color brand;
+  final Color text;
+
+  const _StepperRow({required this.brand, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    const inactiveLine = Color(0xFFE0E0E0);
+
+    Widget circle({required String n, required bool active}) {
+      return Container(
+        width: 30,
+        height: 30,
+        decoration: BoxDecoration(
+          color: active ? const Color(0xFFFFA500) : Colors.white,
+          shape: BoxShape.circle,
+          border: Border.all(color: active ? const Color(0xFFFFA500) : const Color(0xFFD0D0D0), width: 2),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          n,
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.black),
+        ),
+      );
+    }
+
+    Widget labelFlex(String s, {TextAlign align = TextAlign.center}) {
+      return Expanded(
+        child: Text(
+          s,
+          textAlign: align,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF444444)),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        SizedBox(
+          height: 40,
+          width: double.infinity,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned(
+                left: 15,
+                right: 15,
+                top: 15,
+                child: Container(
+                  height: 5,
+                  decoration: BoxDecoration(color: inactiveLine, borderRadius: BorderRadius.circular(3)),
+                ),
+              ),
+
+              Positioned.fill(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    circle(n: "1", active: true),
+                    circle(n: "2", active: false),
+                    circle(n: "3", active: false),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 2),
+
+        Row(
+          children: [
+            labelFlex("Pan Card", align: TextAlign.left),
+            labelFlex("Personal Details", align: TextAlign.center),
+            labelFlex("Photo", align: TextAlign.right),
+          ],
+        ),
+      ],
+    );
+  }
+}

@@ -8,19 +8,20 @@ class ScreenHeader extends StatelessWidget {
   final String? menuKey;
   final SideMenuController? menuCtrl;
 
+  /// ✅ NEW: hamburger show/hide
+  final bool showHamburger;
+
   const ScreenHeader({
     super.key,
-    this.title = "Home",
+    this.title = "",
     this.menuKey,
     this.menuCtrl,
+    this.showHamburger = true, // ✅ default ON
   });
 
   @override
   Widget build(BuildContext context) {
-    if (menuCtrl != null &&
-        menuKey != null &&
-        menuKey!.isNotEmpty &&
-        menuCtrl!.activeKey != menuKey) {
+    if (menuCtrl != null && menuKey != null && menuKey!.isNotEmpty && menuCtrl!.activeKey != menuKey) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         menuCtrl!.setActive(menuKey!);
       });
@@ -29,20 +30,12 @@ class ScreenHeader extends StatelessWidget {
     return Material(
       type: MaterialType.transparency,
       child: Padding(
-        // ✅ ONLY status bar padding, no extra gap
         padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
           decoration: BoxDecoration(
             color: Colors.transparent,
-            border: Border(
-              bottom: BorderSide(
-                color: AppColors.isDark(context)
-                    ? const Color(0xFF2A2A2A)
-                    : const Color(0xFFF0F0F0),
-                width: 1,
-              ),
-            ),
+            border: Border(bottom: BorderSide(color: AppColors.isDark(context) ? const Color(0xFF2A2A2A) : const Color(0xFFF0F0F0), width: 1)),
           ),
           child: SizedBox(
             height: 48,
@@ -51,31 +44,21 @@ class ScreenHeader extends StatelessWidget {
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: (menuCtrl == null)
-                      ? const SizedBox(width: 40, height: 40)
+                  child: (!showHamburger || menuCtrl == null)
+                      ? const SizedBox(width: 40, height: 40) // ✅ keeps title centered
                       : InkWell(
                           onTap: () => menuCtrl!.open(),
                           borderRadius: BorderRadius.circular(20),
                           child: SizedBox(
                             width: 40,
                             height: 40,
-                            child: Center(
-                              child: Icon(
-                                AppIcons.entypoMenu,
-                                size: 34,
-                                color: AppColors.text(context),
-                              ),
-                            ),
+                            child: Center(child: Icon(AppIcons.entypoMenu, size: 34, color: AppColors.text(context))),
                           ),
                         ),
                 ),
                 Text(
                   title,
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.text(context),
-                  ),
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.text(context)),
                 ),
               ],
             ),

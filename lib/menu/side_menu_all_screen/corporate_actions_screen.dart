@@ -629,19 +629,11 @@ class PrideLogo extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: const Color(0xFFF2F4F7),
-        borderRadius: BorderRadius.circular(size),
-      ),
+      decoration: BoxDecoration(color: const Color(0xFFF2F4F7), borderRadius: BorderRadius.circular(size)),
       alignment: Alignment.center,
       child: Text(
         _initials(),
-        style: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w900,
-          color: Color(0xFF111827),
-          letterSpacing: 0.4,
-        ),
+        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF111827), letterSpacing: 0.4),
       ),
     );
   }
@@ -666,10 +658,8 @@ class PrideLogo extends StatelessWidget {
 
         httpHeaders: {'Accept': 'image/*'},
         cacheKey: url,
-        maxWidthDiskCache: (size * MediaQuery.of(context).devicePixelRatio)
-            .round(),
-        maxHeightDiskCache: (size * MediaQuery.of(context).devicePixelRatio)
-            .round(),
+        maxWidthDiskCache: (size * MediaQuery.of(context).devicePixelRatio).round(),
+        maxHeightDiskCache: (size * MediaQuery.of(context).devicePixelRatio).round(),
       ),
     );
   }
@@ -683,8 +673,7 @@ class CorporateActionItem {
   // Old schema fields (kept)
   final String symbol;
   final String desc;
-  final String
-  dt; // old: "2026-01-02 23:33:30" | new: "27/02/2026" or "27 Feb 2026"
+  final String dt; // old: "2026-01-02 23:33:30" | new: "27/02/2026" or "27 Feb 2026"
   final String? exchsdisstime;
 
   // Attachment removed (kept in model to avoid breaking other files, but unused in UI)
@@ -727,24 +716,15 @@ class CorporateActionItem {
     this.eventType,
   });
 
-  static CorporateActionItem fromJson(
-    Map<String, dynamic> j, {
-    required ImageProvider logo,
-  }) {
+  static CorporateActionItem fromJson(Map<String, dynamic> j, {required ImageProvider logo}) {
     // ----------------------------
     // ✅ NEW API schema (moneycontrol corporate action)
     // ----------------------------
-    final isNewSchema =
-        j.containsKey('stockName') ||
-        j.containsKey('announcementDate') ||
-        j.containsKey('eventType') ||
-        j.containsKey('scDid') ||
-        j.containsKey('symbol');
+    final isNewSchema = j.containsKey('stockName') || j.containsKey('announcementDate') || j.containsKey('eventType') || j.containsKey('scDid') || j.containsKey('symbol');
 
     if (isNewSchema) {
       // ✅ NAME ONLY FROM API
-      final companyName = (j['stockName'] ?? j['company'] ?? j['name'] ?? '')
-          .toString();
+      final companyName = (j['stockName'] ?? j['company'] ?? j['name'] ?? '').toString();
 
       // ✅ SYMBOL FROM API
       final symbol = (j['symbol'] ?? j['scDid'] ?? '').toString().trim();
@@ -752,8 +732,7 @@ class CorporateActionItem {
       final eventType = (j['eventType'] ?? '').toString().trim();
 
       // date source: announcementDate "27/02/2026" or disp_date "27 Feb 2026"
-      final dtRaw = (j['announcementDate'] ?? j['disp_date'] ?? j['dt'] ?? '')
-          .toString();
+      final dtRaw = (j['announcementDate'] ?? j['disp_date'] ?? j['dt'] ?? '').toString();
       final parsed = _parseAnyDate(dtRaw);
       final dateStr = _formatDate(parsed);
       final timeStr = "—"; // time not available in new API
@@ -767,11 +746,7 @@ class CorporateActionItem {
           ? summary
           : (eventType.isNotEmpty ? eventType : "—");
 
-      final seed =
-          (symbol.isNotEmpty
-                  ? symbol
-                  : (j['scDid'] ?? j['stockName'] ?? j['url'] ?? ''))
-              .toString();
+      final seed = (symbol.isNotEmpty ? symbol : (j['scDid'] ?? j['stockName'] ?? j['url'] ?? '')).toString();
       final series = _makeSeries(seed);
 
       return CorporateActionItem(
@@ -841,10 +816,7 @@ DateTime _parseDt(String s) {
     if (x.isEmpty) return DateTime.now();
     final parts = x.split(' ');
     final d = parts[0].split('-').map((e) => int.tryParse(e) ?? 0).toList();
-    final t = (parts.length > 1 ? parts[1] : "00:00:00")
-        .split(':')
-        .map((e) => int.tryParse(e) ?? 0)
-        .toList();
+    final t = (parts.length > 1 ? parts[1] : "00:00:00").split(':').map((e) => int.tryParse(e) ?? 0).toList();
     return DateTime(d[0], d[1], d[2], t[0], t[1], t[2]);
   } catch (_) {
     return DateTime.now();
@@ -884,39 +856,13 @@ DateTime _parseAnyDate(String s) {
 
 int _monthToInt(String m) {
   final x = m.toLowerCase();
-  const map = {
-    "jan": 1,
-    "feb": 2,
-    "mar": 3,
-    "apr": 4,
-    "may": 5,
-    "jun": 6,
-    "jul": 7,
-    "aug": 8,
-    "sep": 9,
-    "oct": 10,
-    "nov": 11,
-    "dec": 12,
-  };
+  const map = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12};
   final key = x.length >= 3 ? x.substring(0, 3) : x;
   return map[key] ?? 0;
 }
 
 String _formatDate(DateTime dt) {
-  const months = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ];
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   final m = (dt.month >= 1 && dt.month <= 12) ? months[dt.month - 1] : "—";
   final dd = dt.day.toString().padLeft(2, '0');
   return "$dd $m ${dt.year}";
@@ -957,15 +903,19 @@ class CorporateActionsScreen extends StatefulWidget {
 }
 
 class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
-  String tab = "ann";
   final _svc = UserService();
 
-  // ✅ fallback asset logo (kept, but UI uses PrideLogo now)
-  final ImageProvider corporateLogo = const AssetImage(
-    AppAssets.corporateActions,
-  );
+  // ✅ fallback asset logo
+  final ImageProvider corporateLogo = const AssetImage(AppAssets.corporateActions);
 
-  bool _loading = true;
+  // ✅ pagination
+  final ScrollController _scroll = ScrollController();
+  static const int _pageSize = 50; // ✅ 1 page = 50
+  int _page = 1;
+  bool _loading = true; // first load
+  bool _pageLoading = false; // next page load
+  bool _hasMore = true;
+
   String _err = "";
   List<CorporateActionItem> _items = [];
 
@@ -974,17 +924,31 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
   DateTime? _dateFrom;
   DateTime? _dateTo;
 
-  static const List<String> _eventFilters = [
-    "All",
-    "AGM-EGM",
-    "Announcement",
-    "Board Meeting",
-  ];
+  static const List<String> _eventFilters = ["All", "AGM-EGM", "Announcement", "Board Meeting"];
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _scroll.addListener(_onScroll);
+    _fetch(reset: true);
+  }
+
+  @override
+  void dispose() {
+    _scroll.removeListener(_onScroll);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scroll.hasClients) return;
+    final pos = _scroll.position;
+
+    final nearBottom = pos.pixels >= (pos.maxScrollExtent - 220);
+
+    if (nearBottom && !_loading && !_pageLoading && _hasMore && _err.isEmpty) {
+      _fetch(reset: false);
+    }
   }
 
   void _log(String msg) {
@@ -992,62 +956,71 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
     print("[CorporateActions] $msg");
   }
 
-  Future<void> _load() async {
+  List<dynamic> _extractList(Map<String, dynamic> res) {
+    // backend patterns supported:
+    // {data: [...]} OR {data: {items:[...]}} OR {items:[...]}
+    if (res["data"] is List) return List<dynamic>.from(res["data"]);
+    if (res["items"] is List) return List<dynamic>.from(res["items"]);
+
+    if (res["data"] is Map) {
+      final dataObj = Map<String, dynamic>.from(res["data"]);
+      if (dataObj["items"] is List) return List<dynamic>.from(dataObj["items"]);
+      if (dataObj["data"] is List) return List<dynamic>.from(dataObj["data"]);
+      if (dataObj["results"] is List) return List<dynamic>.from(dataObj["results"]);
+    }
+
+    if (res["results"] is List) return List<dynamic>.from(res["results"]);
+    return <dynamic>[];
+  }
+
+  Future<void> _fetch({required bool reset}) async {
     try {
-      setState(() {
-        _loading = true;
-        _err = "";
-      });
-
-      final res = await _svc.getLatestCorporateActions();
-
-      _log("keys: ${res.keys.toList()}");
-      _log("latest_key: ${res['latest_key']}");
-      _log("count(top): ${res['count']}");
-
-      List<dynamic> rawList = <dynamic>[];
-
-      if (res["data"] is List) {
-        rawList = (res["data"] as List);
-        _log("data is List, length: ${rawList.length}");
-      } else if (res["data"] is Map) {
-        final dataObj = Map<String, dynamic>.from(res["data"]);
-        rawList = (dataObj["items"] is List)
-            ? (dataObj["items"] as List)
-            : <dynamic>[];
-        _log(
-          "data is Map, items length: ${rawList.length}, data.count: ${dataObj['count']}",
-        );
+      if (reset) {
+        setState(() {
+          _loading = true;
+          _pageLoading = false;
+          _err = "";
+          _page = 1;
+          _hasMore = true;
+          _items = [];
+        });
       } else {
-        _log("data type: ${res['data']?.runtimeType}");
+        setState(() {
+          _pageLoading = true;
+          _err = "";
+        });
       }
 
-      if (rawList.isNotEmpty) _log("first item: ${rawList.first}");
+      final res = await _svc.getLatestCorporateActions(page: _page, pageSize: _pageSize);
 
-      final list = rawList
-          .whereType<Map>()
-          .map(
-            (m) => CorporateActionItem.fromJson(
-              Map<String, dynamic>.from(m),
-              logo: corporateLogo,
-            ),
-          )
-          .toList();
+      final rawList = _extractList(res);
 
+      _log("page=$_page size=$_pageSize got=${rawList.length}");
+
+      final list = rawList.whereType<Map>().map((m) => CorporateActionItem.fromJson(Map<String, dynamic>.from(m), logo: corporateLogo)).toList();
+
+      final gotLess = list.length < _pageSize;
+
+      if (!mounted) return;
       setState(() {
-        _items = list;
+        _items = reset ? list : [..._items, ...list];
+        _page = _page + 1;
+        _hasMore = !gotLess && list.isNotEmpty;
+        _loading = false;
+        _pageLoading = false;
       });
     } catch (e) {
       _log("ERROR: $e");
+      if (!mounted) return;
       setState(() {
         _err = e.toString();
+        _loading = false;
+        _pageLoading = false;
       });
-    } finally {
-      if (mounted) setState(() => _loading = false);
     }
   }
 
-  // ✅ apply chips + date filter
+  // ✅ apply chips + date filter (same)
   List<CorporateActionItem> _applyFilters(List<CorporateActionItem> src) {
     Iterable<CorporateActionItem> out = src;
 
@@ -1058,22 +1031,11 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
 
     if (_dateFrom != null) {
       final from = DateTime(_dateFrom!.year, _dateFrom!.month, _dateFrom!.day);
-      out = out.where(
-        (x) => x.dtObj.isAfter(from.subtract(const Duration(days: 1))),
-      );
+      out = out.where((x) => x.dtObj.isAfter(from.subtract(const Duration(days: 1))));
     }
     if (_dateTo != null) {
-      final to = DateTime(
-        _dateTo!.year,
-        _dateTo!.month,
-        _dateTo!.day,
-        23,
-        59,
-        59,
-      );
-      out = out.where(
-        (x) => x.dtObj.isBefore(to.add(const Duration(seconds: 1))),
-      );
+      final to = DateTime(_dateTo!.year, _dateTo!.month, _dateTo!.day, 23, 59, 59);
+      out = out.where((x) => x.dtObj.isBefore(to.add(const Duration(seconds: 1))));
     }
 
     return out.toList();
@@ -1087,17 +1049,10 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
-      ),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
       builder: (ctx) {
         Future<void> pickFrom() async {
-          final d = await showDatePicker(
-            context: ctx,
-            initialDate: tempFrom ?? DateTime.now(),
-            firstDate: DateTime(2020),
-            lastDate: DateTime(2035),
-          );
+          final d = await showDatePicker(context: ctx, initialDate: tempFrom ?? DateTime.now(), firstDate: DateTime(2020), lastDate: DateTime(2035));
           if (d != null) {
             tempFrom = d;
             (ctx as Element).markNeedsBuild();
@@ -1105,12 +1060,7 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
         }
 
         Future<void> pickTo() async {
-          final d = await showDatePicker(
-            context: ctx,
-            initialDate: tempTo ?? (tempFrom ?? DateTime.now()),
-            firstDate: DateTime(2020),
-            lastDate: DateTime(2035),
-          );
+          final d = await showDatePicker(context: ctx, initialDate: tempTo ?? (tempFrom ?? DateTime.now()), firstDate: DateTime(2020), lastDate: DateTime(2035));
           if (d != null) {
             tempTo = d;
             (ctx as Element).markNeedsBuild();
@@ -1123,12 +1073,7 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
         }
 
         return Padding(
-          padding: EdgeInsets.only(
-            left: 14,
-            right: 14,
-            top: 14,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 14,
-          ),
+          padding: EdgeInsets.only(left: 14, right: 14, top: 14, bottom: MediaQuery.of(ctx).viewInsets.bottom + 14),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1138,35 +1083,21 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
                   width: 44,
                   height: 4,
                   child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Color(0xFFE5E7EB),
-                      borderRadius: BorderRadius.all(Radius.circular(99)),
-                    ),
+                    decoration: BoxDecoration(color: Color(0xFFE5E7EB), borderRadius: BorderRadius.all(Radius.circular(99))),
                   ),
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
-                "Filter by Date",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-              ),
+              const Text("Filter by Date", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
               const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
-                    child: _DateTile(
-                      label: "From",
-                      value: fmt(tempFrom),
-                      onTap: pickFrom,
-                    ),
+                    child: _DateTile(label: "From", value: fmt(tempFrom), onTap: pickFrom),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: _DateTile(
-                      label: "To",
-                      value: fmt(tempTo),
-                      onTap: pickTo,
-                    ),
+                    child: _DateTile(label: "To", value: fmt(tempTo), onTap: pickTo),
                   ),
                 ],
               ),
@@ -1188,9 +1119,7 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                      ),
+                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
                       onPressed: () {
                         setState(() {
                           _dateFrom = tempFrom;
@@ -1198,10 +1127,7 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
                         });
                         Navigator.pop(ctx);
                       },
-                      child: const Text(
-                        "Apply",
-                        style: TextStyle(color: Colors.white),
-                      ),
+                      child: const Text("Apply", style: TextStyle(color: Colors.white)),
                     ),
                   ),
                 ],
@@ -1224,13 +1150,12 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
 
     return AppScaffold(
       title: "Corporate Actions",
-      menuKey: "corporate_actions",
+      menuKey: "corp_actions",
       child: RefreshIndicator(
-        onRefresh: _load,
+        onRefresh: () => _fetch(reset: true),
         child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(
-            parent: BouncingScrollPhysics(),
-          ),
+          controller: _scroll, // ✅ important
+          physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
             child: Column(
@@ -1238,19 +1163,11 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
               children: [
                 const SizedBox(height: 10),
 
-                _EventFilterBar(
-                  items: _eventFilters,
-                  value: _eventFilter,
-                  onChange: (v) => setState(() => _eventFilter = v),
-                ),
+                _EventFilterBar(items: _eventFilters, value: _eventFilter, onChange: (v) => setState(() => _eventFilter = v)),
 
                 const SizedBox(height: 10),
 
-                _TitleRow(
-                  title: "Announcements",
-                  count: count,
-                  onFilter: _openDateFilterSheet,
-                ),
+                _TitleRow(title: "Announcements", count: count, onFilter: _openDateFilterSheet),
 
                 const SizedBox(height: 10),
 
@@ -1269,40 +1186,63 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
                       border: Border.all(color: const Color(0xFFFCA5A5)),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Text(
-                      _err,
-                      style: const TextStyle(
-                        color: Color(0xFF991B1B),
-                        fontWeight: FontWeight.w700,
-                      ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _err,
+                            style: const TextStyle(color: Color(0xFF991B1B), fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        InkWell(
+                          onTap: () => _fetch(reset: true),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(12)),
+                            child: const Text(
+                              "Retry",
+                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ] else if (visible.isEmpty) ...[
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF6F7F9),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+                    decoration: BoxDecoration(color: const Color(0xFFF6F7F9), borderRadius: BorderRadius.circular(14)),
                     child: const Text(
                       "No corporate actions found.",
-                      style: TextStyle(
-                        color: Color(0xFF0E1116),
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: TextStyle(color: Color(0xFF0E1116), fontWeight: FontWeight.w700),
                     ),
                   ),
                 ] else ...[
                   ...visible.map(
                     (it) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: _AnnouncementCard(
-                        item: it,
-                        onView: () => openModal(it),
-                      ),
+                      child: _AnnouncementCard(item: it, onView: () => openModal(it)),
                     ),
                   ),
+
+                  // ✅ bottom pagination loader
+                  if (_pageLoading)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 14),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (!_hasMore && visible.isNotEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 14),
+                      child: Center(
+                        child: Text(
+                          "No more data",
+                          style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF6B6E75)),
+                        ),
+                      ),
+                    ),
                 ],
               ],
             ),
@@ -1322,11 +1262,7 @@ class _EventFilterBar extends StatelessWidget {
   final String value;
   final ValueChanged<String> onChange;
 
-  const _EventFilterBar({
-    required this.items,
-    required this.value,
-    required this.onChange,
-  });
+  const _EventFilterBar({required this.items, required this.value, required this.onChange});
 
   @override
   Widget build(BuildContext context) {
@@ -1342,23 +1278,11 @@ class _EventFilterBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(18),
               onTap: () => onChange(t),
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: active
-                      ? const Color(0xFFFDAF17)
-                      : const Color(0xFFF2F4F7),
-                  borderRadius: BorderRadius.circular(18),
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(color: active ? const Color(0xFFFDAF17) : const Color(0xFFF2F4F7), borderRadius: BorderRadius.circular(18)),
                 child: Text(
                   t,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                    color: active ? Colors.white : const Color(0xFF111827),
-                  ),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: active ? Colors.white : const Color(0xFF111827)),
                 ),
               ),
             ),
@@ -1378,11 +1302,7 @@ class _TitleRow extends StatelessWidget {
   final String count;
   final VoidCallback onFilter;
 
-  const _TitleRow({
-    required this.title,
-    required this.count,
-    required this.onFilter,
-  });
+  const _TitleRow({required this.title, required this.count, required this.onFilter});
 
   @override
   Widget build(BuildContext context) {
@@ -1394,28 +1314,17 @@ class _TitleRow extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: text,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: text),
           ),
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10),
           height: 23,
-          decoration: BoxDecoration(
-            color: brand,
-            borderRadius: BorderRadius.circular(14),
-          ),
+          decoration: BoxDecoration(color: brand, borderRadius: BorderRadius.circular(14)),
           alignment: Alignment.center,
           child: Text(
             count,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-              fontSize: 12,
-            ),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12),
           ),
         ),
         const SizedBox(width: 8),
@@ -1425,17 +1334,7 @@ class _TitleRow extends StatelessWidget {
           child: SizedBox(
             width: 32,
             height: 32,
-            child: Center(
-              child: SvgPicture.asset(
-                AppAssets.SvgPicture,
-                width: 22,
-                height: 22,
-                colorFilter: const ColorFilter.mode(
-                  Color(0xFFFDAF17),
-                  BlendMode.srcIn,
-                ),
-              ),
-            ),
+            child: Center(child: SvgPicture.asset(AppAssets.SvgPicture, width: 22, height: 22, colorFilter: const ColorFilter.mode(Color(0xFFFDAF17), BlendMode.srcIn))),
           ),
         ),
       ],
@@ -1487,12 +1386,7 @@ class _AnnouncementCard extends StatelessWidget {
                       item.company,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 14.24,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF101114),
-                        height: 1.15,
-                      ),
+                      style: const TextStyle(fontSize: 14.24, fontWeight: FontWeight.w800, color: Color(0xFF101114), height: 1.15),
                     ),
                     const SizedBox(height: 4),
                     SingleChildScrollView(
@@ -1502,45 +1396,20 @@ class _AnnouncementCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF6F7F9),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(color: const Color(0xFFF6F7F9), borderRadius: BorderRadius.circular(999)),
                             child: Text(
                               item.symbol,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFF0E1116),
-                                letterSpacing: 0.2,
-                              ),
+                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF0E1116), letterSpacing: 0.2),
                             ),
                           ),
                           const SizedBox(width: 6),
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: item.hasXbrl
-                                  ? const Color(0xFFE8F7ED)
-                                  : const Color(0xFFFFF2CC),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(color: item.hasXbrl ? const Color(0xFFE8F7ED) : const Color(0xFFFFF2CC), borderRadius: BorderRadius.circular(999)),
                             child: Text(
                               item.hasXbrl ? "XBRL" : "NON-XBRL",
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w900,
-                                color: item.hasXbrl
-                                    ? const Color(0xFF22C55E)
-                                    : const Color(0xFF8A5B00),
-                              ),
+                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: item.hasXbrl ? const Color(0xFF22C55E) : const Color(0xFF8A5B00)),
                             ),
                           ),
                         ],
@@ -1555,19 +1424,11 @@ class _AnnouncementCard extends StatelessWidget {
                 children: [
                   Text(
                     item.date,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF101114),
-                    ),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF101114)),
                   ),
                   Text(
                     item.time,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                      color: Color(0xFF101114),
-                    ),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xFF101114)),
                   ),
                 ],
               ),
@@ -1583,11 +1444,7 @@ class _AnnouncementCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             item.desc,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF101114),
-            ),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF101114)),
           ),
           const SizedBox(height: 8),
           Row(
@@ -1597,21 +1454,13 @@ class _AnnouncementCard extends StatelessWidget {
                   "ISIN: ${item.isin}",
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF6B6E75),
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF6B6E75), fontWeight: FontWeight.w600),
                 ),
               ),
               const SizedBox(width: 10),
               Text(
                 item.fileSize,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF6B6E75),
-                  fontWeight: FontWeight.w700,
-                ),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF6B6E75), fontWeight: FontWeight.w700),
               ),
             ],
           ),
@@ -1630,11 +1479,7 @@ class _AnnouncementCard extends StatelessWidget {
               alignment: Alignment.center,
               child: const Text(
                 "View Details",
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF101114),
-                ),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF101114)),
               ),
             ),
           ),
@@ -1653,11 +1498,7 @@ class _DateTile extends StatelessWidget {
   final String value;
   final VoidCallback onTap;
 
-  const _DateTile({
-    required this.label,
-    required this.value,
-    required this.onTap,
-  });
+  const _DateTile({required this.label, required this.value, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -1666,22 +1507,13 @@ class _DateTile extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF6F7F9),
-          borderRadius: BorderRadius.circular(14),
-        ),
+        decoration: BoxDecoration(color: const Color(0xFFF6F7F9), borderRadius: BorderRadius.circular(14)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              label,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
-            ),
+            Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             const SizedBox(height: 6),
-            Text(
-              value,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
-            ),
+            Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
           ],
         ),
       ),
@@ -1698,10 +1530,7 @@ class _SkeletonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 180,
-      decoration: BoxDecoration(
-        color: const Color(0xFFF6F7F9),
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: BoxDecoration(color: const Color(0xFFF6F7F9), borderRadius: BorderRadius.circular(16)),
     );
   }
 }
@@ -1715,12 +1544,7 @@ class Sparkline extends StatefulWidget {
   final double width;
   final double height;
 
-  const Sparkline({
-    super.key,
-    required this.data,
-    required this.width,
-    required this.height,
-  });
+  const Sparkline({super.key, required this.data, required this.width, required this.height});
 
   @override
   State<Sparkline> createState() => _SparklineState();
@@ -1775,9 +1599,7 @@ class _SparkPainter extends CustomPainter {
     final rng = (maxV - minV) == 0 ? 1.0 : (maxV - minV);
 
     Offset pFor(int i) {
-      final segW = data.length > 1
-          ? (size.width - pad * 2) / (data.length - 1)
-          : (size.width - pad * 2);
+      final segW = data.length > 1 ? (size.width - pad * 2) / (data.length - 1) : (size.width - pad * 2);
       final x = pad + i * segW;
       final y = pad + (1 - ((data[i] - minV) / rng)) * (size.height - pad * 2);
       return Offset(x, y);
@@ -1795,14 +1617,7 @@ class _SparkPainter extends CustomPainter {
 
     final fillPaint = Paint()
       ..style = PaintingStyle.fill
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          const Color(0xFF45B26B).withOpacity(0.35),
-          const Color(0xFF45B26B).withOpacity(0.0),
-        ],
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+      ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF45B26B).withOpacity(0.35), const Color(0xFF45B26B).withOpacity(0.0)]).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
 
     canvas.drawPath(fill, fillPaint);
 
@@ -1825,11 +1640,7 @@ class _SparkPainter extends CustomPainter {
       const gap = 2.0;
       double y = 0;
       while (y < size.height) {
-        canvas.drawLine(
-          Offset(pt.dx, y),
-          Offset(pt.dx, min(y + dashH, size.height)),
-          dashPaint,
-        );
+        canvas.drawLine(Offset(pt.dx, y), Offset(pt.dx, min(y + dashH, size.height)), dashPaint);
         y += dashH + gap;
       }
 
@@ -1837,11 +1648,7 @@ class _SparkPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: label,
-          style: const TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
+          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.white),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -1852,20 +1659,13 @@ class _SparkPainter extends CustomPainter {
       final bx = (pt.dx - boxW / 2).clamp(0.0, size.width - boxW);
       final by = (pt.dy - 40).clamp(0.0, size.height - boxH);
 
-      final rrect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(bx, by, boxW, boxH),
-        const Radius.circular(6),
-      );
+      final rrect = RRect.fromRectAndRadius(Rect.fromLTWH(bx, by, boxW, boxH), const Radius.circular(6));
       canvas.drawRRect(rrect, Paint()..color = Colors.black.withOpacity(0.8));
 
-      tp.paint(
-        canvas,
-        Offset(bx + (boxW - tp.width) / 2, by + (boxH - tp.height) / 2),
-      );
+      tp.paint(canvas, Offset(bx + (boxW - tp.width) / 2, by + (boxH - tp.height) / 2));
     }
   }
 
   @override
-  bool shouldRepaint(covariant _SparkPainter oldDelegate) =>
-      oldDelegate.data != data || oldDelegate.activeIndex != activeIndex;
+  bool shouldRepaint(covariant _SparkPainter oldDelegate) => oldDelegate.data != data || oldDelegate.activeIndex != activeIndex;
 }

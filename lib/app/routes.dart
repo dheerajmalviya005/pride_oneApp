@@ -1,4 +1,3 @@
-// lib/routes/app_routes.dart
 import 'package:flutter/material.dart';
 
 import '../features/auth/login_screen.dart';
@@ -21,6 +20,18 @@ import '../menu/side_menu_all_screen/ipo_analytics_screen.dart';
 import '../menu/side_menu_all_screen/calendar_screen.dart';
 import '../screens/markets/market_events_subscreens/indices_list_page.dart';
 import '../screens/markets/market_events_subscreens/top_gainers_losers_screen.dart';
+import '../menu/side_menu_all_screen/PanCardKYCScreen/PanCardKYC1.dart';
+import '../menu/side_menu_all_screen/PanCardKYCScreen/PanCardKYC2.dart';
+import '../menu/side_menu_all_screen/PlanScreens/PlanGridScreen.dart';
+import '../screens/search_com[ponent/search_stocks_screen1.dart';
+import '../screens/markets/market_events_subscreens/live_pulse_screen.dart';
+import '../screens/markets/market_events_subscreens/snap_trade/snap_trade_screen.dart';
+import '../menu/side_menu_all_screen/chat_screen.dart';
+import '../menu/side_menu_all_screen/career_screen.dart';
+import '../menu/side_menu_all_screen/complaint_board_screen.dart';
+import '../menu/side_menu_all_screen/disclaimer.dart';
+import '../menu/side_menu_all_screen/disclosure.dart';
+import '../menu/side_menu_all_screen/refund_policy.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -46,6 +57,18 @@ class AppRoutes {
   static const corporateCalendar = "/corp_calendar";
   static const indicesListPage = "/indices_list_page";
   static const topGainersLosers = "/top_gainers_losers";
+  static const panCardKYC1 = "/panCardKYC1";
+  static const panCardKYC2 = "/panCardKYC2";
+  static const planGridScreen = "/planGridScreen";
+  static const searchstock = "/searchstock";
+  static const livepulse = "/livepulse";
+  static const snaptrade = "/snaptrade";
+  static const chat = "/chat";
+  static const career = "/career";
+  static const complaint = "/complaint";
+  static const disclaimer = "/disclaimer";
+  static const disclosure = "/disclosure";
+  static const refundpolicy = "/refundpolicy";
 
   static Map<String, WidgetBuilder> get routes => {
     splash: (_) => const SplashScreen(),
@@ -69,5 +92,17 @@ class AppRoutes {
     corporateCalendar: (_) => const CalendarScreen(),
     indicesListPage: (_) => const IndicesListPage(),
     topGainersLosers: (_) => const TopGainersLosersScreen(),
+    panCardKYC1: (_) => const PanCardKyc1Screen(),
+    panCardKYC2: (_) => const PanCardKyc2Screen(),
+    planGridScreen: (_) => const PlanGridScreen(),
+    searchstock: (_) => const SearchScreen2(),
+    livepulse: (_) => const LivePulseScreen(),
+    snaptrade: (_) => const SnapTradeScreen(),
+    chat: (_) => const ChatScreen(),
+    career: (_) => const CareerScreen(),
+    complaint: (_) => const ComplaintBoardScreen(),
+    disclaimer: (_) => const DisclaimerScreen(),
+    disclosure: (_) => const DisclosureScreen(),
+    refundpolicy: (_) => const RefundPolicyScreen(),
   };
 }
