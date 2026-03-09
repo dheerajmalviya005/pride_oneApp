@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../../../core/constants/colors.dart'; // ✅ AppColors
 import '../../../widgets/app_scaffold.dart';
 import './PremiumPlanSheetModel/PremiumPlanSheet.dart';
+import '../../../services/user_service.dart';
+import '../../../widgets/loader.dart';
 
 /* ===============================
    MODELS
@@ -23,7 +25,17 @@ class PlanItem {
   final String tierKey;
   final IconData icon;
 
-  const PlanItem({required this.id, required this.title, required this.badge, required this.price, this.includedCalls, required this.services, required this.description, required this.tierKey, required this.icon});
+  const PlanItem({
+    required this.id,
+    required this.title,
+    required this.badge,
+    required this.price,
+    this.includedCalls,
+    required this.services,
+    required this.description,
+    required this.tierKey,
+    required this.icon,
+  });
 }
 
 class PlanGridScreen extends StatefulWidget {
@@ -41,62 +53,78 @@ class _PlanGridScreenState extends State<PlanGridScreen> {
     {"key": "ultra", "label": "ULTRA\nPREMIUM"},
     {"key": "mega", "label": "MEGA"},
   ];
+  final UserService _service = UserService();
+
+  List<PlanItem> _data = [];
+  bool _loading = true;
 
   /// ✅ demo data (API se replace kar dena)
-  static const List<PlanItem> _data = [
-    PlanItem(
-      id: "p1",
-      title: "Premium Combo Option Service",
-      badge: "Professional",
-      price: 149999,
-      includedCalls: 125, // ✅ provided by API (fixed)
-      services: ["Stock Option", "Index Option"],
-      description: "Premium Combo Option Service (PREMIUM) — Up to 125 calls (CALL). Includes: Stock Option Call Buy, Stock Option Put Buy, Index Option...",
-      tierKey: "premium",
-      icon: Icons.emoji_events_outlined,
-    ),
-    PlanItem(
-      id: "p2",
-      title: "Ultra Premium Stock Option",
-      badge: "Enterprise",
-      price: 74999,
-      includedCalls: 50,
-      services: ["Stock Option"],
-      description: "Ultra Premium Stock Option (ULTRA PREMIUM) — Up to 50 calls (CALL). Includes: Stock Option Call Buy, Stock Option Put Buy. Service ends...",
-      tierKey: "ultra",
-      icon: Icons.rocket_launch_outlined,
-    ),
+  @override
+  void initState() {
+    super.initState();
+    _fetchPlans();
+  }
 
-    // ✅ yaha includedCalls null hai => price se auto-calc hoga
-    PlanItem(
-      id: "p3",
-      title: "Premium Cash",
-      badge: "Professional",
-      price: 24999,
-      includedCalls: null,
-      services: ["Equity Cash"],
-      description: "Premium Cash (PREMIUM) — Calls auto-calculated from price. Includes: Equity Cash Buy, Equity Cash Sell. Service ends once calls completed...",
-      tierKey: "premium",
-      icon: Icons.emoji_events_outlined,
-    ),
-    PlanItem(
-      id: "p4",
-      title: "Ultra Premium Cash",
-      badge: "Enterprise",
-      price: 74999,
-      includedCalls: null,
-      services: ["Equity Cash"],
-      description: "Ultra Premium Cash (ULTRA PREMIUM) — Calls auto-calculated from price. Includes: Equity Cash Buy, Equity Cash Sell. Service ends once...",
-      tierKey: "ultra",
-      icon: Icons.rocket_launch_outlined,
-    ),
-  ];
+  Future<void> _fetchPlans() async {
+    try {
+      final res = await _service.getServicePlans();
+      final List plans = res["data"] ?? [];
+
+      final mapped = plans.map<PlanItem>((e) {
+        final planType = (e["plan_type"] ?? "").toString();
+
+        String tier;
+        switch (planType) {
+          case "PREMIUM":
+            tier = "premium";
+            break;
+          case "ULTRA_PREMIUM":
+            tier = "ultra";
+            break;
+          case "BASIC":
+            tier = "basic";
+            break;
+          case "MEGA":
+            tier = "mega";
+            break;
+          default:
+            tier = "premium";
+        }
+
+        return PlanItem(
+          id: e["id"].toString(),
+          title: e["name"] ?? "",
+          badge: planType.replaceAll("_", " "),
+          price: (e["discounted_price"] is num)
+              ? (e["discounted_price"] as num).toInt()
+              : 0,
+          includedCalls: e["CALL"],
+          services: List<String>.from(e["service_type"] ?? []),
+          description: e["description"] ?? "",
+          tierKey: tier,
+          icon: planType == "ULTRA_PREMIUM"
+              ? Icons.rocket_launch_outlined
+              : Icons.emoji_events_outlined,
+        );
+      }).toList();
+
+      setState(() {
+        _data = mapped;
+        _loading = false;
+      });
+    } catch (e) {
+      setState(() => _loading = false);
+    }
+  }
 
   String tab = "all";
 
   List<PlanItem> get filtered {
     if (tab == "all") return _data;
-    return _data.where((p) => p.tierKey == tab).toList();
+
+    return _data
+        .where((p) => p.tierKey.toLowerCase() == tab.toLowerCase())
+        .toList();
   }
 
   /// ✅ RULE: price change => calls update
@@ -116,7 +144,8 @@ class _PlanGridScreenState extends State<PlanGridScreen> {
     return base + extra;
   }
 
-  int _callsFor(PlanItem item) => item.includedCalls ?? _calcCallsFromPrice(item.price);
+  int _callsFor(PlanItem item) =>
+      item.includedCalls ?? _calcCallsFromPrice(item.price);
 
   String _formatINR(int n) {
     final s = n.toString();
@@ -135,17 +164,35 @@ class _PlanGridScreenState extends State<PlanGridScreen> {
   Future<void> _openPlanSheet(PlanItem item) async {
     final calls = _callsFor(item);
 
-    final tags = <String>[item.badge.toUpperCase(), ...item.services.map((s) => s.toUpperCase())];
+    final tags = <String>[
+      item.badge.toUpperCase(),
+      ...item.services.map((s) => s.toUpperCase()),
+    ];
 
-    final specs = <SheetSpec>[SheetSpec(label: "INCLUDED CALLS", value: "$calls"), SheetSpec(label: "PRICE", value: "₹ ${_formatINR(item.price)}"), SheetSpec(label: "PLAN", value: item.title)];
+    final specs = <SheetSpec>[
+      SheetSpec(label: "INCLUDED CALLS", value: "$calls"),
+      SheetSpec(label: "PRICE", value: "₹ ${_formatINR(item.price)}"),
+      SheetSpec(label: "PLAN", value: item.title),
+    ];
 
     await showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withOpacity(0.45),
       isScrollControlled: true,
-      useSafeArea: false, // ✅ bottom 0
-      builder: (_) => PremiumPlanSheet(title: item.title, tags: tags, specs: specs, buyText: "Buy", onBuy: () => Navigator.pop(context)),
+      useSafeArea: false,
+      builder: (_) => PremiumPlanSheet(
+        title: item.title,
+        tags: tags,
+        specs: specs,
+        serviceId: item.id,
+        name: "User Name",
+        email: "user@email.com",
+        number: "9999999999",
+        pricePerCall: item.includedCalls != null && item.includedCalls! > 0
+            ? item.price ~/ item.includedCalls!
+            : 1000,
+      ),
     );
   }
 
@@ -160,7 +207,11 @@ class _PlanGridScreenState extends State<PlanGridScreen> {
       title: "Plans",
       menuKey: "plans",
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark, statusBarBrightness: Brightness.light),
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+        ),
         child: SafeArea(
           top: false,
           child: Column(
@@ -168,18 +219,34 @@ class _PlanGridScreenState extends State<PlanGridScreen> {
               const SizedBox(height: 14),
               _TabsWrap(tab: tab, onChange: (k) => setState(() => tab = k)),
               const SizedBox(height: 14),
-
               Expanded(
-                child: ListView.separated(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
-                  itemCount: filtered.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 14),
-                  itemBuilder: (context, i) {
-                    final item = filtered[i];
-                    return _PlanCardRow(item: item, calls: _callsFor(item), brand: AppColors.primary, text: text, subText: subText, card: card, border: border, formatINR: _formatINR, onGetStarted: () => _openPlanSheet(item));
-                  },
-                ),
+                child: _loading
+                    ? const SkeletonList(
+                        itemCount: 6,
+                        padding: EdgeInsets.fromLTRB(14, 0, 14, 24),
+                        gap: 14,
+                      )
+                    : ListView.separated(
+                        physics: const BouncingScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+                        itemCount: filtered.length,
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 14),
+                        itemBuilder: (context, i) {
+                          final item = filtered[i];
+                          return _PlanCardRow(
+                            item: item,
+                            calls: _callsFor(item),
+                            brand: AppColors.primary,
+                            text: text,
+                            subText: subText,
+                            card: card,
+                            border: border,
+                            formatINR: _formatINR,
+                            onGetStarted: () => _openPlanSheet(item),
+                          );
+                        },
+                      ),
               ),
             ],
           ),
@@ -230,18 +297,30 @@ class _TabsWrap extends StatelessWidget {
                   onTap: () => onChange(c["key"]!),
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                      horizontal: 8,
+                    ),
                     decoration: BoxDecoration(
-                      color: tab == c["key"] ? AppColors.lightSurfaceWarm : AppColors.card(context),
+                      color: tab == c["key"]
+                          ? AppColors.lightSurfaceWarm
+                          : AppColors.card(context),
                       borderRadius: BorderRadius.circular(12),
-                      border: tab == c["key"] ? Border.all(color: brand, width: 1) : null,
+                      border: tab == c["key"]
+                          ? Border.all(color: brand, width: 1)
+                          : null,
                     ),
                     child: Text(
                       c["label"]!,
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11.5, height: 1.2, fontWeight: FontWeight.w800, color: tab == c["key"] ? text : subText),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        height: 1.2,
+                        fontWeight: FontWeight.w800,
+                        color: tab == c["key"] ? text : subText,
+                      ),
                     ),
                   ),
                 ),
@@ -269,7 +348,17 @@ class _PlanCardRow extends StatefulWidget {
   final String Function(int) formatINR;
   final VoidCallback onGetStarted;
 
-  const _PlanCardRow({required this.item, required this.calls, required this.brand, required this.text, required this.subText, required this.card, required this.border, required this.formatINR, required this.onGetStarted});
+  const _PlanCardRow({
+    required this.item,
+    required this.calls,
+    required this.brand,
+    required this.text,
+    required this.subText,
+    required this.card,
+    required this.border,
+    required this.formatINR,
+    required this.onGetStarted,
+  });
 
   @override
   State<_PlanCardRow> createState() => _PlanCardRowState();
@@ -283,11 +372,25 @@ class _PlanCardRowState extends State<_PlanCardRow> {
     final item = widget.item;
 
     final success = AppColors.success(context);
-    final successSoft = AppColors.isDark(context) ? const Color(0xFF0F1A12) : AppColors.lightSuccessSoft;
+    final successSoft = AppColors.isDark(context)
+        ? const Color(0xFF0F1A12)
+        : AppColors.lightSuccessSoft;
 
-    final softBlue = AppColors.isDark(context) ? const Color(0xFF0F172A) : const Color(0xFFF2F7FF);
-    final softBlueBorder = AppColors.isDark(context) ? const Color(0xFF1F2A44) : const Color(0xFFCAE2FF);
-    final iconColor = AppColors.isDark(context) ? const Color(0xFF7AA7FF) : const Color(0xFF1677FF);
+    final softBlue = AppColors.isDark(context)
+        ? const Color(0xFF0F172A)
+        : const Color(0xFFF2F7FF);
+    final softBlueBorder = AppColors.isDark(context)
+        ? const Color(0xFF1F2A44)
+        : const Color(0xFFCAE2FF);
+    final iconColor = AppColors.isDark(context)
+        ? const Color(0xFF7AA7FF)
+        : const Color(0xFF1677FF);
+
+    String shortText(String text, int wordLimit) {
+      final words = text.split(' ');
+      if (words.length <= wordLimit) return text;
+      return "${words.take(wordLimit).join(' ')}...";
+    }
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -295,7 +398,14 @@ class _PlanCardRowState extends State<_PlanCardRow> {
         color: widget.card,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: widget.border.withOpacity(0.7), width: 1),
-        boxShadow: [if (!AppColors.isDark(context)) BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 14, offset: const Offset(0, 10))],
+        boxShadow: [
+          if (!AppColors.isDark(context))
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 14,
+              offset: const Offset(0, 10),
+            ),
+        ],
       ),
       child: Column(
         children: [
@@ -313,7 +423,6 @@ class _PlanCardRowState extends State<_PlanCardRow> {
                 child: Icon(item.icon, color: iconColor, size: 24),
               ),
               const SizedBox(width: 10),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,44 +431,69 @@ class _PlanCardRowState extends State<_PlanCardRow> {
                       item.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: widget.text, height: 1.15),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                        color: widget.text,
+                        height: 1.15,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
-                        color: AppColors.isDark(context) ? const Color(0xFF1C232E) : AppColors.lightSurfaceWarm,
+                        color: AppColors.isDark(context)
+                            ? const Color(0xFF1C232E)
+                            : AppColors.lightSurfaceWarm,
                         borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: widget.brand.withOpacity(0.35), width: 1),
+                        border: Border.all(
+                          color: widget.brand.withOpacity(0.35),
+                          width: 1,
+                        ),
                       ),
                       child: Text(
                         item.badge,
-                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w900, color: widget.text),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w900,
+                          color: widget.text,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-
               const SizedBox(width: 10),
-
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
-                  color: AppColors.isDark(context) ? const Color(0xFF1A1A1A) : const Color(0xFFF7F7F7),
+                  color: AppColors.isDark(context)
+                      ? const Color(0xFF1A1A1A)
+                      : const Color(0xFFF7F7F7),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: widget.border.withOpacity(0.8), width: 1),
+                  border: Border.all(
+                    color: widget.border.withOpacity(0.8),
+                    width: 1,
+                  ),
                 ),
                 child: Text(
                   "₹${widget.formatINR(item.price)}",
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: widget.text),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    color: widget.text,
+                  ),
                 ),
               ),
             ],
           ),
-
           const SizedBox(height: 12),
-
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
@@ -372,39 +506,54 @@ class _PlanCardRowState extends State<_PlanCardRow> {
                 Expanded(
                   child: Text(
                     "Included Calls",
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: widget.text),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w900,
+                      color: widget.text,
+                    ),
                   ),
                 ),
                 Text(
                   "${widget.calls}",
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: iconColor),
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    color: iconColor,
+                  ),
                 ),
               ],
             ),
           ),
-
           const SizedBox(height: 10),
-
           Align(
             alignment: Alignment.centerLeft,
             child: Text(
               "Included Services",
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: widget.text),
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w900,
+                color: widget.text,
+              ),
             ),
           ),
           const SizedBox(height: 8),
-
           Wrap(
             spacing: 10,
             runSpacing: 10,
             children: [
               for (final s in item.services)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
                   decoration: BoxDecoration(
                     color: successSoft,
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: success.withOpacity(0.35), width: 1),
+                    border: Border.all(
+                      color: success.withOpacity(0.35),
+                      width: 1,
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -413,40 +562,47 @@ class _PlanCardRowState extends State<_PlanCardRow> {
                       const SizedBox(width: 6),
                       Text(
                         s,
-                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: widget.text),
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                          color: widget.text,
+                        ),
                       ),
                     ],
                   ),
                 ),
             ],
           ),
-
           const SizedBox(height: 10),
-
           Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              item.description,
-              maxLines: expanded ? 8 : 3,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: widget.subText, height: 1.35),
-            ),
-          ),
-          const SizedBox(height: 6),
-
-          Align(
-            alignment: Alignment.centerLeft,
-            child: InkWell(
-              onTap: () => setState(() => expanded = !expanded),
-              child: Text(
-                expanded ? "Show less" : "Show more",
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: iconColor),
+              expanded ? item.description : shortText(item.description, 20),
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: widget.subText,
+                height: 1.35,
               ),
             ),
           ),
-
+          const SizedBox(height: 6),
+          if (item.description.split(' ').length > 20)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: InkWell(
+                onTap: () => setState(() => expanded = !expanded),
+                child: Text(
+                  expanded ? "Show less" : "Show more",
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w900,
+                    color: iconColor,
+                  ),
+                ),
+              ),
+            ),
           const SizedBox(height: 14),
-
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -455,14 +611,20 @@ class _PlanCardRowState extends State<_PlanCardRow> {
                 backgroundColor: widget.brand,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 13),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: const [
                   Text(
                     "Get Started",
-                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: Colors.white),
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                    ),
                   ),
                   SizedBox(width: 10),
                   Icon(Icons.arrow_forward, color: Colors.white, size: 18),

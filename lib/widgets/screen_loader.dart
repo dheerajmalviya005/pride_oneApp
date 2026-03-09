@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+  import 'package:flutter/material.dart';
 
 class DotsTriangleLoader extends StatefulWidget {
   final double size; // overall box size

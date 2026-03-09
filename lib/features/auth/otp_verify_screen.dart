@@ -1,4 +1,4 @@
-// lib/features/auth/otp_verify_screen.dart
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +7,7 @@ import '../../core/constants/assets.dart';
 import '../../core/constants/colors.dart';
 import '../../widgets/app_button.dart';
 import '../../app/routes.dart';
+import '../../services/auth_service.dart';
 
 class OtpVerifyScreen extends StatefulWidget {
   const OtpVerifyScreen({super.key});
@@ -17,15 +18,89 @@ class OtpVerifyScreen extends StatefulWidget {
 
 class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
   final List<TextEditingController> _c = List.generate(
-    6,
+    4,
     (_) => TextEditingController(),
   );
-  final List<FocusNode> _f = List.generate(6, (_) => FocusNode());
+  final List<FocusNode> _f = List.generate(4, (_) => FocusNode());
+
+  final AuthService _authService = AuthService();
 
   bool _loading = false;
+  Timer? _timer;
+  int _secondsRemaining = 60;
+
+  bool get _canResend => _secondsRemaining == 0;
+  String get _otp => _c.map((e) => e.text.trim()).join();
+
+  @override
+  void initState() {
+    super.initState();
+    _startTimer();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _secondsRemaining = 60;
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+
+      if (_secondsRemaining > 0) {
+        setState(() {
+          _secondsRemaining--;
+        });
+      } else {
+        timer.cancel();
+      }
+    });
+  }
+
+  Future<void> _resendOtp() async {
+    final phoneNumber = ModalRoute.of(context)?.settings.arguments as String?;
+
+    if (phoneNumber == null || phoneNumber.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Phone number not found.")));
+      return;
+    }
+
+    try {
+      setState(() => _loading = true);
+
+      final response = await _authService.sendOtp(phoneNumber: phoneNumber);
+
+      print("RESEND OTP SUCCESS: $response");
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("OTP resent successfully")));
+
+      _startTimer();
+    } catch (e) {
+      print("RESEND OTP ERROR: $e");
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
 
   @override
   void dispose() {
+    _timer?.cancel();
+
     for (final x in _c) {
       x.dispose();
     }
@@ -35,21 +110,19 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
     super.dispose();
   }
 
-  String get _otp => _c.map((e) => e.text.trim()).join();
-
   void _onChanged(int i, String v) {
-    // keep only last digit
     final digit = v.replaceAll(RegExp(r'[^0-9]'), '');
     if (digit.isEmpty) {
       _c[i].text = '';
       return;
     }
+
     _c[i].text = digit.substring(digit.length - 1);
     _c[i].selection = TextSelection.fromPosition(
       TextPosition(offset: _c[i].text.length),
     );
 
-    if (i < 5) {
+    if (i < 3) {
       FocusScope.of(context).requestFocus(_f[i + 1]);
     } else {
       FocusScope.of(context).unfocus();
@@ -71,30 +144,54 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
 
   Future<void> _verify() async {
     final code = _otp;
-    if (code.length != 6) {
+    final phoneNumber = ModalRoute.of(context)?.settings.arguments as String?;
+
+    if (phoneNumber == null || phoneNumber.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Phone number not found.")));
+      return;
+    }
+
+    if (code.length != 4) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please enter 6 digit OTP.")),
+        const SnackBar(content: Text("Please enter 4 digit OTP.")),
       );
       return;
     }
 
-    setState(() => _loading = true);
+    try {
+      setState(() => _loading = true);
 
-    await Future.delayed(const Duration(milliseconds: 800));
+      final response = await _authService.verifyOtp(
+        phoneNumber: phoneNumber,
+        otp: code,
+      );
 
-    setState(() => _loading = false);
+      print("OTP VERIFY SUCCESS: $response");
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text("OTP Verified: $code"),
-        backgroundColor: Colors.green,
-        duration: const Duration(seconds: 1),
-      ),
-    );
+      if (!mounted) return;
 
-    await Future.delayed(const Duration(milliseconds: 1100));
-    if (!mounted) return;
-    Navigator.pushReplacementNamed(context, AppRoutes.resetpassword);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("OTP verified successfully"),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      Navigator.pushReplacementNamed(context, AppRoutes.mainNav);
+    } catch (e) {
+      print("OTP VERIFY ERROR: $e");
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
   }
 
   @override
@@ -131,7 +228,7 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
             focusNode: _f[index],
             textAlign: TextAlign.center,
             keyboardType: TextInputType.number,
-            textInputAction: index == 5
+            textInputAction: index == 3
                 ? TextInputAction.done
                 : TextInputAction.next,
             maxLength: 1,
@@ -171,7 +268,6 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // ✅ image
             Center(
               child: SizedBox(
                 width: imageW,
@@ -179,9 +275,7 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
                 child: Image.asset(AppAssets.frameotp, fit: BoxFit.contain),
               ),
             ),
-
             const SizedBox(height: 16),
-
             Text(
               "Enter OTP",
               textAlign: TextAlign.center,
@@ -191,11 +285,9 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
                 color: AppColors.text(context),
               ),
             ),
-
             const SizedBox(height: 8),
-
             Text(
-              "We have sent a 6-digit code to your email/phone.",
+              "We have sent a 4-digit code to your email/phone.",
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontSize: 16,
@@ -203,54 +295,49 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
                 color: AppColors.textMuted(context),
               ),
             ),
-
             const SizedBox(height: 18),
-
-            // ✅ 6 OTP fields
             Wrap(
               spacing: 10,
               runSpacing: 10,
               alignment: WrapAlignment.center,
-              children: List.generate(6, (i) => otpBox(index: i)),
+              children: List.generate(4, (i) => otpBox(index: i)),
             ),
-
             const SizedBox(height: 18),
-
-            // ✅ Resend row
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  "Didn’t receive code? ",
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textMuted(context),
-                  ),
-                ),
-                InkWell(
-                  onTap: () {
-                    // TODO: resend OTP API
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("OTP resent (demo)")),
-                    );
-                  },
-                  child: const Text(
-                    "Resend",
+            _canResend
+                ? Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        "Didn’t receive code? ",
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textMuted(context),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: _loading ? null : _resendOtp,
+                        child: const Text(
+                          "Resend",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : Text(
+                    "Resend OTP in 00:${_secondsRemaining.toString().padLeft(2, '0')}",
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
-                      decoration: TextDecoration.underline,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textMuted(context),
                     ),
                   ),
-                ),
-              ],
-            ),
-
             const SizedBox(height: 18),
-
-            // ✅ Verify button (custom)
             SizedBox(
               width: double.infinity,
               child: AppButton(

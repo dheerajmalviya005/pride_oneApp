@@ -1,4 +1,7 @@
 import 'api_client.dart';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'dart:io';
+import 'package:dio/dio.dart';
 
 class UserService {
   Future<Map<String, dynamic>> getLatestIpos({
@@ -59,5 +62,69 @@ class UserService {
     );
 
     return Map<String, dynamic>.from(res.data);
+  }
+
+  Future<Map<String, dynamic>> getServicePlans() async {
+    final res = await ApiClient.dio.get("service/plan/");
+
+    return Map<String, dynamic>.from(res.data);
+  }
+
+  Future<Map<String, dynamic>> createPayment({
+    required String name,
+    required String email,
+    required String number,
+    required int serviceId,
+    required int amount,
+  }) async {
+    final deviceInfo = DeviceInfoPlugin();
+    String deviceName = "unknown";
+
+    if (Platform.isAndroid) {
+      final androidInfo = await deviceInfo.androidInfo;
+      deviceName = "${androidInfo.brand} ${androidInfo.model}";
+    } else if (Platform.isIOS) {
+      final iosInfo = await deviceInfo.iosInfo;
+      deviceName = iosInfo.utsname.machine ?? "iPhone";
+    }
+
+    final body = {
+      "name": "Test User",
+      "email": "testRser@gmail.com",
+      "number": "9999998880",
+      "service_id": serviceId.toString(),
+      "amount": amount.toString(),
+      "consent": true,
+      "consent_text": "User agreed to MITC terms",
+      "tz_offset_minutes": DateTime.now().timeZoneOffset.inMinutes,
+      "channel": "APP",
+      "purpose": "PAYMENT",
+      "device_info": {"device": deviceName},
+    };
+
+    print("========== API REQUEST ==========");
+    print("URL: service/payment/");
+    print("BODY: $body");
+
+    try {
+      final response = await ApiClient.dio.post("service/payment/", data: body);
+
+      print("========== API SUCCESS ==========");
+      print("STATUS CODE: ${response.statusCode}");
+      print("RESPONSE: ${response.data}");
+
+      return Map<String, dynamic>.from(response.data);
+    } on DioException catch (e) {
+      print("========== API ERROR ==========");
+      print("STATUS CODE: ${e.response?.statusCode}");
+      print("ERROR DATA: ${e.response?.data}");
+      print("ERROR MESSAGE: ${e.message}");
+
+      rethrow;
+    } catch (e) {
+      print("========== UNKNOWN ERROR ==========");
+      print(e);
+      rethrow;
+    }
   }
 }

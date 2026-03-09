@@ -20,14 +20,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _pickFromGallery() async {
     Navigator.pop(context);
-    final XFile? file = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 85);
+    final XFile? file = await _picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+    );
     if (file == null) return;
     setState(() => _profileImage = File(file.path));
   }
 
   Future<void> _pickFromCamera() async {
     Navigator.pop(context);
-    final XFile? file = await _picker.pickImage(source: ImageSource.camera, imageQuality: 85);
+    final XFile? file = await _picker.pickImage(
+      source: ImageSource.camera,
+      imageQuality: 85,
+    );
     if (file == null) return;
     setState(() => _profileImage = File(file.path));
   }
@@ -40,8 +46,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       isScrollControlled: true,
       useSafeArea: false,
       builder: (_) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: _PhotoPickerSheet(onCamera: _pickFromCamera, onGallery: _pickFromGallery),
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: _PhotoPickerSheet(
+          onCamera: _pickFromCamera,
+          onGallery: _pickFromGallery,
+        ),
       ),
     );
   }
@@ -74,11 +85,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: card,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: border.withOpacity(0.65)),
-                  boxShadow: [if (!AppColors.isDark(context)) BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 16, offset: const Offset(0, 10))],
+                  boxShadow: [
+                    if (!AppColors.isDark(context))
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 16,
+                        offset: const Offset(0, 10),
+                      ),
+                  ],
                 ),
                 child: Row(
                   children: [
-                    _ProfileAvatar(file: _profileImage, onEdit: _openPhotoSheet),
+                    _ProfileAvatar(
+                      file: _profileImage,
+                      onEdit: _openPhotoSheet,
+                    ),
                     const SizedBox(width: 14),
 
                     Expanded(
@@ -89,22 +110,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             "Dheeraj Malviya",
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: text),
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              color: text,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             "dheeraj@pridecons.com",
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: subText),
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: subText,
+                            ),
                           ),
                           const SizedBox(height: 10),
 
                           Row(
                             children: [
-                              _MiniPill(label: "ACTIVE", bg: AppColors.lightSuccessSoft, fg: AppColors.success(context)),
+                              _MiniPill(
+                                label: "ACTIVE",
+                                bg: AppColors.lightSuccessSoft,
+                                fg: AppColors.success(context),
+                              ),
                               const SizedBox(width: 8),
-                              _MiniPill(label: "PREMIUM", bg: AppColors.lightSurfaceWarm, fg: AppColors.primary),
+                              _MiniPill(
+                                label: "PREMIUM",
+                                bg: AppColors.lightSurfaceWarm,
+                                fg: AppColors.primary,
+                              ),
                             ],
                           ),
                         ],
@@ -134,11 +171,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: _InfoTile(title: "Plan", value: "Ultra Premium", icon: Icons.rocket_launch_outlined),
+                    child: _InfoTile(
+                      title: "Plan",
+                      value: "Ultra",
+                      icon: Icons.rocket_launch_outlined,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: _InfoTile(title: "Calls Left", value: "42", icon: AppIcons.featherTrendingUp),
+                    child: _InfoTile(
+                      title: "Calls Left",
+                      value: "42",
+                      icon: AppIcons.featherTrendingUp,
+                    ),
                   ),
                 ],
               ),
@@ -150,17 +195,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // =========================
               Text(
                 "Account",
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: text),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                  color: text,
+                ),
               ),
               const SizedBox(height: 10),
 
               _MenuCard(
                 children: [
-                  _MenuItem(icon: AppIcons.featherUser, title: "Edit Profile", subtitle: "Update name, email and details", onTap: () {}),
+                  _MenuItem(
+                    icon: AppIcons.featherUser,
+                    title: "Edit Profile",
+                    subtitle: "Update name, email and details",
+                    onTap: () {},
+                  ),
                   _DividerLine(),
-                  _MenuItem(icon: AppIcons.featherPhone, title: "Contact Support", subtitle: "Chat / call with support team", onTap: () {}),
+                  _MenuItem(
+                    icon: AppIcons.featherPhone,
+                    title: "Contact Support",
+                    subtitle: "Chat / call with support team",
+                    onTap: () {},
+                  ),
                   _DividerLine(),
-                  _MenuItem(icon: AppIcons.featherShield, title: "Security", subtitle: "Password, PIN & devices", onTap: () {}),
+                  _MenuItem(
+                    icon: AppIcons.featherShield,
+                    title: "Security",
+                    subtitle: "Password, PIN & devices",
+                    onTap: () {},
+                  ),
                 ],
               ),
 
@@ -168,15 +232,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               Text(
                 "More",
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: text),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                  color: text,
+                ),
               ),
               const SizedBox(height: 10),
 
               _MenuCard(
                 children: [
-                  _MenuItem(icon: AppIcons.ionNewspaperOutline, title: "Terms & Policies", subtitle: "Read legal documents", onTap: () {}),
+                  _MenuItem(
+                    icon: AppIcons.ionNewspaperOutline,
+                    title: "Terms & Policies",
+                    subtitle: "Read legal documents",
+                    onTap: () {},
+                  ),
                   _DividerLine(),
-                  _MenuItem(icon: AppIcons.ionGiftOutline, title: "Refer & Earn", subtitle: "Invite friends and get rewards", onTap: () {}),
+                  _MenuItem(
+                    icon: AppIcons.ionGiftOutline,
+                    title: "Refer & Earn",
+                    subtitle: "Invite friends and get rewards",
+                    onTap: () {},
+                  ),
                 ],
               ),
 
@@ -218,7 +296,12 @@ class _ProfileAvatar extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(color: border.withOpacity(0.8), width: 2),
-            image: DecorationImage(image: file != null ? FileImage(file!) : AssetImage(AppAssets.teslaLogo) as ImageProvider, fit: BoxFit.cover),
+            image: DecorationImage(
+              image: file != null
+                  ? FileImage(file!)
+                  : AssetImage(AppAssets.teslaLogo) as ImageProvider,
+              fit: BoxFit.cover,
+            ),
           ),
         ),
 
@@ -236,7 +319,13 @@ class _ProfileAvatar extends StatelessWidget {
                 color: AppColors.primary,
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white.withOpacity(0.7)),
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.18), blurRadius: 12, offset: const Offset(0, 5))],
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.18),
+                    blurRadius: 12,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
               ),
               child: const Icon(Icons.edit, size: 18, color: Colors.white),
             ),
@@ -270,7 +359,10 @@ class _PhotoPickerSheet extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
         decoration: BoxDecoration(
           color: card,
-          borderRadius: const BorderRadius.only(topLeft: Radius.circular(22), topRight: Radius.circular(22)),
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(22),
+            topRight: Radius.circular(22),
+          ),
           border: Border.all(color: border.withOpacity(0.5)),
         ),
         child: Column(
@@ -280,14 +372,21 @@ class _PhotoPickerSheet extends StatelessWidget {
               width: 46,
               height: 5,
               margin: const EdgeInsets.only(bottom: 14),
-              decoration: BoxDecoration(color: border.withOpacity(0.6), borderRadius: BorderRadius.circular(999)),
+              decoration: BoxDecoration(
+                color: border.withOpacity(0.6),
+                borderRadius: BorderRadius.circular(999),
+              ),
             ),
             Row(
               children: [
                 Expanded(
                   child: Text(
                     "Update Profile Photo",
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: text),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                      color: text,
+                    ),
                   ),
                 ),
                 InkWell(
@@ -298,9 +397,19 @@ class _PhotoPickerSheet extends StatelessWidget {
             ),
             const SizedBox(height: 14),
 
-            _SheetBtn(icon: Icons.camera_alt, title: "Open Camera", subtitle: "Take a new photo", onTap: onCamera),
+            _SheetBtn(
+              icon: Icons.camera_alt,
+              title: "Open Camera",
+              subtitle: "Take a new photo",
+              onTap: onCamera,
+            ),
             const SizedBox(height: 10),
-            _SheetBtn(icon: Icons.photo_library_outlined, title: "Choose from Gallery", subtitle: "Upload from device", onTap: onGallery),
+            _SheetBtn(
+              icon: Icons.photo_library_outlined,
+              title: "Choose from Gallery",
+              subtitle: "Upload from device",
+              onTap: onGallery,
+            ),
             const SizedBox(height: 10),
           ],
         ),
@@ -315,7 +424,12 @@ class _SheetBtn extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
 
-  const _SheetBtn({required this.icon, required this.title, required this.subtitle, required this.onTap});
+  const _SheetBtn({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -330,7 +444,9 @@ class _SheetBtn extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.isDark(context) ? const Color(0xFF171717) : const Color(0xFFF7F7F7),
+          color: AppColors.isDark(context)
+              ? const Color(0xFF171717)
+              : const Color(0xFFF7F7F7),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: border.withOpacity(0.55)),
         ),
@@ -339,7 +455,10 @@ class _SheetBtn extends StatelessWidget {
             Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.12), borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(14),
+              ),
               child: Icon(icon, color: AppColors.primary, size: 22),
             ),
             const SizedBox(width: 12),
@@ -349,12 +468,20 @@ class _SheetBtn extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: text),
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w900,
+                      color: text,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sub),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: sub,
+                    ),
                   ),
                 ],
               ),
@@ -389,7 +516,11 @@ class _MiniPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w900, color: fg),
+        style: TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w900,
+          color: fg,
+        ),
       ),
     );
   }
@@ -400,7 +531,11 @@ class _InfoTile extends StatelessWidget {
   final String value;
   final IconData icon;
 
-  const _InfoTile({required this.title, required this.value, required this.icon});
+  const _InfoTile({
+    required this.title,
+    required this.value,
+    required this.icon,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -421,7 +556,10 @@ class _InfoTile extends StatelessWidget {
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.10), borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withOpacity(0.10),
+              borderRadius: BorderRadius.circular(14),
+            ),
             child: Icon(icon, color: AppColors.primary, size: 22),
           ),
           const SizedBox(width: 10),
@@ -431,12 +569,20 @@ class _InfoTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: sub),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: sub,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   value,
-                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: text),
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w900,
+                    color: text,
+                  ),
                 ),
               ],
             ),
@@ -481,7 +627,12 @@ class _MenuItem extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
 
-  const _MenuItem({required this.icon, required this.title, required this.subtitle, required this.onTap});
+  const _MenuItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -497,7 +648,10 @@ class _MenuItem extends StatelessWidget {
             Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.10), borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.10),
+                borderRadius: BorderRadius.circular(14),
+              ),
               child: Icon(icon, color: AppColors.primary, size: 20),
             ),
             const SizedBox(width: 12),
@@ -507,12 +661,20 @@ class _MenuItem extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: text),
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w900,
+                      color: text,
+                    ),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: sub),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: sub,
+                    ),
                   ),
                 ],
               ),
@@ -541,7 +703,9 @@ class _LogoutButton extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: AppColors.isDark(context) ? const Color(0xFF171717) : const Color(0xFFF7F7F7),
+          color: AppColors.isDark(context)
+              ? const Color(0xFF171717)
+              : const Color(0xFFF7F7F7),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: border.withOpacity(0.65)),
         ),
@@ -552,7 +716,11 @@ class _LogoutButton extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               "Logout",
-              style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: text),
+              style: TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w900,
+                color: text,
+              ),
             ),
           ],
         ),

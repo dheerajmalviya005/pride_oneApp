@@ -7,6 +7,7 @@ import '../../core/constants/app_icons.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_textfield.dart';
 import '../../app/routes.dart';
+import '../../services/auth_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -21,6 +22,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _phone = TextEditingController();
   final _pass = TextEditingController();
   final _confirm = TextEditingController();
+
+  bool _isLoading = false;
+  final AuthService _authService = AuthService();
 
   bool _agree = false;
 
@@ -207,30 +211,73 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  void _createAccount() {
+  Future<void> _createAccount() async {
+    final name = _name.text.trim();
+    final email = _email.text.trim();
+    final phone = _phone.text.trim();
     final pass = _pass.text.trim();
     final confirm = _confirm.text.trim();
 
-    if (pass.isEmpty || confirm.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please fill in both password fields.")),
-      );
+    if (name.isEmpty ||
+        email.isEmpty ||
+        phone.isEmpty ||
+        pass.isEmpty ||
+        confirm.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Please fill all fields")));
       return;
     }
+
     if (pass != confirm) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text("Passwords do not match.")));
+      ).showSnackBar(const SnackBar(content: Text("Passwords do not match")));
       return;
     }
-    if (!_agree) {
+
+    if (_services.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please agree to Terms and Conditions.")),
+        const SnackBar(content: Text("Please select at least one service")),
       );
       return;
     }
 
-    Navigator.pushNamed(context, AppRoutes.login);
+    if (!_agree) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please agree to Terms and Conditions")),
+      );
+      return;
+    }
+
+    try {
+      setState(() => _isLoading = true);
+
+      final response = await _authService.register(
+        email: email,
+        mobile: phone,
+        password: pass,
+        fullName: name,
+        segment: _services.toList(),
+      );
+
+      print("REGISTER SUCCESS: $response");
+
+      if (!mounted) return;
+
+      Navigator.pushNamed(context, AppRoutes.otpverify, arguments: phone);
+    } catch (e) {
+      print("REGISTER ERROR: $e");
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   @override
@@ -458,7 +505,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
             const SizedBox(height: 10),
 
-            AppButton(title: "Create Account", onPressed: _createAccount),
+            AppButton(
+              title: _isLoading ? "Please wait..." : "Create Account",
+              onPressed: _isLoading ? null : _createAccount,
+            ),
 
             const SizedBox(height: 10),
 

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/constants/assets.dart';
 import '../../core/constants/colors.dart';
@@ -7,6 +8,7 @@ import '../../core/constants/app_icons.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_textfield.dart';
 import '../../app/routes.dart';
+import '../../services/auth_service.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -16,33 +18,97 @@ class ResetPasswordScreen extends StatefulWidget {
 }
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
+  final List<TextEditingController> _otpControllers = List.generate(
+    4,
+    (_) => TextEditingController(),
+  );
+  final List<FocusNode> _otpFocusNodes = List.generate(4, (_) => FocusNode());
+
   final _pass = TextEditingController();
   final _confirm = TextEditingController();
-
-  final bool _hidePass = true;
-  final bool _hideConfirm = true;
+  final AuthService _authService = AuthService();
 
   String _error = "";
+  bool _loading = false;
+
+  String get _otp => _otpControllers.map((e) => e.text.trim()).join();
 
   @override
   void dispose() {
+    for (final c in _otpControllers) {
+      c.dispose();
+    }
+    for (final f in _otpFocusNodes) {
+      f.dispose();
+    }
     _pass.dispose();
     _confirm.dispose();
     super.dispose();
   }
 
+  void _onOtpChanged(int i, String v) {
+    final digit = v.replaceAll(RegExp(r'[^0-9]'), '');
+
+    if (digit.isEmpty) {
+      _otpControllers[i].text = '';
+      return;
+    }
+
+    _otpControllers[i].text = digit.substring(digit.length - 1);
+    _otpControllers[i].selection = TextSelection.fromPosition(
+      TextPosition(offset: _otpControllers[i].text.length),
+    );
+
+    if (i < 3) {
+      FocusScope.of(context).requestFocus(_otpFocusNodes[i + 1]);
+    } else {
+      FocusScope.of(context).unfocus();
+    }
+
+    if (_error.isNotEmpty) {
+      _validate();
+    }
+
+    setState(() {});
+  }
+
+  KeyEventResult _onOtpKey(int i, KeyEvent e) {
+    if (e is KeyDownEvent && e.logicalKey == LogicalKeyboardKey.backspace) {
+      if (_otpControllers[i].text.isEmpty && i > 0) {
+        FocusScope.of(context).requestFocus(_otpFocusNodes[i - 1]);
+        _otpControllers[i - 1].clear();
+
+        if (_error.isNotEmpty) {
+          _validate();
+        }
+
+        setState(() {});
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
+  }
+
   bool _validate() {
+    final otp = _otp;
     final p = _pass.text.trim();
     final c = _confirm.text.trim();
 
-    if (p.isEmpty || c.isEmpty) {
-      setState(() => _error = "Please fill both fields.");
+    if (otp.length != 4) {
+      setState(() => _error = "Please enter 4 digit OTP.");
       return false;
     }
+
+    if (p.isEmpty || c.isEmpty) {
+      setState(() => _error = "Please fill both password fields.");
+      return false;
+    }
+
     if (p.length < 6) {
       setState(() => _error = "Password must be at least 6 characters.");
       return false;
     }
+
     if (p != c) {
       setState(() => _error = "Passwords do not match.");
       return false;
@@ -50,6 +116,127 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
     setState(() => _error = "");
     return true;
+  }
+
+  Future<void> _continue() async {
+    print("========== _continue CALLED ==========");
+
+    final ok = _validate();
+    if (!ok) return;
+
+    final identifier = ModalRoute.of(context)?.settings.arguments as String?;
+
+    print("IDENTIFIER: $identifier");
+
+    if (identifier == null || identifier.trim().isEmpty) {
+      setState(() => _error = "Phone number not found.");
+      return;
+    }
+
+    final value = identifier.trim();
+    final isMobile = RegExp(r'^\d{8,15}$').hasMatch(value);
+
+    print("IS MOBILE: $isMobile");
+    print("OTP: $_otp");
+    print("NEW PASSWORD: ${_pass.text.trim()}");
+
+    if (!isMobile) {
+      setState(() {
+        _error =
+            "Reset password API requires phone number. Please use mobile number in forgot password.";
+      });
+      return;
+    }
+
+    try {
+      setState(() => _loading = true);
+
+      final response = await _authService.resetPassword(
+        phoneNumber: value,
+        otp: _otp,
+        newPassword: _pass.text.trim(),
+      );
+
+      print("RESET PASSWORD SUCCESS: $response");
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Password reset successfully"),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      Navigator.pushNamed(context, AppRoutes.login);
+    } catch (e) {
+      print("RESET PASSWORD ERROR: $e");
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
+
+  Widget _otpBox({
+    required BuildContext context,
+    required int index,
+    required bool isWebLayout,
+  }) {
+    final isDark = AppColors.isDark(context);
+    final borderColor = AppColors.border(context);
+    final fillColor = AppColors.surface(context);
+    final textColor = AppColors.text(context);
+
+    return SizedBox(
+      width: isWebLayout ? 54 : 48,
+      height: isWebLayout ? 54 : 48,
+      child: KeyboardListener(
+        focusNode: FocusNode(skipTraversal: true),
+        onKeyEvent: (e) => _onOtpKey(index, e),
+        child: TextFormField(
+          controller: _otpControllers[index],
+          focusNode: _otpFocusNodes[index],
+          textAlign: TextAlign.center,
+          keyboardType: TextInputType.number,
+          textInputAction: index == 3
+              ? TextInputAction.done
+              : TextInputAction.next,
+          maxLength: 1,
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: textColor,
+          ),
+          decoration: InputDecoration(
+            counterText: "",
+            filled: true,
+            fillColor: fillColor,
+            contentPadding: EdgeInsets.zero,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: borderColor, width: 1),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: borderColor, width: 1),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: AppColors.primary, width: 1.4),
+            ),
+          ),
+          onChanged: (v) => _onOtpChanged(index, v),
+          cursorColor: isDark ? AppColors.white : AppColors.primary,
+        ),
+      ),
+    );
   }
 
   @override
@@ -114,9 +301,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               height: imageW,
               child: Image.asset(AppAssets.framereset, fit: BoxFit.contain),
             ),
-
             const SizedBox(height: 14),
-
             Text(
               "Reset Password",
               textAlign: TextAlign.center,
@@ -126,11 +311,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 color: AppColors.text(context),
               ),
             ),
-
             const SizedBox(height: 8),
-
             Text(
-              "Create a new password and confirm it to continue.",
+              "Enter OTP, create a new password and confirm it to continue.",
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontSize: 16,
@@ -138,8 +321,23 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 color: AppColors.textMuted(context),
               ),
             ),
-
             const SizedBox(height: 20),
+
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              alignment: WrapAlignment.center,
+              children: List.generate(
+                4,
+                (i) => _otpBox(
+                  context: context,
+                  index: i,
+                  isWebLayout: isWebLayout,
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
 
             AppTextField(
               label: "Password",
@@ -147,7 +345,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               icon: AppIcons.featherLock,
               controller: _pass,
               isPassword: true,
-              obscureText: _hidePass,
               onChanged: (_) {
                 if (_error.isNotEmpty) _validate();
               },
@@ -161,7 +358,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               icon: AppIcons.featherLock,
               controller: _confirm,
               isPassword: true,
-              obscureText: _hideConfirm,
               onChanged: (_) {
                 if (_error.isNotEmpty) _validate();
               },
@@ -171,14 +367,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
             const SizedBox(height: 6),
 
-            // ✅ Button
             AppButton(
-              title: "Continue",
-              onPressed: () {
-                final ok = _validate();
-                if (!ok) return;
-                Navigator.pushNamed(context, AppRoutes.passwordsent);
-              },
+              title: _loading ? "Please wait..." : "Continue",
+              onPressed: _loading
+                  ? null
+                  : () async {
+                      await _continue();
+                    },
             ),
           ],
         ),

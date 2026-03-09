@@ -7,6 +7,7 @@ import '../../core/constants/app_icons.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_textfield.dart';
 import '../../app/routes.dart';
+import '../../services/auth_service.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -16,24 +17,70 @@ class ForgotPasswordScreen extends StatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
-  final _email = TextEditingController();
+  final _identifier = TextEditingController();
+  final AuthService _authService = AuthService();
+
   String _error = "";
+  bool _loading = false;
 
   @override
   void dispose() {
-    _email.dispose();
+    _identifier.dispose();
     super.dispose();
   }
 
-  bool _validateEmail(String v) {
-    final email = v.trim();
-    final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
-    if (!emailRegex.hasMatch(email)) {
-      setState(() => _error = "Invalid email address!");
+  bool _validateIdentifier(String v) {
+    final value = v.trim();
+
+    if (value.isEmpty) {
+      setState(() => _error = "Please enter email or mobile number.");
       return false;
     }
+
+    final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+    final mobileRegex = RegExp(r'^\d{10}$');
+
+    final isEmail = emailRegex.hasMatch(value);
+    final isMobile = mobileRegex.hasMatch(value);
+
+    if (!isEmail && !isMobile) {
+      setState(() => _error = "Enter a valid email or 10 digit mobile number.");
+      return false;
+    }
+
     setState(() => _error = "");
     return true;
+  }
+
+  Future<void> _continue() async {
+    final value = _identifier.text.trim();
+
+    final ok = _validateIdentifier(value);
+    if (!ok) return;
+
+    try {
+      setState(() => _loading = true);
+
+      final response = await _authService.forgotPassword(identifier: value);
+
+      print("FORGOT PASSWORD SUCCESS: $response");
+
+      if (!mounted) return;
+
+      Navigator.pushNamed(context, AppRoutes.resetpassword, arguments: value);
+    } catch (e) {
+      print("FORGOT PASSWORD ERROR: $e");
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
   }
 
   @override
@@ -105,9 +152,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 child: Image.asset(AppAssets.lockLogo, fit: BoxFit.contain),
               ),
             ),
-
             const SizedBox(height: 18),
-
             Text(
               "Forgot Password",
               textAlign: TextAlign.center,
@@ -117,11 +162,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 color: AppColors.text(context),
               ),
             ),
-
             const SizedBox(height: 8),
-
             Text(
-              "Please enter your email address to reset your password.",
+              "Please enter your email address or mobile number to reset your password.",
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontSize: 16,
@@ -129,32 +172,22 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 color: AppColors.textMuted(context),
               ),
             ),
-
             const SizedBox(height: 20),
-
             AppTextField(
-              hintText: "Enter your email address...",
+              hintText: "Enter email or mobile number...",
               icon: AppIcons.featherMail,
-              controller: _email,
+              controller: _identifier,
               keyboardType: TextInputType.emailAddress,
               onChanged: (v) {
-                if (_error.isNotEmpty) _validateEmail(v);
+                if (_error.isNotEmpty) _validateIdentifier(v);
               },
             ),
-
             errorBox(),
-
             AppButton(
-              title: "Continue",
-              onPressed: () {
-                final ok = _validateEmail(_email.text);
-                if (!ok) return;
-                Navigator.pushNamed(context, AppRoutes.otpverify);
-              },
+              title: _loading ? "Please wait..." : "Continue",
+              onPressed: _loading ? null : _continue,
             ),
-
             const SizedBox(height: 20),
-
             Text(
               "Don’t remember your email?\nContact us at",
               textAlign: TextAlign.center,
