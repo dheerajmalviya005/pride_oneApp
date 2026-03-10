@@ -9,16 +9,30 @@ import '../Watchlist/WatchlistScreen.dart';
 import '../profile/profile_screen.dart';
 
 class MainNav extends StatefulWidget {
-  const MainNav({super.key});
+  final int initialIndex;
+
+  const MainNav({super.key, this.initialIndex = 0});
 
   @override
   State<MainNav> createState() => _MainNavState();
 }
 
 class _MainNavState extends State<MainNav> {
-  int _index = 0;
+  late int _index;
 
-  final _pages = const [RecommendationsScreen(), MarketsHome(), SearchStocksScreen(), WatchlistScreen(), ProfileScreen()];
+  final _pages = const [
+    RecommendationsScreen(),
+    MarketsHome(),
+    SearchStocksScreen(),
+    WatchlistScreen(),
+    ProfileScreen(),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _index = widget.initialIndex;
+  }
 
   void _onTap(int i) {
     setState(() => _index = i);

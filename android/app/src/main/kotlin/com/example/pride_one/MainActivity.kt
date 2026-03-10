@@ -1,4 +1,4 @@
-package com.example.pride_one
+package com.pridetradingconsultancy.prideone
 
 import io.flutter.embedding.android.FlutterActivity
 

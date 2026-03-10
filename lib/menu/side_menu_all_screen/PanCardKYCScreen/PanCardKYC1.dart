@@ -4,6 +4,7 @@ import '../../../app/routes.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/assets.dart';
 import '../../../widgets/app_scaffold.dart';
+import '../../../services/pan_service.dart';
 
 class PanCardKyc1Screen extends StatefulWidget {
   const PanCardKyc1Screen({super.key});
@@ -14,11 +15,58 @@ class PanCardKyc1Screen extends StatefulWidget {
 
 class _PanCardKyc1ScreenState extends State<PanCardKyc1Screen> {
   final TextEditingController _panCtrl = TextEditingController();
+  bool _loading = false;
 
   @override
   void dispose() {
     _panCtrl.dispose();
     super.dispose();
+  }
+
+  bool _isValidPan(String pan) {
+    final regex = RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]{1}$');
+    return regex.hasMatch(pan);
+  }
+
+  Future<void> _submitPan() async {
+    final pan = _panCtrl.text.trim().toUpperCase();
+
+    if (pan.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Please enter PAN number")));
+      return;
+    }
+
+    if (!_isValidPan(pan)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please enter valid PAN number")),
+      );
+      return;
+    }
+
+    try {
+      setState(() => _loading = true);
+
+      final response = await PanService.verifyPan(pan);
+
+      if (!mounted) return;
+
+      Navigator.pushNamed(
+        context,
+        AppRoutes.panCardKYC2,
+        arguments: {"pannumber": pan, "pan_response": response},
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString().replaceAll("Exception: ", ""))),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
   }
 
   @override
@@ -32,7 +80,11 @@ class _PanCardKyc1ScreenState extends State<PanCardKyc1Screen> {
       title: "KYC",
       menuKey: "kyc",
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark, statusBarBrightness: Brightness.light),
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+        ),
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
@@ -58,7 +110,11 @@ class _PanCardKyc1ScreenState extends State<PanCardKyc1Screen> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           "PAN Number",
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: text),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: text,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -66,69 +122,107 @@ class _PanCardKyc1ScreenState extends State<PanCardKyc1Screen> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           "Please enter your Pan Card Number.",
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: subText),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: subText,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
-
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.80,
                         height: 150,
-                        child: Image.asset(AppAssets.kycIllustration, fit: BoxFit.contain),
+                        child: Image.asset(
+                          AppAssets.kycIllustration,
+                          fit: BoxFit.contain,
+                        ),
                       ),
-
                       const SizedBox(height: 14),
-
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
                           "Pan Card number",
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: text.withOpacity(0.85)),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: text.withOpacity(0.85),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 6),
-
                       TextField(
                         controller: _panCtrl,
                         keyboardType: TextInputType.text,
                         textCapitalization: TextCapitalization.characters,
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r"[A-Za-z0-9]")), LengthLimitingTextInputFormatter(10)],
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(
+                            RegExp(r"[A-Za-z0-9]"),
+                          ),
+                          LengthLimitingTextInputFormatter(10),
+                          UpperCaseTextFormatter(),
+                        ],
                         decoration: InputDecoration(
                           hintText: "Please enter your Pan Card Number.",
-                          hintStyle: TextStyle(color: subText, fontSize: 12, fontWeight: FontWeight.w600),
+                          hintStyle: TextStyle(
+                            color: subText,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                           filled: true,
                           fillColor: Colors.white,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFE0E0E0), width: 1),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE0E0E0),
+                              width: 1,
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
                             borderSide: BorderSide(color: brand, width: 1.2),
                           ),
                         ),
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: text),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: text,
+                        ),
                       ),
-
                       const SizedBox(height: 16),
-
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, AppRoutes.panCardKYC2);
-                          },
+                          onPressed: _loading ? null : _submitPan,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: brand,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                           ),
-                          child: const Text(
-                            "Submit",
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white),
-                          ),
+                          child: _loading
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Text(
+                                  "Submit",
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                  ),
+                                ),
                         ),
                       ),
                     ],
@@ -139,6 +233,19 @@ class _PanCardKyc1ScreenState extends State<PanCardKyc1Screen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class UpperCaseTextFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    return TextEditingValue(
+      text: newValue.text.toUpperCase(),
+      selection: newValue.selection,
     );
   }
 }
@@ -160,12 +267,19 @@ class _StepperRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: active ? const Color(0xFFFFA500) : Colors.white,
           shape: BoxShape.circle,
-          border: Border.all(color: active ? const Color(0xFFFFA500) : const Color(0xFFD0D0D0), width: 2),
+          border: Border.all(
+            color: active ? const Color(0xFFFFA500) : const Color(0xFFD0D0D0),
+            width: 2,
+          ),
         ),
         alignment: Alignment.center,
         child: Text(
           n,
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.black),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            color: Colors.black,
+          ),
         ),
       );
     }
@@ -177,7 +291,11 @@ class _StepperRow extends StatelessWidget {
           textAlign: align,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF444444)),
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF444444),
+          ),
         ),
       );
     }
@@ -196,10 +314,12 @@ class _StepperRow extends StatelessWidget {
                 top: 15,
                 child: Container(
                   height: 5,
-                  decoration: BoxDecoration(color: inactiveLine, borderRadius: BorderRadius.circular(3)),
+                  decoration: BoxDecoration(
+                    color: inactiveLine,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
                 ),
               ),
-
               Positioned.fill(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -213,9 +333,7 @@ class _StepperRow extends StatelessWidget {
             ],
           ),
         ),
-
         const SizedBox(height: 2),
-
         Row(
           children: [
             labelFlex("Pan Card", align: TextAlign.left),

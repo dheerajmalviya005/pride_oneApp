@@ -16,8 +16,6 @@ class PlanItem {
   final String badge;
   final int price;
 
-  /// ✅ optional: agar API se calls aate hain to use karo,
-  /// warna price ke basis par auto-calc ho jayega
   final int? includedCalls;
 
   final List<String> services;
@@ -127,18 +125,11 @@ class _PlanGridScreenState extends State<PlanGridScreen> {
         .toList();
   }
 
-  /// ✅ RULE: price change => calls update
-  /// yaha formula apne business logic ke hisab se set kar lo
   int _calcCallsFromPrice(int price) {
-    // Example mapping (edit freely):
-    // <= 25k => 85
-    // <= 75k => 50
-    // <= 1.5L => 125
     if (price <= 25000) return 85;
     if (price <= 75000) return 50;
     if (price <= 150000) return 125;
 
-    // fallback: every 1000 => +1 call (example)
     final base = 125;
     final extra = ((price - 150000) / 1000).floor();
     return base + extra;

@@ -111,7 +111,9 @@ class UserService {
 
       print("========== API SUCCESS ==========");
       print("STATUS CODE: ${response.statusCode}");
-      print("RESPONSE: ${response.data}");
+      print(
+        "RESPONSE ---------------------------------------------------------------------------------------------------------------------: ${response.data}",
+      );
 
       return Map<String, dynamic>.from(response.data);
     } on DioException catch (e) {
@@ -123,6 +125,35 @@ class UserService {
       rethrow;
     } catch (e) {
       print("========== UNKNOWN ERROR ==========");
+      print(e);
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> getPaymentStatus(String orderId) async {
+    print("========== PAYMENT STATUS API REQUEST ==========");
+    print("URL: service/payment/status");
+    print("QUERY: {order_id: $orderId}");
+
+    try {
+      final response = await ApiClient.dio.get(
+        "service/payment/status",
+        queryParameters: {"order_id": orderId},
+      );
+
+      print("========== PAYMENT STATUS API SUCCESS ==========");
+      print("STATUS CODE: ${response.statusCode}");
+      print("RESPONSE: ${response.data}");
+
+      return Map<String, dynamic>.from(response.data);
+    } on DioException catch (e) {
+      print("========== PAYMENT STATUS API ERROR ==========");
+      print("STATUS CODE: ${e.response?.statusCode}");
+      print("ERROR DATA: ${e.response?.data}");
+      print("ERROR MESSAGE: ${e.message}");
+      rethrow;
+    } catch (e) {
+      print("========== PAYMENT STATUS UNKNOWN ERROR ==========");
       print(e);
       rethrow;
     }

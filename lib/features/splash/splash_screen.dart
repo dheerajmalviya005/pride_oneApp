@@ -1,8 +1,8 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/constants/assets.dart';
 import '../../core/constants/colors.dart';
 import '../../app/routes.dart';
+import '../../services/auth_storage.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -15,10 +15,21 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(seconds: 3), () {
-      if (!mounted) return;
+    checkLogin();
+  }
+
+  Future<void> checkLogin() async {
+    await Future.delayed(const Duration(seconds: 2));
+
+    final token = await AuthStorage.getAccessToken();
+
+    if (!mounted) return;
+
+    if (token != null && token.isNotEmpty) {
+      Navigator.pushReplacementNamed(context, AppRoutes.mainNav);
+    } else {
       Navigator.pushReplacementNamed(context, AppRoutes.welcome);
-    });
+    }
   }
 
   @override

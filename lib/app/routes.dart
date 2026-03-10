@@ -32,6 +32,7 @@ import '../menu/side_menu_all_screen/complaint_board_screen.dart';
 import '../menu/side_menu_all_screen/disclaimer.dart';
 import '../menu/side_menu_all_screen/disclosure.dart';
 import '../menu/side_menu_all_screen/refund_policy.dart';
+import '../menu/side_menu_all_screen/PlanScreens/PremiumPlanSheetModel/payment_status_screen.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -69,6 +70,7 @@ class AppRoutes {
   static const disclaimer = "/disclaimer";
   static const disclosure = "/disclosure";
   static const refundpolicy = "/refundpolicy";
+  static const paymentStatus = "/paymentStatus";
 
   static Map<String, WidgetBuilder> get routes => {
     splash: (_) => const SplashScreen(),
@@ -79,7 +81,12 @@ class AppRoutes {
     passwordsent: (_) => const PasswordResetSentScreen(),
     otpverify: (_) => const OtpVerifyScreen(),
     resetpassword: (_) => const ResetPasswordScreen(),
-    mainNav: (_) => const MainNav(),
+    mainNav: (context) {
+      final args =
+          ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+
+      return MainNav(initialIndex: args?["initialIndex"] ?? 0);
+    },
 
     contact: (_) => const ContactCardScreen(),
     about: (_) => const AbouteUsScreen(),
@@ -104,5 +111,16 @@ class AppRoutes {
     disclaimer: (_) => const DisclaimerScreen(),
     disclosure: (_) => const DisclosureScreen(),
     refundpolicy: (_) => const RefundPolicyScreen(),
+    paymentStatus: (context) {
+      final args =
+          ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+
+      return PaymentStatusScreen(
+        status: args["status"] as PaymentResultStatus,
+        title: args["title"] as String,
+        message: args["message"] as String,
+        orderId: args["orderId"] as String?,
+      );
+    },
   };
 }
