@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../widgets/curved_bottom_nav.dart';
+import '../../menu/side_menu.dart';
+import '../../menu/global_menu.dart';
+import '../../menu/menu_aware_bottom_nav.dart';
 import '../home_main_component/home_screen.dart';
 import '../../core/constants/colors.dart';
 import '../markets/markets_home.dart';
@@ -36,14 +39,34 @@ class _MainNavState extends State<MainNav> {
 
   void _onTap(int i) {
     setState(() => _index = i);
+
+    if (i == 0) {
+      appMenuCtrl.setActive("home");
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bg(context),
-      body: _pages[_index],
-      bottomNavigationBar: CurvedBottomNav(currentIndex: _index, onTap: _onTap),
+    return Stack(
+      children: [
+        Scaffold(
+          extendBody: true,
+          backgroundColor: AppColors.bg(context),
+          body: _pages[_index],
+          bottomNavigationBar: MenuAwareBottomNav(
+            child: CurvedBottomNav(
+              currentIndex: _index,
+              onTap: _onTap,
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: Material(
+            type: MaterialType.transparency,
+            child: SideMenu(controller: appMenuCtrl),
+          ),
+        ),
+      ],
     );
   }
 }

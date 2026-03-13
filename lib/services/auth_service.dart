@@ -1,8 +1,29 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+
 import 'api_client.dart';
 import 'auth_storage.dart';
+import 'push_token_service.dart';
 
 class AuthService {
+  final PushTokenService _pushTokenService = PushTokenService();
+
+  Future<void> _registerPushTokenIfAvailable() async {
+    try {
+      final String? fcmToken = await FirebaseMessaging.instance.getToken();
+
+      if (fcmToken == null || fcmToken.isEmpty) {
+        print("FCM token not available, push token API not called");
+        return;
+      }
+
+      await _pushTokenService.registerPushToken(fcmToken);
+      print("Push token registered successfully");
+    } catch (e) {
+      print("Error while registering push token: $e");
+    }
+  }
+
   Future<Map<String, dynamic>> register({
     required String email,
     required String mobile,
@@ -62,6 +83,7 @@ class AuthService {
 
       if (token != null && token.toString().isNotEmpty) {
         await AuthStorage.saveAccessToken(token.toString());
+        await _registerPushTokenIfAvailable();
       } else {
         print("NO TOKEN FOUND IN VERIFY OTP RESPONSE");
       }
@@ -176,6 +198,10 @@ class AuthService {
         await AuthStorage.saveRefreshToken(refreshToken.toString());
       }
 
+      if (accessToken != null && accessToken.toString().isNotEmpty) {
+        await _registerPushTokenIfAvailable();
+      }
+
       return data;
     } on DioException catch (e) {
       throw e.response?.data?["message"] ??
@@ -259,12 +285,68 @@ class AuthService {
         await AuthStorage.saveRefreshToken(refreshToken.toString());
       }
 
+      if (accessToken != null && accessToken.toString().isNotEmpty) {
+        await _registerPushTokenIfAvailable();
+      }
+
       return data;
     } on DioException catch (e) {
       throw e.response?.data?["message"] ??
           e.response?.data.toString() ??
           e.message ??
           "OTP verification failed";
+    }
+  }
+
+  Future<Map<String, dynamic>> deleteAccount() async {
+    try {
+      final response = await ApiClient.dio.delete("auth/me");
+
+      await AuthStorage.clearTokens();
+
+      if (response.data is Map<String, dynamic>) {
+        return Map<String, dynamic>.from(response.data);
+      }
+
+      return {"message": "Account deleted successfully"};
+    } on DioException catch (e) {
+      throw e.response?.data?["message"] ??
+          e.response?.data?["detail"] ??
+          e.response?.data.toString() ??
+          e.message ??
+          "Delete account failed";
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> logout() async {
+    try {
+      final refreshToken = await AuthStorage.getRefreshToken();
+
+      final response = await ApiClient.dio.post(
+        "auth/logout",
+        data: {"token": refreshToken ?? ""},
+      );
+
+      await AuthStorage.clearTokens();
+
+      if (response.data is Map<String, dynamic>) {
+        return Map<String, dynamic>.from(response.data);
+      }
+
+      return {"message": "Logout successful"};
+    } on DioException catch (e) {
+      await AuthStorage.clearTokens();
+
+      throw e.response?.data?["message"] ??
+          e.response?.data?["detail"] ??
+          e.response?.data.toString() ??
+          e.message ??
+          "Logout failed";
+    } catch (e) {
+      await AuthStorage.clearTokens();
+      rethrow;
     }
   }
 }

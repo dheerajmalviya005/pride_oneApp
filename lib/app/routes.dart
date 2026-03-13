@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import '../services/profile_service.dart';
 import '../features/auth/login_screen.dart';
 import '../features/splash/splash_screen.dart';
 import '../features/auth/welcome_screen.dart';
@@ -33,6 +33,7 @@ import '../menu/side_menu_all_screen/disclaimer.dart';
 import '../menu/side_menu_all_screen/disclosure.dart';
 import '../menu/side_menu_all_screen/refund_policy.dart';
 import '../menu/side_menu_all_screen/PlanScreens/PremiumPlanSheetModel/payment_status_screen.dart';
+import '../screens/profile/sub_profile_screens/EditProfileScreen.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -71,6 +72,7 @@ class AppRoutes {
   static const disclosure = "/disclosure";
   static const refundpolicy = "/refundpolicy";
   static const paymentStatus = "/paymentStatus";
+  static const editProfile = "/editProfile";
 
   static Map<String, WidgetBuilder> get routes => {
     splash: (_) => const SplashScreen(),
@@ -121,6 +123,13 @@ class AppRoutes {
         message: args["message"] as String,
         orderId: args["orderId"] as String?,
       );
+    },
+
+    editProfile: (context) {
+      final args =
+          ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+
+      return EditProfileScreen(profile: args["profile"] as UserProfileModel);
     },
   };
 }

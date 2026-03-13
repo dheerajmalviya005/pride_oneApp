@@ -60,7 +60,11 @@ class _AppScaffoldState extends State<AppScaffold> {
     return Stack(
       children: [
         Positioned.fill(
-          child: DecoratedBox(decoration: BoxDecoration(gradient: AppColors.pageGradient(context))),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: AppColors.pageGradient(context),
+            ),
+          ),
         ),
         Scaffold(
           extendBody: true,
@@ -70,7 +74,12 @@ class _AppScaffoldState extends State<AppScaffold> {
             child: Column(
               children: [
                 // ✅ pass flag to header
-                ScreenHeader(title: widget.title, menuKey: widget.menuKey, menuCtrl: menuCtrl, showHamburger: widget.showHamburger),
+                ScreenHeader(
+                  title: widget.title,
+                  menuKey: widget.menuKey,
+                  menuCtrl: menuCtrl,
+                  showHamburger: widget.showHamburger,
+                ),
                 Expanded(child: widget.child),
               ],
             ),

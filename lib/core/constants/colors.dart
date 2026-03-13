@@ -102,7 +102,6 @@ class AppColors {
   static Color danger(BuildContext context) =>
       isDark(context) ? darkDanger : lightDanger;
 
-  // ✅ Auto choose based on theme
   static LinearGradient pageGradient(BuildContext context) =>
       isDark(context) ? darkPageGradient : lightPageGradient;
 }

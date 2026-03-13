@@ -1,6 +1,7 @@
 import '../app/routes.dart';
 
 const Map<String, String?> ROUTES = {
+  "home": AppRoutes.mainNav,
   "ipo": AppRoutes.ipoAnalytics,
   "corp_actions": AppRoutes.corporateActions,
   "corp_calendar": AppRoutes.corporateCalendar,

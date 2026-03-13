@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../app/routes.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../screens/bottom_all_navigation/main_nav.dart';
 
 enum PaymentResultStatus { success, pending, failed }
 
@@ -213,53 +214,50 @@ class _PaymentStatusScreenState extends State<PaymentStatusScreen>
   }
 
   void _handlePrimaryTap() {
-    if (widget.onPrimaryTap != null && _currentStatus == widget.status) {
-      widget.onPrimaryTap!();
-      return;
-    }
-
     switch (_currentStatus) {
       case PaymentResultStatus.success:
-        Navigator.pushNamedAndRemoveUntil(
-          context,
-          AppRoutes.mainNav,
-          (route) => false,
-          arguments: {"initialIndex": 0},
-        );
+        _goToHomeTab();
         break;
 
       case PaymentResultStatus.pending:
-        Navigator.pushNamedAndRemoveUntil(
+        if (widget.onPrimaryTap != null) {
+          widget.onPrimaryTap!();
+          return;
+        }
+        Navigator.of(
           context,
-          AppRoutes.planGridScreen,
-          (route) => false,
-        );
+        ).pushNamedAndRemoveUntil(AppRoutes.planGridScreen, (route) => false);
         break;
 
       case PaymentResultStatus.failed:
-        Navigator.pushNamedAndRemoveUntil(
+        if (widget.onPrimaryTap != null) {
+          widget.onPrimaryTap!();
+          return;
+        }
+        Navigator.of(
           context,
-          AppRoutes.planGridScreen,
-          (route) => false,
-        );
+        ).pushNamedAndRemoveUntil(AppRoutes.planGridScreen, (route) => false);
         break;
     }
   }
 
   void _handleSecondaryTap() {
-    if (widget.onSecondaryTap != null && _currentStatus == widget.status) {
-      widget.onSecondaryTap!();
+    if (_currentStatus == PaymentResultStatus.success) {
+      _goToHomeTab();
       return;
     }
 
-    if (_currentStatus == PaymentResultStatus.success) {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        AppRoutes.mainNav,
-        (route) => false,
-        arguments: {"initialIndex": 0},
-      );
+    if (widget.onSecondaryTap != null) {
+      widget.onSecondaryTap!();
     }
+  }
+
+  void _goToHomeTab() {
+    print("GO TO HOME TAB");
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const MainNav(initialIndex: 0)),
+      (route) => false,
+    );
   }
 
   @override
