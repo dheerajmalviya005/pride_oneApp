@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/colors.dart';
-import '../top_gainers_losers_screen.dart'; // PreopenMoverItem type
+import '../top_gainers_losers_screen.dart';
 
 class TopGainers extends StatelessWidget {
   final List<PreopenMoverItem> items;

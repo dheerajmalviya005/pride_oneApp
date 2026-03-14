@@ -29,11 +29,16 @@ class UserService {
 
   Future<Map<String, dynamic>> getPreopenMovers({
     String index = "NIFTY50",
+    String filterType = "GAINERS",
     int limit = 50,
   }) async {
     final res = await ApiClient.dio.get(
-      "preopen-movers/",
-      queryParameters: {"index": index, "limit": limit},
+      "today-stock/",
+      queryParameters: {
+        "index": index,
+        "filter_type": filterType,
+        "limit": limit,
+      },
     );
     return Map<String, dynamic>.from(res.data);
   }

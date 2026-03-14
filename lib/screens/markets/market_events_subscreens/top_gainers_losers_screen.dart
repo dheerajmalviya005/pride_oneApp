@@ -118,16 +118,21 @@ class PreopenMoverItem {
   }
 
   factory PreopenMoverItem.fromJson(Map<String, dynamic> j) {
+    final prevClose = _toD(j["prev_close"]);
+    final lastPrice = _toD(j["last_price"]);
+    final changePct = _toD(j["change_pct"]);
+    final changeAbs = lastPrice - prevClose;
+
     return PreopenMoverItem(
       tokenId: _toI(j["token_id"]),
       symbol: (j["symbol"] ?? "").toString().trim(),
       series: (j["series"] ?? "").toString(),
       companyName: (j["company_name"] ?? "").toString(),
-      preopenPrice: _toD(j["preopen_price"]),
-      prevClose: _toD(j["prev_close"]),
-      changeAbs: _toD(j["change_abs"]),
-      changePct: _toD(j["change_pct"]),
-      preopenTime: _toDt(j["preopen_time"]),
+      preopenPrice: lastPrice,
+      prevClose: prevClose,
+      changeAbs: changeAbs,
+      changePct: changePct,
+      preopenTime: _toDt(j["interval_start"]),
     );
   }
 }
@@ -184,19 +189,34 @@ class _TopGainersLosersScreenState extends State<TopGainersLosersScreen> {
         _err = "";
       });
 
-      final res = await _svc.getPreopenMovers(index: selectedIndex, limit: 50);
+      final gainersRes = await _svc.getPreopenMovers(
+        index: selectedIndex,
+        filterType: "GAINERS",
+        limit: 50,
+      );
 
-      _latestTradeDate = (res["latest_trade_date"] ?? "").toString();
-      _gainersCount = (res["gainers_count"] is num)
-          ? (res["gainers_count"] as num).toInt()
-          : int.tryParse((res["gainers_count"] ?? "0").toString()) ?? 0;
+      final losersRes = await _svc.getPreopenMovers(
+        index: selectedIndex,
+        filterType: "LOSERS",
+        limit: 50,
+      );
 
-      _losersCount = (res["losers_count"] is num)
-          ? (res["losers_count"] as num).toInt()
-          : int.tryParse((res["losers_count"] ?? "0").toString()) ?? 0;
+      _latestTradeDate =
+          (gainersRes["latest_trade_date"] ??
+                  losersRes["latest_trade_date"] ??
+                  "")
+              .toString();
 
-      final gainersRaw = _asList(res["gainers"]);
-      final losersRaw = _asList(res["losers"]);
+      _gainersCount = (gainersRes["count"] is num)
+          ? (gainersRes["count"] as num).toInt()
+          : int.tryParse((gainersRes["count"] ?? "0").toString()) ?? 0;
+
+      _losersCount = (losersRes["count"] is num)
+          ? (losersRes["count"] as num).toInt()
+          : int.tryParse((losersRes["count"] ?? "0").toString()) ?? 0;
+
+      final gainersRaw = _asList(gainersRes["data"]);
+      final losersRaw = _asList(losersRes["data"]);
 
       final gainers = gainersRaw
           .whereType<Map>()
@@ -218,9 +238,13 @@ class _TopGainersLosersScreenState extends State<TopGainersLosersScreen> {
       );
     } catch (e) {
       _log("ERROR: $e");
-      setState(() => _err = e.toString());
+      setState(() {
+        _err = e.toString().replaceFirst("Exception: ", "");
+      });
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() => _loading = false);
+      }
     }
   }
 

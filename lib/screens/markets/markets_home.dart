@@ -24,7 +24,15 @@ class MarketsHome extends StatefulWidget {
 }
 
 class _MarketsHomeState extends State<MarketsHome> {
-  static const List<String> _topTabs = ["Indices", "Live Pulse", "Snap Trade", "Screeners", "Events", "IPO", "OFS"];
+  static const List<String> _topTabs = [
+    "Indices",
+    "Live Pulse",
+    "Snap Trade",
+    "Screeners",
+    "Events",
+    "IPO",
+    "OFS",
+  ];
 
   static const List<String> _eventTabs = ["Today", "Upcoming"];
 
@@ -32,7 +40,9 @@ class _MarketsHomeState extends State<MarketsHome> {
   String activeEventTab = "Today";
 
   final ScrollController _scroll = ScrollController();
-  final Map<String, GlobalKey> _sectionKeys = {for (final t in _topTabs) t: GlobalKey()};
+  final Map<String, GlobalKey> _sectionKeys = {
+    for (final t in _topTabs) t: GlobalKey(),
+  };
 
   bool _isJumping = false;
 
@@ -84,7 +94,9 @@ class _MarketsHomeState extends State<MarketsHome> {
       final res = await _svc.getMarketAndSectors(indices: [17, 22]);
       final raw = (res["indices"] as List?) ?? const [];
 
-      final mapped = raw.map((e) => _mapIndexToUi(Map<String, dynamic>.from(e))).toList();
+      final mapped = raw
+          .map((e) => _mapIndexToUi(Map<String, dynamic>.from(e)))
+          .toList();
 
       setState(() {
         _apiIndices = mapped.take(2).toList();
@@ -107,7 +119,20 @@ class _MarketsHomeState extends State<MarketsHome> {
     dt ??= DateTime.tryParse("${isoOrDate.trim()}T00:00:00");
     if (dt == null) return isoOrDate;
 
-    const m = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    const m = [
+      "JAN",
+      "FEB",
+      "MAR",
+      "APR",
+      "MAY",
+      "JUN",
+      "JUL",
+      "AUG",
+      "SEP",
+      "OCT",
+      "NOV",
+      "DEC",
+    ];
 
     final day = dt.day.toString().padLeft(2, "0");
     final mon = m[dt.month - 1];
@@ -132,17 +157,42 @@ class _MarketsHomeState extends State<MarketsHome> {
 
     final changeAbs = (last != null && open != null) ? (last - open) : null;
 
-    final changePct = pct ?? ((last != null && open != null && open != 0) ? ((last - open) / open) * 100 : null);
+    final changePct =
+        pct ??
+        ((last != null && open != null && open != 0)
+            ? ((last - open) / open) * 100
+            : null);
 
     final up = (changeAbs ?? 0) >= 0;
 
-    final dateStr = _fmtDate((x["interval_start"] ?? x["trade_date"])?.toString());
+    final dateStr = _fmtDate(
+      (x["interval_start"] ?? x["trade_date"])?.toString(),
+    );
 
-    return {"name": name, "price": last != null ? _n2(last) : "--", "changeAbs": changeAbs != null ? "${up ? "+" : ""}${_n2(changeAbs)}" : "--", "changePct": changePct != null ? "${up ? "+" : ""}${changePct.toStringAsFixed(2)}%" : "--", "date": dateStr, "up": up};
+    return {
+      "name": name,
+      "price": last != null ? _n2(last) : "--",
+      "changeAbs": changeAbs != null
+          ? "${up ? "+" : ""}${_n2(changeAbs)}"
+          : "--",
+      "changePct": changePct != null
+          ? "${up ? "+" : ""}${changePct.toStringAsFixed(2)}%"
+          : "--",
+      "date": dateStr,
+      "up": up,
+    };
   }
 
   // ✅ IMPORTANT: This must be a class method, not inside build()
-  Widget _indicesRow({required Color green, required Color red, required Color greenSoft, required Color redSoft, required Color border, required Color text, required Color muted}) {
+  Widget _indicesRow({
+    required Color green,
+    required Color red,
+    required Color greenSoft,
+    required Color redSoft,
+    required Color border,
+    required Color text,
+    required Color muted,
+  }) {
     if (_loadingIndices) {
       return Row(
         children: const [
@@ -183,7 +233,17 @@ class _MarketsHomeState extends State<MarketsHome> {
           Expanded(
             child: GestureDetector(
               onTap: () {},
-              child: _IndexCard(item: _apiIndices[i], isLast: i == _apiIndices.length - 1, green: green, red: red, greenSoft: greenSoft, redSoft: redSoft, border: border, text: text, muted: muted),
+              child: _IndexCard(
+                item: _apiIndices[i],
+                isLast: i == _apiIndices.length - 1,
+                green: green,
+                red: red,
+                greenSoft: greenSoft,
+                redSoft: redSoft,
+                border: border,
+                text: text,
+                muted: muted,
+              ),
             ),
           ),
           if (i != _apiIndices.length - 1) const SizedBox(width: 10),
@@ -212,7 +272,9 @@ class _MarketsHomeState extends State<MarketsHome> {
           if (items is List) {
             final calendarItems = items.map((item) {
               if (item is Map) {
-                return ResultCalendarItem.fromJson(Map<String, dynamic>.from(item));
+                return ResultCalendarItem.fromJson(
+                  Map<String, dynamic>.from(item),
+                );
               }
               return ResultCalendarItem();
             }).toList();
@@ -247,7 +309,20 @@ class _MarketsHomeState extends State<MarketsHome> {
   }
 
   String _getMonthAbbreviation(int month) {
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ];
     return months[month - 1];
   }
 
@@ -287,7 +362,13 @@ class _MarketsHomeState extends State<MarketsHome> {
   Widget _eventsLoader() {
     // ✅ same style as your app loader widgets (skeleton)
     return Column(
-      children: List.generate(3, (i) => const Padding(padding: EdgeInsets.only(bottom: 12), child: SkeletonBox(height: 90, radius: 16))),
+      children: List.generate(
+        3,
+        (i) => const Padding(
+          padding: EdgeInsets.only(bottom: 12),
+          child: SkeletonBox(height: 90, radius: 16),
+        ),
+      ),
     );
   }
 
@@ -338,7 +419,12 @@ class _MarketsHomeState extends State<MarketsHome> {
     _isJumping = true;
     setState(() => activeTopTab = key);
 
-    Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic, alignment: 0.02).whenComplete(() {
+    Scrollable.ensureVisible(
+      ctx,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+      alignment: 0.02,
+    ).whenComplete(() {
       Future.delayed(const Duration(milliseconds: 160), () {
         _isJumping = false;
       });
@@ -387,11 +473,17 @@ class _MarketsHomeState extends State<MarketsHome> {
     final green = AppColors.success(context);
     final red = AppColors.danger(context);
 
-    final greenSoft = AppColors.isDark(context) ? const Color(0xFF0F2A18) : AppColors.lightSuccessSoft;
+    final greenSoft = AppColors.isDark(context)
+        ? const Color(0xFF0F2A18)
+        : AppColors.lightSuccessSoft;
 
-    final redSoft = AppColors.isDark(context) ? const Color(0xFF2A0F0F) : AppColors.lightDangerSoft;
+    final redSoft = AppColors.isDark(context)
+        ? const Color(0xFF2A0F0F)
+        : AppColors.lightDangerSoft;
 
-    final warmSurface = AppColors.isDark(context) ? AppColors.darkSurface : AppColors.lightSurfaceWarm;
+    final warmSurface = AppColors.isDark(context)
+        ? AppColors.darkSurface
+        : AppColors.lightSurfaceWarm;
 
     return AppScaffold(
       title: "Market",
@@ -421,11 +513,21 @@ class _MarketsHomeState extends State<MarketsHome> {
                             onTap: () => _jumpTo(t),
                             child: Container(
                               margin: const EdgeInsets.only(left: 6),
-                              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-                              decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: Colors.transparent),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 6,
+                                horizontal: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(6),
+                                color: Colors.transparent,
+                              ),
                               child: Text(
                                 t,
-                                style: TextStyle(fontSize: active ? 14.92 : 12, fontWeight: FontWeight.w700, color: active ? brandAlt : text),
+                                style: TextStyle(
+                                  fontSize: active ? 14.92 : 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: active ? brandAlt : text,
+                                ),
                               ),
                             ),
                           );
@@ -436,7 +538,11 @@ class _MarketsHomeState extends State<MarketsHome> {
                   const SizedBox(width: 4),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: Icon(Icons.chevron_right_rounded, size: 18, color: text),
+                    child: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: text,
+                    ),
                   ),
                 ],
               ),
@@ -452,7 +558,9 @@ class _MarketsHomeState extends State<MarketsHome> {
                 },
                 child: SingleChildScrollView(
                   controller: _scroll,
-                  physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 78),
                     child: Column(
@@ -464,156 +572,169 @@ class _MarketsHomeState extends State<MarketsHome> {
                           title: "Indices",
                           showViewAll: true,
                           onViewAll: () {
-                            Navigator.push(context, MaterialPageRoute(builder: (context) => const IndicesListPage()));
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const IndicesListPage(),
+                              ),
+                            );
                           },
                         ),
                         const SizedBox(height: 8),
 
-                        _indicesRow(green: green, red: red, greenSoft: greenSoft, redSoft: redSoft, border: border, text: text, muted: muted),
+                        _indicesRow(
+                          green: green,
+                          red: red,
+                          greenSoft: greenSoft,
+                          redSoft: redSoft,
+                          border: border,
+                          text: text,
+                          muted: muted,
+                        ),
 
                         const SizedBox(height: 14),
 
                         // ===================== SNAP TRADE =====================
-                        _SectionAnchor(anchorKey: _sectionKeys["Snap Trade"]!),
-                        const _OnlyTitleHeader(title: "F&O Snap Trade"),
-                        const SizedBox(height: 8),
+                        // _SectionAnchor(anchorKey: _sectionKeys["Snap Trade"]!),
+                        // const _OnlyTitleHeader(title: "F&O Snap Trade"),
+                        // const SizedBox(height: 8),
 
-                        GestureDetector(
-                          onTap: () {},
-                          child: Container(
-                            height: 120,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(color: border, width: 1.5),
-                              color: warmSurface, // right side beige base
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: Row(
-                              children: [
-                                // ======================
-                                // LEFT (Orange - ~70%)
-                                // ======================
-                                SizedBox(
-                                  width: MediaQuery.of(context).size.width * 0.70,
-                                  child: Stack(
-                                    children: [
-                                      Positioned.fill(
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            color: brandAlt, // orange
-                                            borderRadius: const BorderRadius.only(topLeft: Radius.circular(22), bottomLeft: Radius.circular(22)),
-                                          ),
-                                        ),
-                                      ),
+                        // GestureDetector(
+                        //   onTap: () {},
+                        //   child: Container(
+                        //     height: 120,
+                        //     decoration: BoxDecoration(
+                        //       borderRadius: BorderRadius.circular(22),
+                        //       border: Border.all(color: border, width: 1.5),
+                        //       color: warmSurface, // right side beige base
+                        //     ),
+                        //     clipBehavior: Clip.antiAlias,
+                        //     child: Row(
+                        //       children: [
+                        //         // ======================
+                        //         // LEFT (Orange - ~70%)
+                        //         // ======================
+                        //         SizedBox(
+                        //           width: MediaQuery.of(context).size.width * 0.70,
+                        //           child: Stack(
+                        //             children: [
+                        //               Positioned.fill(
+                        //                 child: Container(
+                        //                   decoration: BoxDecoration(
+                        //                     color: brandAlt, // orange
+                        //                     borderRadius: const BorderRadius.only(topLeft: Radius.circular(22), bottomLeft: Radius.circular(22)),
+                        //                   ),
+                        //                 ),
+                        //               ),
 
-                                      // ✅ Beige curve cut effect
-                                      Positioned(
-                                        right: -70,
-                                        top: 0,
-                                        bottom: 0,
-                                        child: Center(
-                                          child: Container(
-                                            width: 160,
-                                            height: 160,
-                                            decoration: BoxDecoration(
-                                              color: warmSurface, // same as right background
-                                              shape: BoxShape.circle,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
+                        //               // ✅ Beige curve cut effect
+                        //               Positioned(
+                        //                 right: -70,
+                        //                 top: 0,
+                        //                 bottom: 0,
+                        //                 child: Center(
+                        //                   child: Container(
+                        //                     width: 160,
+                        //                     height: 160,
+                        //                     decoration: BoxDecoration(
+                        //                       color: warmSurface, // same as right background
+                        //                       shape: BoxShape.circle,
+                        //                     ),
+                        //                   ),
+                        //                 ),
+                        //               ),
 
-                                      Padding(
-                                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: const [
-                                            Text(
-                                              "Snap Trade",
-                                              style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: Colors.white, height: 1.0),
-                                            ),
-                                            SizedBox(height: 6),
-                                            Text(
-                                              "Trade Index Derivatives in a\nSnap",
-                                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white, height: 1.2),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                        //               Padding(
+                        //                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                        //                 child: Column(
+                        //                   crossAxisAlignment: CrossAxisAlignment.start,
+                        //                   mainAxisAlignment: MainAxisAlignment.center,
+                        //                   children: const [
+                        //                     Text(
+                        //                       "Snap Trade",
+                        //                       style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: Colors.white, height: 1.0),
+                        //                     ),
+                        //                     SizedBox(height: 6),
+                        //                     Text(
+                        //                       "Trade Index Derivatives in a\nSnap",
+                        //                       style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white, height: 1.2),
+                        //                     ),
+                        //                   ],
+                        //                 ),
+                        //               ),
+                        //             ],
+                        //           ),
+                        //         ),
 
-                                // ======================
-                                // RIGHT (Icon area)
-                                // ======================
-                                Expanded(
-                                  child: Container(
-                                    height: double.infinity,
-                                    padding: const EdgeInsets.only(right: 14),
-                                    decoration: BoxDecoration(
-                                      color: warmSurface,
-                                      borderRadius: const BorderRadius.only(topRight: Radius.circular(22), bottomRight: Radius.circular(22)),
-                                    ),
-                                    child: Align(
-                                      alignment: Alignment.centerRight,
-                                      child: Image.asset(AppAssets.expenseTrackerRupee, width: 88, height: 88, fit: BoxFit.contain),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                        //         // ======================
+                        //         // RIGHT (Icon area)
+                        //         // ======================
+                        //         Expanded(
+                        //           child: Container(
+                        //             height: double.infinity,
+                        //             padding: const EdgeInsets.only(right: 14),
+                        //             decoration: BoxDecoration(
+                        //               color: warmSurface,
+                        //               borderRadius: const BorderRadius.only(topRight: Radius.circular(22), bottomRight: Radius.circular(22)),
+                        //             ),
+                        //             child: Align(
+                        //               alignment: Alignment.centerRight,
+                        //               child: Image.asset(AppAssets.expenseTrackerRupee, width: 88, height: 88, fit: BoxFit.contain),
+                        //             ),
+                        //           ),
+                        //         ),
+                        //       ],
+                        //     ),
+                        //   ),
+                        // ),
 
-                        const SizedBox(height: 14),
+                        // const SizedBox(height: 14),
 
-                        // ===================== LIVE PULSE =====================
-                        _SectionAnchor(anchorKey: _sectionKeys["Live Pulse"]!),
-                        const _OnlyTitleHeader(title: "Live Pulse"),
-                        const SizedBox(height: 8),
+                        // // ===================== LIVE PULSE =====================
+                        // _SectionAnchor(anchorKey: _sectionKeys["Live Pulse"]!),
+                        // const _OnlyTitleHeader(title: "Live Pulse"),
+                        // const SizedBox(height: 8),
 
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.pushNamed(context, AppRoutes.livepulse);
-                          },
+                        // GestureDetector(
+                        //   onTap: () {
+                        //     Navigator.pushNamed(context, AppRoutes.livepulse);
+                        //   },
 
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: border, width: 1.5),
-                              color: card,
-                            ),
-                            child: Column(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(12),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        "Live Pulse",
-                                        style: TextStyle(fontSize: 36, fontWeight: FontWeight.w800, color: brandAlt),
-                                      ),
-                                      Image.asset(AppAssets.stockChartRupee, height: 70, fit: BoxFit.contain),
-                                    ],
-                                  ),
-                                ),
-                                Container(
-                                  width: double.infinity,
-                                  height: 30,
-                                  decoration: BoxDecoration(
-                                    color: brandAlt,
-                                    borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(16), bottomRight: Radius.circular(16)),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                        //   child: Container(
+                        //     decoration: BoxDecoration(
+                        //       borderRadius: BorderRadius.circular(16),
+                        //       border: Border.all(color: border, width: 1.5),
+                        //       color: card,
+                        //     ),
+                        //     child: Column(
+                        //       children: [
+                        //         Padding(
+                        //           padding: const EdgeInsets.all(12),
+                        //           child: Row(
+                        //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //             children: [
+                        //               Text(
+                        //                 "Live Pulse",
+                        //                 style: TextStyle(fontSize: 36, fontWeight: FontWeight.w800, color: brandAlt),
+                        //               ),
+                        //               Image.asset(AppAssets.stockChartRupee, height: 70, fit: BoxFit.contain),
+                        //             ],
+                        //           ),
+                        //         ),
+                        //         Container(
+                        //           width: double.infinity,
+                        //           height: 30,
+                        //           decoration: BoxDecoration(
+                        //             color: brandAlt,
+                        //             borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(16), bottomRight: Radius.circular(16)),
+                        //           ),
+                        //         ),
+                        //       ],
+                        //     ),
+                        //   ),
+                        // ),
 
-                        const SizedBox(height: 14),
+                        // const SizedBox(height: 14),
 
                         // ===================== SCREENERS =====================
                         _SectionAnchor(anchorKey: _sectionKeys["Screeners"]!),
@@ -624,7 +745,13 @@ class _MarketsHomeState extends State<MarketsHome> {
                           itemCount: screeners.length,
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 0.95),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 12,
+                                childAspectRatio: 0.95,
+                              ),
                           itemBuilder: (context, i) {
                             final item = screeners[i];
                             return _ScreenerCard(
@@ -633,7 +760,10 @@ class _MarketsHomeState extends State<MarketsHome> {
                                 final id = item["id"];
 
                                 if (id == "1") {
-                                  Navigator.pushNamed(context, AppRoutes.topGainersLosers);
+                                  Navigator.pushNamed(
+                                    context,
+                                    AppRoutes.topGainersLosers,
+                                  );
                                   return;
                                 }
                               },
@@ -653,7 +783,12 @@ class _MarketsHomeState extends State<MarketsHome> {
                           title: "Events",
                           showViewAll: true,
                           onViewAll: () {
-                            Navigator.push(context, MaterialPageRoute(builder: (context) => CalendarScreen()));
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => CalendarScreen(),
+                              ),
+                            );
                           },
                         ),
                         const SizedBox(height: 8),
@@ -670,18 +805,29 @@ class _MarketsHomeState extends State<MarketsHome> {
                               final active = t == activeEventTab;
                               return Expanded(
                                 child: GestureDetector(
-                                  onTap: () => setState(() => activeEventTab = t),
+                                  onTap: () =>
+                                      setState(() => activeEventTab = t),
                                   child: Container(
                                     height: 26,
                                     decoration: BoxDecoration(
-                                      color: active ? (AppColors.isDark(context) ? const Color(0xFF2A220F) : const Color(0xFFFFE8B7)) : Colors.transparent,
+                                      color: active
+                                          ? (AppColors.isDark(context)
+                                                ? const Color(0xFF2A220F)
+                                                : const Color(0xFFFFE8B7))
+                                          : Colors.transparent,
                                       borderRadius: BorderRadius.circular(20),
-                                      border: active ? Border.all(color: brand, width: 2) : null,
+                                      border: active
+                                          ? Border.all(color: brand, width: 2)
+                                          : null,
                                     ),
                                     alignment: Alignment.center,
                                     child: Text(
                                       t,
-                                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: active ? text : muted),
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: active ? text : muted,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -701,7 +847,13 @@ class _MarketsHomeState extends State<MarketsHome> {
                           title: "IPO",
                           showViewAll: true,
                           onViewAll: () {
-                            Navigator.push(context, MaterialPageRoute(builder: (context) => const IpoAnalyticsScreen()));
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const IpoAnalyticsScreen(),
+                              ),
+                            );
                           },
                         ),
                         const SizedBox(height: 8),
@@ -713,10 +865,14 @@ class _MarketsHomeState extends State<MarketsHome> {
                         const SizedBox(height: 14),
 
                         // ===================== OFS =====================
-                        _SectionAnchor(anchorKey: _sectionKeys["OFS"]!),
-                        _SectionHeader(title: "OFS", showViewAll: true, onViewAll: () {}),
-                        const SizedBox(height: 8),
-                        const OfsWidget(),
+                        // _SectionAnchor(anchorKey: _sectionKeys["OFS"]!),
+                        // _SectionHeader(
+                        //   title: "OFS",
+                        //   showViewAll: true,
+                        //   onViewAll: () {},
+                        // ),
+                        // const SizedBox(height: 8),
+                        // const OfsWidget(),
                       ],
                     ),
                   ),
@@ -743,7 +899,11 @@ class _SectionAnchor extends StatelessWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, required this.showViewAll, required this.onViewAll});
+  const _SectionHeader({
+    required this.title,
+    required this.showViewAll,
+    required this.onViewAll,
+  });
 
   final String title;
   final bool showViewAll;
@@ -759,7 +919,11 @@ class _SectionHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: text),
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: text,
+            ),
           ),
         ),
         if (showViewAll)
@@ -767,7 +931,11 @@ class _SectionHeader extends StatelessWidget {
             onTap: onViewAll,
             child: Text(
               "View All",
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: brand),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: brand,
+              ),
             ),
           ),
       ],
@@ -787,7 +955,11 @@ class _OnlyTitleHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: text),
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: text,
+            ),
           ),
         ),
       ],
@@ -796,7 +968,17 @@ class _OnlyTitleHeader extends StatelessWidget {
 }
 
 class _IndexCard extends StatelessWidget {
-  const _IndexCard({required this.item, required this.isLast, required this.green, required this.red, required this.greenSoft, required this.redSoft, required this.border, required this.text, required this.muted});
+  const _IndexCard({
+    required this.item,
+    required this.isLast,
+    required this.green,
+    required this.red,
+    required this.greenSoft,
+    required this.redSoft,
+    required this.border,
+    required this.text,
+    required this.muted,
+  });
 
   final Map<String, dynamic> item;
   final bool isLast;
@@ -839,27 +1021,46 @@ class _IndexCard extends StatelessWidget {
               children: [
                 Text(
                   "${item["name"]}",
-                  style: TextStyle(fontSize: 15.28, fontWeight: FontWeight.w800, color: text),
+                  style: TextStyle(
+                    fontSize: 15.28,
+                    fontWeight: FontWeight.w800,
+                    color: text,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   "${item["price"]}",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: accent),
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: accent,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(up ? Icons.trending_up : Icons.trending_down, size: 14, color: accent),
+                    Icon(
+                      up ? Icons.trending_up : Icons.trending_down,
+                      size: 14,
+                      color: accent,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       "${item["changeAbs"]} (${item["changePct"]})",
-                      style: TextStyle(fontSize: 13.3, fontWeight: FontWeight.w700, color: accent),
+                      style: TextStyle(
+                        fontSize: 13.3,
+                        fontWeight: FontWeight.w700,
+                        color: accent,
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 10),
-                Text("${item["date"]}", style: TextStyle(fontSize: 11.75, color: muted)),
+                Text(
+                  "${item["date"]}",
+                  style: TextStyle(fontSize: 11.75, color: muted),
+                ),
               ],
             ),
           ),
@@ -880,7 +1081,14 @@ class _IndexCard extends StatelessWidget {
 }
 
 class _ScreenerCard extends StatelessWidget {
-  const _ScreenerCard({required this.title, required this.onTap, required this.brand, required this.border, required this.card, required this.text});
+  const _ScreenerCard({
+    required this.title,
+    required this.onTap,
+    required this.brand,
+    required this.border,
+    required this.card,
+    required this.text,
+  });
 
   final String title;
   final VoidCallback onTap;
@@ -909,12 +1117,20 @@ class _ScreenerCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
                 color: brand,
-                borderRadius: const BorderRadius.only(topLeft: Radius.circular(18), topRight: Radius.circular(18)),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(18),
+                  topRight: Radius.circular(18),
+                ),
               ),
               child: Text(
                 title,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13.5, height: 1.15, fontWeight: FontWeight.w600, color: white),
+                style: TextStyle(
+                  fontSize: 13.5,
+                  height: 1.15,
+                  fontWeight: FontWeight.w600,
+                  color: white,
+                ),
               ),
             ),
           ),
@@ -929,7 +1145,11 @@ class _ScreenerCard extends StatelessWidget {
                   children: [
                     Text(
                       "View",
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: brand),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: brand,
+                      ),
                     ),
                     Icon(Icons.chevron_right_rounded, size: 26, color: brand),
                   ],
