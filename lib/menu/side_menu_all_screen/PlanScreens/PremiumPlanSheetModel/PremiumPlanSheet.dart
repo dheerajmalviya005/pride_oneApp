@@ -166,9 +166,6 @@ class _PremiumPlanSheetState extends State<PremiumPlanSheet> {
 
     try {
       final res = await UserService().createPayment(
-        name: widget.name,
-        email: widget.email,
-        number: widget.number,
         serviceId: int.parse(widget.serviceId),
         amount: _price,
       );

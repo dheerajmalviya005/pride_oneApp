@@ -3,6 +3,8 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'dart:io';
 import 'package:dio/dio.dart';
 
+import '../screens/profile/sub_profile_screens/profile_manager.dart';
+
 class UserService {
   Future<Map<String, dynamic>> getLatestIpos({
     String section = "current",
@@ -58,7 +60,7 @@ class UserService {
   Future<Map<String, dynamic>> getMarketAndSectors({List<int>? indices}) async {
     final qp = <String, dynamic>{};
     if (indices != null && indices.isNotEmpty) {
-      qp["indices"] = indices.join(","); // "17,59"
+      qp["indices"] = indices.join(",");
     }
 
     final res = await ApiClient.dio.get(
@@ -71,14 +73,10 @@ class UserService {
 
   Future<Map<String, dynamic>> getServicePlans() async {
     final res = await ApiClient.dio.get("service/plan/");
-
     return Map<String, dynamic>.from(res.data);
   }
 
   Future<Map<String, dynamic>> createPayment({
-    required String name,
-    required String email,
-    required String number,
     required int serviceId,
     required int amount,
   }) async {
@@ -93,10 +91,17 @@ class UserService {
       deviceName = iosInfo.utsname.machine ?? "iPhone";
     }
 
+    var profile = ProfileManager.instance.profile;
+    profile ??= await ProfileManager.instance.loadProfile();
+
+    if (profile == null) {
+      throw Exception("Profile not loaded");
+    }
+
     final body = {
-      "name": "Test User",
-      "email": "testRser@gmail.com",
-      "number": "9999998880",
+      "name": profile.name ?? "",
+      "email": profile.email ?? "",
+      "number": profile.mobile ?? "",
       "service_id": serviceId.toString(),
       "amount": amount.toString(),
       "consent": true,
@@ -116,9 +121,7 @@ class UserService {
 
       print("========== API SUCCESS ==========");
       print("STATUS CODE: ${response.statusCode}");
-      print(
-        "RESPONSE ---------------------------------------------------------------------------------------------------------------------: ${response.data}",
-      );
+      print("RESPONSE: ${response.data}");
 
       return Map<String, dynamic>.from(response.data);
     } on DioException catch (e) {
@@ -126,7 +129,6 @@ class UserService {
       print("STATUS CODE: ${e.response?.statusCode}");
       print("ERROR DATA: ${e.response?.data}");
       print("ERROR MESSAGE: ${e.message}");
-
       rethrow;
     } catch (e) {
       print("========== UNKNOWN ERROR ==========");
