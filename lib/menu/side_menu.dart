@@ -334,69 +334,72 @@ class _SideMenuState extends State<SideMenu>
                       horizontal: 10,
                       vertical: 8,
                     ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 38,
-                          height: 38,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: AppColors.white,
-                            borderRadius: BorderRadius.circular(19),
-                          ),
-                          child: Text(
-                            _userInitial,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                _userName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.white,
-                                ),
-                              ),
-                              if (_userMobile.isNotEmpty)
-                                Text(
-                                  _userMobile,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.white.withOpacity(0.9),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        InkWell(
-                          onTap: widget.controller.close,
-                          borderRadius: BorderRadius.circular(18),
-                          child: const Padding(
-                            padding: EdgeInsets.all(4),
-                            child: Icon(
-                              AppIcons.entypoChevronRight,
-                              size: 52,
-                              color: AppColors.white,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                   child: Padding(
+  padding: const EdgeInsets.only(top: 30),
+  child: Row(
+    children: [
+      Container(
+        width: 38,
+        height: 38,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(19),
+        ),
+        child: Text(
+          _userInitial,
+          style: const TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 14,
+            color: AppColors.primary,
+          ),
+        ),
+      ),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              _userName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: AppColors.white,
+              ),
+            ),
+            if (_userMobile.isNotEmpty)
+              Text(
+                _userMobile,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.white.withOpacity(0.9),
+                ),
+              ),
+          ],
+        ),
+      ),
+      InkWell(
+        onTap: widget.controller.close,
+        borderRadius: BorderRadius.circular(18),
+        child: const Padding(
+          padding: EdgeInsets.all(4),
+          child: Icon(
+            AppIcons.entypoChevronRight,
+            size: 52,
+            color: AppColors.white,
+          ),
+        ),
+      ),
+    ],
+  ),
+),
                   ),
 
                   Expanded(

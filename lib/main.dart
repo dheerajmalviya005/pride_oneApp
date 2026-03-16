@@ -96,10 +96,31 @@ Future<void> initFCM() async {
     sound: true,
   );
 
-  final String? token = await messaging.getToken();
+  if (Platform.isIOS) {
+    String? apnsToken;
+    int retry = 0;
 
-  debugPrint("==== FCM TOKEN ====");
-  debugPrint(token ?? "FCM token is null");
+    while (apnsToken == null && retry < 10) {
+      await Future.delayed(const Duration(seconds: 1));
+      apnsToken = await messaging.getAPNSToken();
+      debugPrint("APNS Token attempt ${retry + 1}: ${apnsToken ?? 'null'}");
+      retry++;
+    }
+
+    if (apnsToken == null) {
+      debugPrint(
+        "APNS token not available yet. Skipping FCM token fetch for now.",
+      );
+    } else {
+      final String? token = await messaging.getToken();
+      debugPrint("==== FCM TOKEN ====");
+      debugPrint(token ?? "FCM token is null");
+    }
+  } else {
+    final String? token = await messaging.getToken();
+    debugPrint("==== FCM TOKEN ====");
+    debugPrint(token ?? "FCM token is null");
+  }
 
   FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
     debugPrint("==== FCM TOKEN REFRESHED ====");
