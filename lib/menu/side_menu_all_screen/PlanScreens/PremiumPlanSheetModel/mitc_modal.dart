@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
+import '../../../../core/constants/colors.dart';
 
 const String MITC_HTML = """
 <h2 style="text-align: center;">Details of Services</h2>
@@ -81,6 +82,7 @@ Also, the medium of our services is only SMS...
 <td>Vadodara, Gujarat</td>
 <td>+91-9981919424</td>
 <td>compliance@pridecons.com</td>
+<td>compliance@pridecons.com</td>
 <td>Mon-Fri 09 AM – 05 PM</td>
 </tr>
 </table>
@@ -109,6 +111,14 @@ class MitcModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+    final bgColor = isDark ? AppColors.darkCard : Colors.white;
+    final textColor = AppColors.text(context);
+    final borderColor = isDark ? AppColors.darkBorder : const Color(0xFFD9D9D9);
+    final buttonBorder = isDark
+        ? AppColors.darkBorder
+        : const Color(0xFFCCCCCC);
+
     return SafeArea(
       child: DraggableScrollableSheet(
         expand: false,
@@ -116,16 +126,66 @@ class MitcModal extends StatelessWidget {
         builder: (_, controller) {
           return Container(
             padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(20),
+              ),
             ),
             child: Column(
               children: [
                 Expanded(
                   child: SingleChildScrollView(
                     controller: controller,
-                    child: Html(data: MITC_HTML),
+                    child: Html(
+                      data: MITC_HTML,
+                      style: {
+                        "body": Style(
+                          margin: Margins.zero,
+                          padding: HtmlPaddings.zero,
+                          color: textColor,
+                          backgroundColor: bgColor,
+                          fontSize: FontSize(14),
+                        ),
+                        "p": Style(color: textColor),
+                        "h1": Style(color: textColor),
+                        "h2": Style(color: textColor),
+                        "h3": Style(color: textColor),
+                        "b": Style(
+                          color: textColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        "strong": Style(
+                          color: textColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        "table": Style(
+                          backgroundColor: bgColor,
+                          border: Border.all(color: borderColor),
+                        ),
+                        "tr": Style(
+                          backgroundColor: bgColor,
+                          border: Border.all(color: borderColor),
+                        ),
+                        "th": Style(
+                          color: textColor,
+                          backgroundColor: isDark
+                              ? AppColors.darkSurface
+                              : const Color(0xFFF7F7F7),
+                          border: Border.all(color: borderColor),
+                          padding: HtmlPaddings.all(8),
+                        ),
+                        "td": Style(
+                          color: textColor,
+                          border: Border.all(color: borderColor),
+                          padding: HtmlPaddings.all(8),
+                        ),
+                        "a": Style(
+                          color: AppColors.primary,
+                          textDecoration: TextDecoration.underline,
+                        ),
+                      },
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -134,13 +194,23 @@ class MitcModal extends StatelessWidget {
                     Expanded(
                       child: OutlinedButton(
                         onPressed: () => Navigator.pop(context, false),
-                        child: const Text("Disagree"),
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: buttonBorder),
+                        ),
+                        child: Text(
+                          "Disagree",
+                          style: TextStyle(color: textColor),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () => Navigator.pop(context, true),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                        ),
                         child: const Text("Agree"),
                       ),
                     ),

@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_icons.dart';
+import '../../core/constants/colors.dart';
 import '../../widgets/app_scaffold.dart';
 
 class TermsConditionsScreen extends StatefulWidget {
@@ -92,10 +93,10 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                         Expanded(
                           child: Text(
                             "Terms & Conditions",
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF000000),
+                              color: AppColors.text(context),
                             ),
                           ),
                         ),
@@ -137,12 +138,12 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
 
                   // ===================== REFUND POLICY =====================
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     "Refund Policy",
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF000000),
+                      color: AppColors.text(context),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -156,12 +157,12 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
 
                   // ===================== BEFORE MAKING PAYMENT =====================
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     "Before Making Payment",
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF000000),
+                      color: AppColors.text(context),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -196,6 +197,8 @@ class _ExpandCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -204,19 +207,21 @@ class _ExpandCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.card(context),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isExpanded
                   ? const Color(0xFFF7A600)
-                  : const Color(0xFFEEEEEE),
+                  : AppColors.border(context),
               width: 1,
             ),
-            boxShadow: const [
+            boxShadow: [
               BoxShadow(
-                color: Color(0x0D000000),
+                color: isDark
+                    ? Colors.black.withOpacity(0.18)
+                    : const Color(0x0D000000),
                 blurRadius: 4,
-                offset: Offset(0, 2),
+                offset: const Offset(0, 2),
               ),
             ],
           ),
@@ -234,8 +239,6 @@ class _ExpandCard extends StatelessWidget {
                     ),
                     alignment: Alignment.center,
                     child: Icon(
-                      // ✅ if your AppIcons has gavel use it, else use a safe one
-                      // AppIcons.featherGavel,
                       AppIcons.featherFileText,
                       size: 26,
                       color: Colors.white,
@@ -248,10 +251,10 @@ class _ExpandCard extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF000000),
+                        color: AppColors.text(context),
                       ),
                     ),
                   ),
@@ -261,7 +264,7 @@ class _ExpandCard extends StatelessWidget {
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
                     size: 40,
-                    color: const Color(0xFF333333),
+                    color: AppColors.textMuted(context),
                   ),
                 ],
               ),
@@ -270,9 +273,9 @@ class _ExpandCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   content,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF444444),
+                    color: AppColors.textMuted(context),
                     height: 1.5,
                     fontWeight: FontWeight.w400,
                   ),
@@ -292,19 +295,27 @@ class _RefundCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+
     final borderColor = item.isImportant
         ? const Color(0xFFFF0008)
         : const Color(0xFFFDAF17);
-    final bg = item.isImportant ? const Color(0xFFFFF1F1) : Colors.white;
+
+    final bg = item.isImportant
+        ? (isDark ? const Color(0xFF2A1616) : const Color(0xFFFFF1F1))
+        : AppColors.card(context);
+
     final iconBg = item.isImportant
         ? const Color(0xFFFF0008)
         : const Color(0xFFF7A600);
+
     final titleColor = item.isImportant
-        ? const Color(0xFFFF0008)
-        : const Color(0xFF000000);
+        ? const Color(0xFFFF4D57)
+        : AppColors.text(context);
+
     final contentColor = item.isImportant
-        ? const Color(0xFFFF0008)
-        : const Color(0xFF444444);
+        ? const Color(0xFFFF7C84)
+        : AppColors.textMuted(context);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -366,10 +377,12 @@ class _RefundCard extends StatelessWidget {
 class _BeforePaymentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card(context),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFF7A600), width: 1),
       ),
@@ -386,9 +399,7 @@ class _BeforePaymentCard extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: Icon(
-                  //----------------------------------------------------------------------
                   AppIcons.featherBarChart2,
-                  //------------------------------------------------------------------change the ico to    featherCreditCard
                   size: 22,
                   color: Colors.white,
                 ),
@@ -399,7 +410,7 @@ class _BeforePaymentCard extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.card(context),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
                       color: const Color(0xFFFF0008),
@@ -407,16 +418,22 @@ class _BeforePaymentCard extends StatelessWidget {
                     ),
                   ),
                   child: Row(
-                    children: const [
-                      Icon(Icons.error_outline, size: 20, color: Colors.red),
-                      SizedBox(width: 6),
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        size: 20,
+                        color: Colors.red,
+                      ),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           "Lorem ipsum dolor sit amet, consectetur adipiscing elit,",
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: Color(0xFFFF0008),
+                            color: isDark
+                                ? const Color(0xFFFF7C84)
+                                : const Color(0xFFFF0008),
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
@@ -429,21 +446,21 @@ class _BeforePaymentCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          const Text(
+          Text(
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt",
             style: TextStyle(
               fontSize: 14,
-              color: Color(0xFF444444),
+              color: AppColors.textMuted(context),
               height: 1.4,
               fontWeight: FontWeight.w400,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt",
             style: TextStyle(
               fontSize: 14,
-              color: Color(0xFF444444),
+              color: AppColors.textMuted(context),
               height: 1.4,
               fontWeight: FontWeight.w400,
             ),

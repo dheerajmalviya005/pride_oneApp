@@ -3,7 +3,7 @@ import 'auth_storage.dart';
 
 class PushTokenService {
   static const String _url =
-      'https://test-rented.pridecons.com/api/v1/push-notification/users/register-push-token';
+      'https://pridecons.com/api/v1/push-notification/users/register-push-token';
 
   final Dio _dio = Dio();
 

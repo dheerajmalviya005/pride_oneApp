@@ -9,7 +9,7 @@ class PrideOneApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      navigatorKey: AppNavigator.navigatorKey, // yahi set karna hai
+      navigatorKey: AppNavigator.navigatorKey,
       title: "PrideOne",
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
@@ -17,6 +17,15 @@ class PrideOneApp extends StatelessWidget {
       themeMode: ThemeMode.system,
       routes: AppRoutes.routes,
       initialRoute: AppRoutes.splash,
+      builder: (context, child) {
+        return SafeArea(
+          top: false,
+          left: false,
+          right: false,
+          bottom: true,
+          child: child ?? const SizedBox(),
+        );
+      },
     );
   }
 }

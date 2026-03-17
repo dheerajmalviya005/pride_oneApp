@@ -53,12 +53,6 @@ const MENU_ITEMS = <MenuItemModel>[
     icon: AppIcons.featherAlertTriangle,
   ),
 
-  MenuItemModel(
-    key: "more",
-    label: "More",
-    icon: AppIcons.featherMoreHorizontal,
-  ),
-
   // more children
   MenuItemModel(
     key: "disclosure",
@@ -70,22 +64,22 @@ const MENU_ITEMS = <MenuItemModel>[
     label: "Refund Policy",
     icon: AppIcons.featherRefreshCw,
   ),
-  MenuItemModel(
-    key: "career",
-    label: "Career",
-    icon: AppIcons.featherBriefcase,
-  ),
+  // MenuItemModel(
+  //   key: "career",
+  //   label: "Career",
+  //   icon: AppIcons.featherBriefcase,
+  // ),
   MenuItemModel(
     key: "grievance",
     label: "Grievance Redressal",
     icon: AppIcons.featherAlertCircle,
   ),
-  MenuItemModel(
-    key: "chatbot",
-    label: "Chatbot",
-    icon: AppIcons.ionChatbubbleEllipsesOutline,
-  ),
 
+  // MenuItemModel(
+  //   key: "chatbot",
+  //   label: "Chatbot",
+  //   icon: AppIcons.ionChatbubbleEllipsesOutline,
+  // ),
   MenuItemModel(
     key: "calculator",
     label: "Calculator",
@@ -103,6 +97,11 @@ const MENU_ITEMS = <MenuItemModel>[
     icon: AppIcons.featherPhone,
   ),
 
+  MenuItemModel(
+    key: "more",
+    label: "More",
+    icon: AppIcons.featherMoreHorizontal,
+  ),
   MenuItemModel(
     key: "delete",
     label: "Delete Account",

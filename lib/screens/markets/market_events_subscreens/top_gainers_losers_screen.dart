@@ -36,6 +36,7 @@ class PrideLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = buildLogoUrl(symbol);
+    final isDark = AppColors.isDark(context);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(size),
@@ -50,15 +51,15 @@ class PrideLogo extends StatelessWidget {
             height: size,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: const Color(0xFFF2F4F7),
+              color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF2F4F7),
               borderRadius: BorderRadius.circular(size),
             ),
             child: Text(
               _initials(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF111827),
+                color: AppColors.text(context),
                 letterSpacing: 0.4,
               ),
             ),
@@ -99,7 +100,7 @@ class PreopenMoverItem {
 
   static double _toD(dynamic v) {
     final n = (v is num) ? v.toDouble() : double.tryParse(v?.toString() ?? "");
-    return (n == null || !n.isFinite) ? 0.0 : n;
+    return (n == null || !n.isFinite) ? 0.0 : 0.0 + n;
   }
 
   static int _toI(dynamic v) {
@@ -173,7 +174,6 @@ class _TopGainersLosersScreenState extends State<TopGainersLosersScreen> {
   }
 
   void _log(String msg) {
-    // ignore: avoid_print
     print("[PreopenMovers] $msg");
   }
 
@@ -453,10 +453,11 @@ class _PillTab extends StatelessWidget {
 
 Future<String?> _openIndexSheet(BuildContext context, String current) async {
   const items = ["NIFTY50", "NIFTY100", "NIFTY500"];
+  final isDark = AppColors.isDark(context);
 
   return showModalBottomSheet<String>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: AppColors.card(context),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
     ),
@@ -471,16 +472,22 @@ Future<String?> _openIndexSheet(BuildContext context, String current) async {
               width: 44,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFFE5E7EB),
+                color: isDark
+                    ? const Color(0xFF3A3A3A)
+                    : const Color(0xFFE5E7EB),
                 borderRadius: BorderRadius.circular(99),
               ),
             ),
             const SizedBox(height: 14),
-            const Align(
+            Align(
               alignment: Alignment.centerLeft,
               child: Text(
                 "Select Index",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.text(context),
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -491,10 +498,12 @@ Future<String?> _openIndexSheet(BuildContext context, String current) async {
                   t,
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
-                    color: active ? AppColors.primary : const Color(0xFF101114),
+                    color: active ? AppColors.primary : AppColors.text(context),
                   ),
                 ),
-                trailing: active ? const Icon(Icons.check_circle) : null,
+                trailing: active
+                    ? const Icon(Icons.check_circle, color: AppColors.primary)
+                    : null,
                 onTap: () => Navigator.pop(ctx, t),
               );
             }),
@@ -598,14 +607,18 @@ class _ErrorBox extends StatelessWidget {
           margin: const EdgeInsets.only(top: 8),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFFFFF1F1),
+            color: AppColors.isDark(context)
+                ? const Color(0xFF2A1616)
+                : const Color(0xFFFFF1F1),
             border: Border.all(color: const Color(0xFFFCA5A5)),
             borderRadius: BorderRadius.circular(14),
           ),
           child: Text(
             err,
-            style: const TextStyle(
-              color: Color(0xFF991B1B),
+            style: TextStyle(
+              color: AppColors.isDark(context)
+                  ? const Color(0xFFFCA5A5)
+                  : const Color(0xFF991B1B),
               fontWeight: FontWeight.w700,
             ),
           ),

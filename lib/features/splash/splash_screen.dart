@@ -40,6 +40,9 @@ class _SplashScreenState extends State<SplashScreen> {
 
     final double contentWidth = isWeb ? 420 : size.width;
 
+    // ✅ Theme ke hisaab se logo choose hoga
+    final String splashLogo = isDark ? AppAssets.pridelogo : AppAssets.logo;
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
@@ -60,7 +63,7 @@ class _SplashScreenState extends State<SplashScreen> {
                         right: 0,
                         child: Center(
                           child: Image.asset(
-                            AppAssets.logo,
+                            splashLogo,
                             width: 220,
                             fit: BoxFit.contain,
                           ),
@@ -68,7 +71,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       )
                     : Center(
                         child: Image.asset(
-                          AppAssets.logo,
+                          splashLogo,
                           width: size.width * 0.55,
                           fit: BoxFit.contain,
                         ),

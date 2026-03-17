@@ -93,15 +93,18 @@ class _PanCardKyc1ScreenState extends State<PanCardKyc1Screen> {
     final text = AppColors.text(context);
     final subText = AppColors.textMuted(context);
     final card = AppColors.card(context);
+    final isDark = AppColors.isDark(context);
+    final inputFill = isDark ? AppColors.darkSurface : Colors.white;
+    final inputBorder = isDark ? AppColors.darkBorder : const Color(0xFFE0E0E0);
 
     return AppScaffold(
       title: "KYC",
       menuKey: "kyc",
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(
+        value: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.dark,
-          statusBarBrightness: Brightness.light,
+          statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
         ),
         child: SafeArea(
           top: false,
@@ -195,15 +198,15 @@ class _PanCardKyc1ScreenState extends State<PanCardKyc1Screen> {
                               fontWeight: FontWeight.w600,
                             ),
                             filled: true,
-                            fillColor: Colors.white,
+                            fillColor: inputFill,
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 12,
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFE0E0E0),
+                              borderSide: BorderSide(
+                                color: inputBorder,
                                 width: 1,
                               ),
                             ),
@@ -211,12 +214,20 @@ class _PanCardKyc1ScreenState extends State<PanCardKyc1Screen> {
                               borderRadius: BorderRadius.circular(8),
                               borderSide: BorderSide(color: brand, width: 1.2),
                             ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: BorderSide(
+                                color: inputBorder,
+                                width: 1,
+                              ),
+                            ),
                           ),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: text,
                           ),
+                          cursorColor: brand,
                         ),
                         const SizedBox(height: 16),
                         SizedBox(
@@ -285,13 +296,16 @@ class _StepperRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const inactiveLine = Color(0xFFE0E0E0);
+    final isDark = AppColors.isDark(context);
 
     Widget circle({required String n, required bool active}) {
       return Container(
         width: 30,
         height: 30,
         decoration: BoxDecoration(
-          color: active ? const Color(0xFFFFA500) : Colors.white,
+          color: active
+              ? const Color(0xFFFFA500)
+              : (isDark ? AppColors.darkSurface : Colors.white),
           shape: BoxShape.circle,
           border: Border.all(
             color: active ? const Color(0xFFFFA500) : const Color(0xFFD0D0D0),
@@ -301,10 +315,10 @@ class _StepperRow extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           n,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w800,
-            color: Colors.black,
+            color: active ? Colors.black : AppColors.text(context),
           ),
         ),
       );
@@ -317,10 +331,10 @@ class _StepperRow extends StatelessWidget {
           textAlign: align,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF444444),
+            color: AppColors.textMuted(context),
           ),
         ),
       );
@@ -341,7 +355,7 @@ class _StepperRow extends StatelessWidget {
                 child: Container(
                   height: 5,
                   decoration: BoxDecoration(
-                    color: inactiveLine,
+                    color: isDark ? AppColors.darkBorder : inactiveLine,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),

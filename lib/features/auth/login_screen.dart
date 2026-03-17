@@ -462,9 +462,11 @@ class _LoginScreenState extends State<LoginScreen> {
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 260),
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: Image.asset(AppAssets.frameLogin, fit: BoxFit.contain),
+                child: Image.asset(
+                  Theme.of(context).brightness == Brightness.dark
+                      ? AppAssets.wel
+                      : AppAssets.frameLogin,
+                  fit: BoxFit.contain,
                 ),
               ),
             ),

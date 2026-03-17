@@ -6,7 +6,7 @@ class ApiClient {
   static final Dio dio =
       Dio(
           BaseOptions(
-            baseUrl: "https://test-rented.pridecons.com/api/v1/",
+            baseUrl: "https://pridecons.com/api/v1/",
             headers: {
               "Content-Type": "application/json",
               "Accept": "application/json",

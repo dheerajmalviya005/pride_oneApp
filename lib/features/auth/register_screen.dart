@@ -299,6 +299,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final gapTop = isWeb ? 8.0 : 34.0;
 
     Widget logo() {
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+      final String registerImage = isDark
+          ? AppAssets.sign
+          : AppAssets.frameRegister;
+
       return SizedBox(
         width: logoW,
         height: logoW,
@@ -307,7 +312,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             alignment: Alignment.center,
             widthFactor: 0.72,
             heightFactor: 0.72,
-            child: Image.asset(AppAssets.frameRegister, fit: BoxFit.contain),
+            child: Image.asset(registerImage, fit: BoxFit.contain),
           ),
         ),
       );

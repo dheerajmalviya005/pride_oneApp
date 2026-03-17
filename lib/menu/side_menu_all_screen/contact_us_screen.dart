@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/assets.dart';
 import '../../core/constants/app_icons.dart';
+import '../../core/constants/colors.dart';
 import '../../widgets/app_scaffold.dart';
 
 class ContactCardScreen extends StatelessWidget {
@@ -149,6 +150,8 @@ class _ContactRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -157,9 +160,9 @@ class _ContactRow extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.card(context),
             borderRadius: BorderRadius.circular(38),
-            border: Border.all(color: const Color(0xFFD3D3D3), width: 1),
+            border: Border.all(color: AppColors.border(context), width: 1),
           ),
           child: Row(
             children: [
@@ -180,19 +183,19 @@ class _ContactRow extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF101114),
+                        color: AppColors.text(context),
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       value,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16.5,
                         fontWeight: FontWeight.w400,
-                        color: Color(0xFF424347),
+                        color: AppColors.textMuted(context),
                       ),
                     ),
                   ],

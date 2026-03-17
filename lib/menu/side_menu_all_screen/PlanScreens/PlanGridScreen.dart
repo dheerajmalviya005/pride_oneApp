@@ -56,7 +56,6 @@ class _PlanGridScreenState extends State<PlanGridScreen> {
   List<PlanItem> _data = [];
   bool _loading = true;
 
-  /// ✅ demo data (API se replace kar dena)
   @override
   void initState() {
     super.initState();
@@ -193,15 +192,16 @@ class _PlanGridScreenState extends State<PlanGridScreen> {
     final subText = AppColors.textMuted(context);
     final card = AppColors.card(context);
     final border = AppColors.border(context);
+    final isDark = AppColors.isDark(context);
 
     return AppScaffold(
       title: "Plans",
       menuKey: "plans",
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(
+        value: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.dark,
-          statusBarBrightness: Brightness.light,
+          statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
         ),
         child: SafeArea(
           top: false,
@@ -266,17 +266,25 @@ class _TabsWrap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
     final brand = AppColors.primary;
     final text = AppColors.text(context);
     final subText = AppColors.textMuted(context);
+    final card = AppColors.card(context);
+    final wrapBorder = isDark
+        ? AppColors.darkBorder
+        : AppColors.lightSurfaceWarm;
+    final activeBg = isDark
+        ? AppColors.darkSurface
+        : AppColors.lightSurfaceWarm;
 
     return Container(
       padding: const EdgeInsets.all(6),
       margin: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.lightSurfaceWarm, width: 1),
-        color: AppColors.card(context),
+        border: Border.all(color: wrapBorder, width: 1),
+        color: card,
       ),
       child: Row(
         children: [
@@ -293,9 +301,7 @@ class _TabsWrap extends StatelessWidget {
                       horizontal: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: tab == c["key"]
-                          ? AppColors.lightSurfaceWarm
-                          : AppColors.card(context),
+                      color: tab == c["key"] ? activeBg : card,
                       borderRadius: BorderRadius.circular(12),
                       border: tab == c["key"]
                           ? Border.all(color: brand, width: 1)

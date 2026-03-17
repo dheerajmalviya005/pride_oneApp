@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/assets.dart';
-// import '../../../widgets/screen_loader.dart';
 import '../../../widgets/loader.dart';
 
 class ReportItem {
@@ -246,16 +245,37 @@ class _ReportsListState extends State<ReportsList> {
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: AppColors.primary, width: 1),
                       ),
-                      child: const Column(
-                        children: [
-                          Icon(
-                            Icons.insert_drive_file_outlined,
-                            size: 40,
-                            color: Colors.grey,
+                      child: Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: AppColors.card(
+                            context,
+                          ), // ✅ dark = black, light = white
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.primary,
+                            width: 1,
                           ),
-                          SizedBox(height: 10),
-                          Text("No reports found"),
-                        ],
+                        ),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.insert_drive_file_outlined,
+                              size: 40,
+                              color: AppColors.textMuted(context),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              "No reports found",
+                              style: TextStyle(
+                                color: AppColors.text(
+                                  context,
+                                ), // ✅ dark = white
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],

@@ -477,15 +477,16 @@ class _PanCardKyc2ScreenState extends State<PanCardKyc2Screen> {
     final text = AppColors.text(context);
     final subText = AppColors.textMuted(context);
     final card = AppColors.card(context);
+    final isDark = AppColors.isDark(context);
 
     return AppScaffold(
       title: "KYC",
       menuKey: "kyc",
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(
+        value: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.dark,
-          statusBarBrightness: Brightness.light,
+          statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
         ),
         child: SafeArea(
           top: false,
@@ -566,11 +567,17 @@ class _PanCardKyc2ScreenState extends State<PanCardKyc2Screen> {
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             color: lockDob
-                                ? const Color(0xFFF5F5F5)
-                                : Colors.white,
+                                ? (isDark
+                                      ? AppColors.darkSurface
+                                      : const Color(0xFFF5F5F5))
+                                : (isDark
+                                      ? AppColors.darkSurface
+                                      : Colors.white),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: const Color(0xFFE0E0E0),
+                              color: isDark
+                                  ? AppColors.darkBorder
+                                  : const Color(0xFFE0E0E0),
                               width: 1,
                             ),
                           ),
@@ -581,17 +588,17 @@ class _PanCardKyc2ScreenState extends State<PanCardKyc2Screen> {
                                 dob.isNotEmpty ? dob : "DOB",
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: dob.isNotEmpty
-                                      ? Colors.black
-                                      : const Color(0xFF999999),
+                                  color: dob.isNotEmpty ? text : subText,
                                 ),
                               ),
                               Icon(
                                 Icons.calendar_today,
                                 size: 20,
                                 color: lockDob
-                                    ? Colors.grey
-                                    : const Color(0xFF666666),
+                                    ? (isDark ? Colors.white54 : Colors.grey)
+                                    : (isDark
+                                          ? Colors.white70
+                                          : const Color(0xFF666666)),
                               ),
                             ],
                           ),
@@ -629,11 +636,17 @@ class _PanCardKyc2ScreenState extends State<PanCardKyc2Screen> {
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             color: lockState
-                                ? const Color(0xFFF5F5F5)
-                                : Colors.white,
+                                ? (isDark
+                                      ? AppColors.darkSurface
+                                      : const Color(0xFFF5F5F5))
+                                : (isDark
+                                      ? AppColors.darkSurface
+                                      : Colors.white),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: const Color(0xFFE0E0E0),
+                              color: isDark
+                                  ? AppColors.darkBorder
+                                  : const Color(0xFFE0E0E0),
                               width: 1,
                             ),
                           ),
@@ -643,9 +656,7 @@ class _PanCardKyc2ScreenState extends State<PanCardKyc2Screen> {
                                 : "Select State",
                             style: TextStyle(
                               fontSize: 12,
-                              color: selectedState.isNotEmpty
-                                  ? Colors.black
-                                  : const Color(0xFF999999),
+                              color: selectedState.isNotEmpty ? text : subText,
                             ),
                           ),
                         ),
@@ -751,14 +762,20 @@ class _StepperRowStep2 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const inactiveLine = Color(0xFFE0E0E0);
+    final isDark = AppColors.isDark(context);
+    final inactiveLine = isDark
+        ? AppColors.darkBorder
+        : const Color(0xFFE0E0E0);
+    final textColor = AppColors.textMuted(context);
 
     Widget circle({required String n, required bool active}) {
       return Container(
         width: 30,
         height: 30,
         decoration: BoxDecoration(
-          color: active ? brand : Colors.white,
+          color: active
+              ? brand
+              : (isDark ? AppColors.darkSurface : Colors.white),
           shape: BoxShape.circle,
           border: Border.all(
             color: active ? brand : const Color(0xFFD0D0D0),
@@ -768,10 +785,10 @@ class _StepperRowStep2 extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           n,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w800,
-            color: Colors.black,
+            color: active ? Colors.black : AppColors.text(context),
           ),
         ),
       );
@@ -784,10 +801,10 @@ class _StepperRowStep2 extends StatelessWidget {
           textAlign: align,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF444444),
+            color: textColor,
           ),
         ),
       );
@@ -877,6 +894,15 @@ class _Input extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+    final fill = isDark ? AppColors.darkSurface : Colors.white;
+    final readOnlyFill = isDark
+        ? AppColors.darkSurface
+        : const Color(0xFFF5F5F5);
+    final border = isDark ? AppColors.darkBorder : const Color(0xFFE0E0E0);
+    final textColor = AppColors.text(context);
+    final hintColor = AppColors.textMuted(context);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       child: TextField(
@@ -885,20 +911,25 @@ class _Input extends StatelessWidget {
         inputFormatters: inputFormatters,
         readOnly: readOnly,
         textCapitalization: textCapitalization,
-        style: const TextStyle(fontSize: 12, color: Colors.black),
+        style: TextStyle(fontSize: 12, color: textColor),
+        cursorColor: AppColors.primary,
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF999999)),
+          hintStyle: TextStyle(fontSize: 12, color: hintColor),
           filled: true,
-          fillColor: readOnly ? const Color(0xFFF5F5F5) : Colors.white,
+          fillColor: readOnly ? readOnlyFill : fill,
           contentPadding: const EdgeInsets.all(10),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Color(0xFFE0E0E0), width: 1),
+            borderSide: BorderSide(color: border, width: 1),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
             borderSide: BorderSide(color: AppColors.primary, width: 1.2),
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(color: border, width: 1),
           ),
         ),
       ),
@@ -930,6 +961,16 @@ class _SingleSelectDropdownState extends State<_SingleSelectDropdown> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+    final fill = isDark ? AppColors.darkSurface : Colors.white;
+    final readOnlyFill = isDark
+        ? AppColors.darkSurface
+        : const Color(0xFFF5F5F5);
+    final border = isDark ? AppColors.darkBorder : const Color(0xFFE0E0E0);
+    final hintColor = AppColors.textMuted(context);
+    final textColor = AppColors.text(context);
+    final dropdownBg = isDark ? AppColors.darkCard : const Color(0xFFFAFAFA);
+
     return Column(
       children: [
         InkWell(
@@ -940,9 +981,9 @@ class _SingleSelectDropdownState extends State<_SingleSelectDropdown> {
             margin: EdgeInsets.only(bottom: open ? 6 : 12),
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: widget.readOnly ? const Color(0xFFF5F5F5) : Colors.white,
+              color: widget.readOnly ? readOnlyFill : fill,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE0E0E0), width: 1),
+              border: Border.all(color: border, width: 1),
             ),
             child: Row(
               children: [
@@ -951,9 +992,7 @@ class _SingleSelectDropdownState extends State<_SingleSelectDropdown> {
                     widget.selected.isNotEmpty ? widget.selected : widget.label,
                     style: TextStyle(
                       fontSize: 12,
-                      color: widget.selected.isNotEmpty
-                          ? Colors.black
-                          : const Color(0xFF999999),
+                      color: widget.selected.isNotEmpty ? textColor : hintColor,
                     ),
                   ),
                 ),
@@ -961,8 +1000,8 @@ class _SingleSelectDropdownState extends State<_SingleSelectDropdown> {
                   open ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                   size: 22,
                   color: widget.readOnly
-                      ? Colors.grey
-                      : const Color(0xFF666666),
+                      ? (isDark ? Colors.white54 : Colors.grey)
+                      : (isDark ? Colors.white70 : const Color(0xFF666666)),
                 ),
               ],
             ),
@@ -973,9 +1012,9 @@ class _SingleSelectDropdownState extends State<_SingleSelectDropdown> {
             width: double.infinity,
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFFAFAFA),
+              color: dropdownBg,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE0E0E0), width: 1),
+              border: Border.all(color: border, width: 1),
             ),
             child: Column(
               children: widget.options.map((opt) {
@@ -1000,7 +1039,9 @@ class _SingleSelectDropdownState extends State<_SingleSelectDropdown> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: const Color(0xFF666666),
+                              color: isDark
+                                  ? Colors.white70
+                                  : const Color(0xFF666666),
                               width: 1,
                             ),
                             color: selected
@@ -1011,10 +1052,7 @@ class _SingleSelectDropdownState extends State<_SingleSelectDropdown> {
                         Expanded(
                           child: Text(
                             opt,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Color(0xFF333333),
-                            ),
+                            style: TextStyle(fontSize: 14, color: textColor),
                           ),
                         ),
                       ],
@@ -1038,13 +1076,18 @@ class _StateBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final h = MediaQuery.of(context).size.height;
+    final isDark = AppColors.isDark(context);
+    final bg = isDark ? AppColors.darkCard : Colors.white;
+    final text = AppColors.text(context);
+    final subText = AppColors.textMuted(context);
+    final border = isDark ? AppColors.darkBorder : const Color(0xFFE0E0E0);
 
     return SafeArea(
       child: Container(
         height: h * 0.40,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(16),
             topRight: Radius.circular(16),
           ),
@@ -1054,23 +1097,19 @@ class _StateBottomSheet extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
                     "Select State",
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black,
+                      color: text,
                     ),
                   ),
                 ),
                 InkWell(
                   onTap: () => Navigator.pop(context),
-                  child: const Icon(
-                    Icons.close,
-                    size: 22,
-                    color: Color(0xFF333333),
-                  ),
+                  child: Icon(Icons.close, size: 22, color: text),
                 ),
               ],
             ),
@@ -1101,7 +1140,9 @@ class _StateBottomSheet extends StatelessWidget {
                               border: Border.all(
                                 color: isSel
                                     ? AppColors.primary
-                                    : const Color(0xFF666666),
+                                    : (isDark
+                                          ? Colors.white70
+                                          : const Color(0xFF666666)),
                                 width: 1,
                               ),
                             ),
@@ -1119,10 +1160,7 @@ class _StateBottomSheet extends StatelessWidget {
                           Expanded(
                             child: Text(
                               opt,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: Color(0xFF333333),
-                              ),
+                              style: TextStyle(fontSize: 14, color: text),
                             ),
                           ),
                         ],

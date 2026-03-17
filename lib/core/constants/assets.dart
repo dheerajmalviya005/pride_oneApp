@@ -31,4 +31,7 @@ class AppAssets {
   static const String careerHero = "assets/images/career_hero.jpg";
   static const String careerAbout = "assets/images/career_about.jpg";
   static const String sidemenu = "assets/images/menu.png";
+  static const String pridelogo = "assets/images/Frame 1000004242.png";
+  static const String sign = "assets/images/sign.png";
+  static const String wel = "assets/images/wel.png";
 }
