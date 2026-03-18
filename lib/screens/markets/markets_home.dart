@@ -26,8 +26,8 @@ class MarketsHome extends StatefulWidget {
 class _MarketsHomeState extends State<MarketsHome> {
   static const List<String> _topTabs = [
     "Indices",
-    "Live Pulse",
-    "Snap Trade",
+    // "Live Pulse",
+    // "Snap Trade",
     "Screeners",
     "Events",
     "IPO",

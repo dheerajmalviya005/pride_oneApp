@@ -85,8 +85,8 @@ class _SideMenuState extends State<SideMenu>
     if (p == null) return "Menu";
 
     final name = (p.name ?? "").trim();
-
     if (name.isNotEmpty) return name;
+
     return "Menu";
   }
 
@@ -95,8 +95,8 @@ class _SideMenuState extends State<SideMenu>
     if (p == null) return "";
 
     final mobile = (p.mobile ?? "").trim();
-
     if (mobile.isNotEmpty) return mobile;
+
     return "";
   }
 
@@ -189,9 +189,7 @@ class _SideMenuState extends State<SideMenu>
 
                                       setDialogState(() => _deleting = false);
 
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
+                                      ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(
                                           content: Text(
                                             e.toString().replaceFirst(
@@ -259,9 +257,7 @@ class _SideMenuState extends State<SideMenu>
     final lastItem = items.isNotEmpty ? items.last : null;
 
     final mainItems = items.where((e) => e.key != "delete").toList();
-    final childItems = items
-        .where((e) => MORE_CHILD_KEYS.contains(e.key))
-        .toList();
+    final childItems = items.where((e) => MORE_CHILD_KEYS.contains(e.key)).toList();
 
     final scrim = AnimatedBuilder(
       animation: _slide,
@@ -305,7 +301,8 @@ class _SideMenuState extends State<SideMenu>
               decoration: BoxDecoration(
                 color: AppColors.surface(context),
                 borderRadius: const BorderRadius.only(
-                  topRight: Radius.circular(10),
+                  topRight: Radius.circular(16),
+                  bottomRight: Radius.circular(16),
                 ),
                 border: Border(
                   right: BorderSide(
@@ -316,8 +313,8 @@ class _SideMenuState extends State<SideMenu>
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x33000000),
-                    blurRadius: 12,
-                    offset: Offset(0, 6),
+                    blurRadius: 18,
+                    offset: Offset(0, 8),
                   ),
                 ],
               ),
@@ -327,86 +324,97 @@ class _SideMenuState extends State<SideMenu>
                     decoration: const BoxDecoration(
                       color: AppColors.primary,
                       borderRadius: BorderRadius.only(
-                        topRight: Radius.circular(10),
+                        topRight: Radius.circular(16),
                       ),
                     ),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
+                      horizontal: 12,
+                      vertical: 10,
                     ),
-                   child: Padding(
-  padding: const EdgeInsets.only(top: 30),
-  child: Row(
-    children: [
-      Container(
-        width: 38,
-        height: 38,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(19),
-        ),
-        child: Text(
-          _userInitial,
-          style: const TextStyle(
-            fontWeight: FontWeight.w800,
-            fontSize: 14,
-            color: AppColors.primary,
-          ),
-        ),
-      ),
-      const SizedBox(width: 10),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              _userName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: AppColors.white,
-              ),
-            ),
-            if (_userMobile.isNotEmpty)
-              Text(
-                _userMobile,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.white.withOpacity(0.9),
-                ),
-              ),
-          ],
-        ),
-      ),
-      InkWell(
-        onTap: widget.controller.close,
-        borderRadius: BorderRadius.circular(18),
-        child: const Padding(
-          padding: EdgeInsets.all(4),
-          child: Icon(
-            AppIcons.entypoChevronRight,
-            size: 52,
-            color: AppColors.white,
-          ),
-        ),
-      ),
-    ],
-  ),
-),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 30),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: AppColors.white,
+                              borderRadius: BorderRadius.circular(21),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x22000000),
+                                  blurRadius: 8,
+                                  offset: Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: Text(
+                              _userInitial,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  _userName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.white,
+                                  ),
+                                ),
+                                if (_userMobile.isNotEmpty)
+                                  Text(
+                                    _userMobile,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.white.withOpacity(0.92),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          InkWell(
+                            onTap: widget.controller.close,
+                            borderRadius: BorderRadius.circular(18),
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.14),
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              child: const Icon(
+                                AppIcons.entypoChevronRight,
+                                size: 34,
+                                color: AppColors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
 
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 4,
+                        horizontal: 8,
+                        vertical: 6,
                       ),
                       child: ListView(
                         padding: EdgeInsets.zero,
@@ -416,8 +424,7 @@ class _SideMenuState extends State<SideMenu>
                               return const SizedBox.shrink();
                             }
 
-                            final active =
-                                widget.controller.activeKey == it.key;
+                            final active = widget.controller.activeKey == it.key;
                             final isMore = it.key == "more";
 
                             return Column(
@@ -446,9 +453,7 @@ class _SideMenuState extends State<SideMenu>
                                     ),
                                     child: Column(
                                       children: childItems.map((c) {
-                                        final a =
-                                            widget.controller.activeKey ==
-                                            c.key;
+                                        final a = widget.controller.activeKey == c.key;
                                         return _MenuRow(
                                           label: c.label,
                                           icon: c.icon,
@@ -462,14 +467,27 @@ class _SideMenuState extends State<SideMenu>
                               ],
                             );
                           }),
+
                           if (lastItem != null && lastItem.key == "delete")
-                            _MenuRow(
-                              label: lastItem.label,
-                              icon: lastItem.icon,
-                              active: false,
-                              danger: true,
-                              onTap: () => _onItemTap(lastItem),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: _MenuRow(
+                                label: lastItem.label,
+                                icon: lastItem.icon,
+                                active: false,
+                                danger: true,
+                                onTap: () => _onItemTap(lastItem),
+                              ),
                             ),
+
+                          const SizedBox(height: 18),
+
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: _PremiumFooterCard(),
+                          ),
+
+                          const SizedBox(height: 14),
                         ],
                       ),
                     ),
@@ -528,24 +546,37 @@ class _MenuRow extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 8, vertical: compact ? 6 : 8),
+      borderRadius: BorderRadius.circular(12),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: compact ? 7 : 9,
+        ),
         margin: const EdgeInsets.symmetric(vertical: 2),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: active
+              ? const [
+                  BoxShadow(
+                    color: Color(0x1A000000),
+                    blurRadius: 8,
+                    offset: Offset(0, 3),
+                  ),
+                ]
+              : null,
         ),
         child: Row(
           children: [
             Container(
-              width: compact ? 20 : 24,
-              height: compact ? 20 : 24,
+              width: compact ? 22 : 26,
+              height: compact ? 22 : 26,
               alignment: Alignment.center,
-              margin: const EdgeInsets.only(right: 8),
+              margin: const EdgeInsets.only(right: 9),
               decoration: BoxDecoration(
                 color: active ? AppColors.white : Colors.transparent,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(7),
               ),
               child: Icon(
                 icon,
@@ -564,7 +595,7 @@ class _MenuRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: compact ? 14 : 15,
-                  fontWeight: danger ? FontWeight.w800 : FontWeight.w500,
+                  fontWeight: danger ? FontWeight.w800 : FontWeight.w600,
                   color: danger ? AppColors.danger(context) : color,
                 ),
               ),
@@ -572,6 +603,97 @@ class _MenuRow extends StatelessWidget {
             if (trailing != null) trailing!,
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _PremiumFooterCard extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      decoration: BoxDecoration(
+        color: isDark
+            ? Colors.white.withOpacity(0.04)
+            : Colors.black.withOpacity(0.025),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withOpacity(0.08)
+              : Colors.black.withOpacity(0.05),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: isDark
+                ? Colors.black.withOpacity(0.18)
+                : Colors.black.withOpacity(0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 46,
+            height: 20,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                colors: isDark
+                    ? [
+                        Colors.white.withOpacity(0.08),
+                        Colors.white.withOpacity(0.03),
+                      ]
+                    : [
+                        const Color(0xFFF7F7F7),
+                        const Color(0xFFEDEDED),
+                      ],
+              ),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withOpacity(0.08)
+                    : Colors.black.withOpacity(0.05),
+              ),
+            ),
+            child: Icon(
+              Icons.spa_rounded,
+              size: 24,
+              color: AppColors.textMuted(context),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            width: 44,
+            height: 1,
+            color: AppColors.textMuted(context).withOpacity(0.22),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            "Developed and managed by",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.2,
+              color: AppColors.textMuted(context),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            "Pride Sphere Solutions Pvt Ltd",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              height: 1.4,
+              color: AppColors.textMuted(context).withOpacity(0.92),
+            ),
+          ),
+        ],
       ),
     );
   }

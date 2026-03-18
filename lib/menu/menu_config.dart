@@ -24,18 +24,18 @@ const MENU_ITEMS = <MenuItemModel>[
     label: "IPO Analytics",
     icon: AppIcons.featherTrendingUp,
   ),
-  MenuItemModel(
-    key: "corp_actions",
-    label: "Corporate Actions",
-    icon: AppIcons.featherBarChart2,
-  ),
+  // MenuItemModel(
+  //   key: "corp_actions",
+  //   label: "Corporate Actions",
+  //   icon: AppIcons.featherBarChart2,
+  // ),
   MenuItemModel(
     key: "corp_calendar",
     label: "Corporate Calendar",
     icon: AppIcons.featherCalendar,
   ),
   MenuItemModel(key: "kyc", label: "KYC", icon: AppIcons.featherShield),
-  MenuItemModel(key: "plans", label: "Plans", icon: AppIcons.featherFileText),
+  // MenuItemModel(key: "plans", label: "Plans", icon: AppIcons.featherFileText),
 
   MenuItemModel(
     key: "investor_charter",

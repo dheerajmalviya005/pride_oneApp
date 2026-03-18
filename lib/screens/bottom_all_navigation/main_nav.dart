@@ -10,6 +10,8 @@ import '../markets/markets_home.dart';
 import '../search_com[ponent/search_stocks_screen.dart';
 import '../Watchlist/WatchlistScreen.dart';
 import '../profile/profile_screen.dart';
+import '../../menu/side_menu_all_screen/PlanScreens/PlanGridScreen.dart';
+import '../../menu/side_menu_all_screen/corporate_actions_screen.dart';
 
 class MainNav extends StatefulWidget {
   final int initialIndex;
@@ -26,8 +28,10 @@ class _MainNavState extends State<MainNav> {
   final _pages = const [
     RecommendationsScreen(),
     MarketsHome(),
-    SearchStocksScreen(),
-    WatchlistScreen(),
+    // SearchStocksScreen(),
+    // WatchlistScreen(),
+    CorporateActionsScreen(),
+    PlanGridScreen(),
     ProfileScreen(),
   ];
 
@@ -54,10 +58,7 @@ class _MainNavState extends State<MainNav> {
           backgroundColor: AppColors.bg(context),
           body: _pages[_index],
           bottomNavigationBar: MenuAwareBottomNav(
-            child: CurvedBottomNav(
-              currentIndex: _index,
-              onTap: _onTap,
-            ),
+            child: CurvedBottomNav(currentIndex: _index, onTap: _onTap),
           ),
         ),
         Positioned.fill(

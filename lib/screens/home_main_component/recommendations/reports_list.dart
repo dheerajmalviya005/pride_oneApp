@@ -237,45 +237,33 @@ class _ReportsListState extends State<ReportsList> {
               ? ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
+
+
+
                     Container(
                       margin: const EdgeInsets.only(top: 20),
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.primary, width: 1),
+                        color: AppColors.card(context),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: AppColors.primary.withOpacity(0.25),
+                          width: 1,
+                        ),
                       ),
-                      child: Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: AppColors.card(
-                            context,
-                          ), // ✅ dark = black, light = white
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.primary,
-                            width: 1,
+                      child: Column(
+                        children: [
+                          const Icon(
+                            Icons.insert_drive_file_outlined,
+                            size: 40,
+                            color: Colors.grey,
                           ),
-                        ),
-                        child: Column(
-                          children: [
-                            Icon(
-                              Icons.insert_drive_file_outlined,
-                              size: 40,
-                              color: AppColors.textMuted(context),
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              "No reports found",
-                              style: TextStyle(
-                                color: AppColors.text(
-                                  context,
-                                ), // ✅ dark = white
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
+                          const SizedBox(height: 10),
+                          Text(
+                            "No reports found",
+                            style: TextStyle(color: AppColors.text(context)),
+                          ),
+                        ],
                       ),
                     ),
                   ],

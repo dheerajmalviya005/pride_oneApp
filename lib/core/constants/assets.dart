@@ -34,4 +34,5 @@ class AppAssets {
   static const String pridelogo = "assets/images/Frame 1000004242.png";
   static const String sign = "assets/images/sign.png";
   static const String wel = "assets/images/wel.png";
+  static const String searchLogo = "assets/images/slogo.png";
 }

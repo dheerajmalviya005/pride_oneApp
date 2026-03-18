@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/constants/colors.dart'; // ✅ AppColors
+import '../../../core/constants/colors.dart'; 
 import '../../../widgets/app_scaffold.dart';
 import './PremiumPlanSheetModel/PremiumPlanSheet.dart';
 import '../../../services/user_service.dart';
 import '../../../widgets/loader.dart';
+import 'dart:io';
+import 'package:flutter_cashfree_pg_sdk/api/cferrorresponse/cferrorresponse.dart';
+import 'package:flutter_cashfree_pg_sdk/api/cfpayment/cfwebcheckoutpayment.dart';
+import 'package:flutter_cashfree_pg_sdk/api/cfpaymentgateway/cfpaymentgatewayservice.dart';
+import 'package:flutter_cashfree_pg_sdk/api/cfsession/cfsession.dart';
+import 'package:flutter_cashfree_pg_sdk/utils/cfenums.dart';
 
+import '../../../app/routes.dart';
+import './PremiumPlanSheetModel/payment_status_screen.dart';
 /* ===============================
    MODELS
 ================================ */
@@ -52,15 +60,56 @@ class _PlanGridScreenState extends State<PlanGridScreen> {
     {"key": "mega", "label": "MEGA"},
   ];
   final UserService _service = UserService();
-
+late final CFPaymentGatewayService _gateway;
+String? _currentOrderId;
   List<PlanItem> _data = [];
   bool _loading = true;
 
-  @override
-  void initState() {
-    super.initState();
-    _fetchPlans();
-  }
+ @override
+void initState() {
+  super.initState();
+  _gateway = CFPaymentGatewayService();
+
+  _gateway.setCallback(
+    (String orderId) async {
+      final effectiveOrderId = orderId.trim().isNotEmpty &&
+              orderId != "order_id_not_found"
+          ? orderId
+          : (_currentOrderId ?? "");
+
+      if (effectiveOrderId.isEmpty) return;
+
+      _currentOrderId = effectiveOrderId;
+      await _checkPaymentStatusFromParent(effectiveOrderId);
+    },
+    (CFErrorResponse error, String orderId) async {
+      final effectiveOrderId = orderId.trim().isNotEmpty &&
+              orderId != "order_id_not_found"
+          ? orderId
+          : (_currentOrderId ?? "");
+
+      if (effectiveOrderId.isEmpty) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error.getMessage() ?? "Unable to start payment checkout.",
+            ),
+          ),
+        );
+        return;
+      }
+
+      _currentOrderId = effectiveOrderId;
+      await _checkPaymentStatusFromParent(
+        effectiveOrderId,
+        fromFailure: true,
+      );
+    },
+  );
+
+  _fetchPlans();
+}
 
   Future<void> _fetchPlans() async {
     try {
@@ -151,41 +200,158 @@ class _PlanGridScreenState extends State<PlanGridScreen> {
     return "${buf.toString()},$last3";
   }
 
-  Future<void> _openPlanSheet(PlanItem item) async {
-    final calls = _callsFor(item);
+Future<void> _openPlanSheet(PlanItem item) async {
+  final calls = _callsFor(item);
 
-    final tags = <String>[
-      item.badge.toUpperCase(),
-      ...item.services.map((s) => s.toUpperCase()),
-    ];
+  final tags = <String>[
+    item.badge.toUpperCase(),
+    ...item.services.map((s) => s.toUpperCase()),
+  ];
 
-    final specs = <SheetSpec>[
-      SheetSpec(label: "INCLUDED CALLS", value: "$calls"),
-      SheetSpec(label: "PRICE", value: "₹ ${_formatINR(item.price)}"),
-      SheetSpec(label: "PLAN", value: item.title),
-    ];
+  final specs = <SheetSpec>[
+    SheetSpec(label: "INCLUDED CALLS", value: "$calls"),
+    SheetSpec(label: "PRICE", value: "₹ ${_formatINR(item.price)}"),
+    SheetSpec(label: "PLAN", value: item.title),
+  ];
 
-    await showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withOpacity(0.45),
-      isScrollControlled: true,
-      useSafeArea: false,
-      builder: (_) => PremiumPlanSheet(
-        title: item.title,
-        tags: tags,
-        specs: specs,
-        serviceId: item.id,
-        name: "User Name",
-        email: "user@email.com",
-        number: "9999999999",
-        pricePerCall: item.includedCalls != null && item.includedCalls! > 0
-            ? item.price ~/ item.includedCalls!
-            : 1000,
-      ),
+  final result = await showModalBottomSheet<Map<String, dynamic>>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black.withOpacity(0.45),
+    isScrollControlled: true,
+    useSafeArea: false,
+    builder: (_) => PremiumPlanSheet(
+      title: item.title,
+      tags: tags,
+      specs: specs,
+      serviceId: item.id,
+      name: "User Name",
+      email: "user@email.com",
+      number: "9999999999",
+      pricePerCall: item.includedCalls != null && item.includedCalls! > 0
+          ? item.price ~/ item.includedCalls!
+          : 1000,
+    ),
+  );
+
+  if (result != null) {
+    final sessionId = result["sessionId"]?.toString() ?? "";
+    final orderId = result["orderId"]?.toString() ?? "";
+    final webUrl = result["webUrl"]?.toString() ?? "";
+
+    if (sessionId.isNotEmpty && orderId.isNotEmpty) {
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      await startCashfreeFromParent(
+        context: context,
+        sessionId: sessionId,
+        orderId: orderId,
+        webUrl: webUrl,
+      );
+    }
+  }
+}
+Future<void> startCashfreeFromParent({
+  required BuildContext context,
+  required String sessionId,
+  required String orderId,
+  String? webUrl,
+}) async {
+  try {
+    _currentOrderId = orderId;
+
+    final session = CFSessionBuilder()
+        .setEnvironment(CFEnvironment.PRODUCTION)
+        .setOrderId(orderId)
+        .setPaymentSessionId(sessionId)
+        .build();
+final payment = CFWebCheckoutPaymentBuilder()
+    .setSession(session)
+    .build();
+
+    await _gateway.doPayment(payment);
+  } catch (e) {
+    debugPrint("Cashfree Exception: $e");
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Cashfree exception: $e")),
     );
   }
+}
 
+Future<void> _checkPaymentStatusFromParent(
+  String orderId, {
+  bool fromFailure = false,
+}) async {
+  try {
+    final res = await _service.getPaymentStatus(orderId);
+
+    final String orderStatus = (res["order_status"] ?? res["status"] ?? "")
+        .toString()
+        .toUpperCase();
+
+    final bool isPaid = res["is_paid"] == true;
+
+    if (!mounted) return;
+
+    if (isPaid || orderStatus == "PAID" || orderStatus == "SUCCESS") {
+      Navigator.pushNamed(
+        context,
+        AppRoutes.paymentStatus,
+        arguments: {
+          "status": PaymentResultStatus.success,
+          "title": "Payment Successful",
+          "message":
+              "Your payment has been completed successfully. Your order is confirmed.",
+          "orderId": orderId,
+        },
+      );
+    } else if (orderStatus == "FAILED" ||
+        orderStatus == "FAILURE" ||
+        orderStatus == "CANCELLED") {
+      Navigator.pushNamed(
+        context,
+        AppRoutes.paymentStatus,
+        arguments: {
+          "status": PaymentResultStatus.failed,
+          "title": "Payment Failed",
+          "message":
+              "We could not complete your payment. Please try again with the same or another payment method.",
+          "orderId": orderId,
+        },
+      );
+    } else {
+      Navigator.pushNamed(
+        context,
+        AppRoutes.paymentStatus,
+        arguments: {
+          "status": PaymentResultStatus.pending,
+          "title": "Payment Pending",
+          "message": fromFailure
+              ? "Your payment is still being verified. Please check again in a moment."
+              : "We are waiting for payment confirmation from the gateway.",
+          "orderId": orderId,
+        },
+      );
+    }
+  } catch (e) {
+    if (!mounted) return;
+
+    Navigator.pushNamed(
+      context,
+      AppRoutes.paymentStatus,
+      arguments: {
+        "status": PaymentResultStatus.pending,
+        "title": "Payment Status Pending",
+        "message":
+            "We are unable to verify the payment right now. Please check again after some time.",
+        "orderId": orderId,
+      },
+    );
+  }
+}
   @override
   Widget build(BuildContext context) {
     final text = AppColors.text(context);

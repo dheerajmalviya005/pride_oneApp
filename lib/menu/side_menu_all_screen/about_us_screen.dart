@@ -15,10 +15,8 @@ class AbouteUsScreen extends StatefulWidget {
 }
 
 class _AbouteUsScreenState extends State<AbouteUsScreen> {
-  final Map<int, bool> _expanded = {}; // id -> expanded
-  final GlobalKey _foundationKey = GlobalKey();
+  final Map<int, bool> _expanded = {1: true};
 
-  // ---- DATA (same as RN) ----
   final List<_FoundationItem> foundationCards = [
     _FoundationItem(
       id: 1,
@@ -26,7 +24,7 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
       icon: AppIcons.featherEye,
       imageAsset: AppAssets.aboutUs1,
       description:
-          "We aim to empower traders with clear, transparent and growth-oriented research.",
+          "To deliver transparent, ethical and research-driven investment insights that help investors take informed decisions with confidence.",
     ),
     _FoundationItem(
       id: 2,
@@ -34,7 +32,7 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
       icon: AppIcons.featherBarChart2,
       imageAsset: AppAssets.aboutUs1,
       description:
-          "To make trading simple and effective with deep insights and practical strategies.",
+          "To provide practical market research, disciplined analysis and investor-first support while maintaining high professional and regulatory standards.",
     ),
     _FoundationItem(
       id: 3,
@@ -42,40 +40,49 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
       icon: AppIcons.featherCopy,
       imageAsset: AppAssets.aboutUs1,
       description:
-          "Integrity, transparency and commitment are the foundation of our consultancy.",
+          "Integrity, compliance, transparency, accountability and a long-term commitment to investor awareness form the foundation of our work.",
     ),
   ];
 
   final List<_WhyChooseItem> whyChoose = const [
     _WhyChooseItem(
       id: 1,
-      title: "Professional Excellence",
-      subtitle: "Invests in companies\ncommitted to sustainability",
+      title: "SEBI Registered Research Analyst",
+      subtitle:
+          "Professional, compliant and research-backed services under the applicable SEBI Research Analyst framework.",
     ),
     _WhyChooseItem(
       id: 2,
-      title: "Affordable Solutions",
-      subtitle: "Prioritizes assets that\ngenerate consistent income",
+      title: "Transparent Communication",
+      subtitle:
+          "Clear disclosures, investor-first practices and a strong focus on responsible market participation.",
+    ),
+    _WhyChooseItem(
+      id: 3,
+      title: "Practical Market Research",
+      subtitle:
+          "Actionable insights built on disciplined analysis, public information and risk-aware interpretation.",
     ),
   ];
 
   final List<_ContactItem> contacts = const [
     _ContactItem(
       id: 1,
-      title: "Telephone",
-      value: "(702) 555-0122",
-      icon: "phone",
+      title: "Office Address",
+      value:
+          "410–411, 4th Floor, Serene Centrum,\nNear Gangotri Exotica, Gotri, Sevasi Road,\nVADODARA, GUJARAT, 390021",
+      icon: "location",
     ),
     _ContactItem(
       id: 2,
-      title: "Whatsapp",
-      value: "+91 6783654889",
-      icon: "chat",
+      title: "Telephone",
+      value: "+91 9998138139",
+      icon: "phone",
     ),
     _ContactItem(
       id: 3,
       title: "Email",
-      value: "prideone@gmail.com",
+      value: "compliance@pridecons.com",
       icon: "mail",
     ),
   ];
@@ -93,8 +100,8 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
         RichText(
           text: TextSpan(
             style: TextStyle(
-              fontSize: 29.95,
-              fontWeight: FontWeight.w600,
+              fontSize: 28,
+              fontWeight: FontWeight.w700,
               color: AppColors.text(context),
             ),
             children: [
@@ -106,16 +113,49 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 5),
         Container(
           height: 4,
-          width: 160,
+          width: 150,
           decoration: BoxDecoration(
             color: const Color(0xFFF7A600),
             borderRadius: BorderRadius.circular(2),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _infoRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 135,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFFF7A600),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 13.5,
+                height: 1.45,
+                color: AppColors.text(context),
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -138,83 +178,94 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
             children: [
               const SizedBox(height: 20),
 
-              // logo
               Center(
                 child: Image.asset(
                   AppAssets.newlogo,
-                  width: 160,
-                  height: 50,
+                  width: 170,
+                  height: 56,
                   fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => Icon(
+                    AppIcons.featherInfo,
+                    size: 48,
+                    color: AppColors.primary,
+                  ),
                 ),
               ),
 
-              const SizedBox(height: 10),
-
-              Text(
-                "SEBI Registered",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 22.46,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.text(context),
-                ),
-              ),
-              Text(
-                "Research Analysts",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 22.46,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.text(context),
-                ),
-              ),
-
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
 
               Container(
-                width: w * 0.9,
-                height: 4,
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF7A600),
-                  borderRadius: BorderRadius.circular(2),
+                  color: AppColors.card(context),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: AppColors.border(context),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(isDark ? 0.18 : 0.08),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      "Pride Trading Consultancy Private Limited",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.text(context),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      width: 180,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF7A600),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    _infoRow("CIN No.", "U67190GJ2022PTC130684"),
+                    _infoRow("STARTUP INDIA REG", "DIPPI38800"),
+                    _infoRow("Research Analyst", "Apeksha Bansal"),
+                    _infoRow("Telephone", "+91 9998138139"),
+                    _infoRow("Email", "compliance@pridecons.com"),
+                    _infoRow("Registration No.", "INH000010362"),
+                    _infoRow("Validity", "Oct 21, 2022 - Perpetual"),
+                    _infoRow("BSE Enlistment No", "5634"),
+                  ],
                 ),
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
 
-              // about image
-              ClipRRect(
-                borderRadius: BorderRadius.circular(0),
-                child: Image.asset(
-                  AppAssets.aboutUs,
-                  width: double.infinity,
-                  height: 180,
-                  fit: BoxFit.cover,
-                ),
-              ),
-
-              const SizedBox(height: 12),
+              
 
               Align(
                 alignment: Alignment.centerLeft,
                 child: _sectionTitle("Our ", "FOUNDATION"),
               ),
-
               const SizedBox(height: 12),
 
-              // foundation accordion cards
               ...foundationCards.map((it) {
                 final open = _expanded[it.id] ?? false;
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 20),
+                  margin: const EdgeInsets.only(bottom: 18),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: AppColors.card(context),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: AppColors.border(context)),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(isDark ? 0.18 : 0.10),
+                        color: Colors.black.withOpacity(isDark ? 0.18 : 0.08),
                         blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),
@@ -225,20 +276,24 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(6),
+                            padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               color: const Color(0xFFF7A600),
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(22),
                             ),
-                            child: Icon(it.icon, size: 26, color: Colors.white),
+                            child: Icon(
+                              it.icon,
+                              size: 24,
+                              color: Colors.white,
+                            ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               it.title,
                               style: TextStyle(
                                 fontSize: 16,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w700,
                                 color: AppColors.text(context),
                               ),
                             ),
@@ -247,14 +302,14 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
                             onTap: () => _toggle(it.id),
                             borderRadius: BorderRadius.circular(22),
                             child: SizedBox(
-                              width: 44,
-                              height: 44,
+                              width: 42,
+                              height: 42,
                               child: Center(
                                 child: Icon(
                                   open
                                       ? AppIcons.featherChevronUp
                                       : AppIcons.featherChevronDown,
-                                  size: 28,
+                                  size: 26,
                                   color: AppColors.textMuted(context),
                                 ),
                               ),
@@ -262,13 +317,12 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
                           ),
                         ],
                       ),
-
                       if (open) ...[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         Image.asset(
                           it.imageAsset,
                           width: double.infinity,
-                          height: 120,
+                          height: 110,
                           fit: BoxFit.contain,
                         ),
                         const SizedBox(height: 8),
@@ -277,7 +331,7 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
                           style: TextStyle(
                             fontSize: 14,
                             color: AppColors.textMuted(context),
-                            height: 1.3,
+                            height: 1.45,
                           ),
                         ),
                       ],
@@ -294,7 +348,7 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
 
               ...whyChoose.map((it) {
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 15),
+                  margin: const EdgeInsets.only(bottom: 14),
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
                     color: AppColors.card(context),
@@ -302,10 +356,28 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
                     border: Border.all(color: const Color(0xFFF7A600)),
                   ),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF7A600).withOpacity(0.14),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          "${it.id}",
+                          style: const TextStyle(
+                            color: Color(0xFFF7A600),
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.only(right: 10),
+                          padding: const EdgeInsets.only(right: 6),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -313,28 +385,22 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
                                 it.title,
                                 style: TextStyle(
                                   fontSize: 16,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w700,
                                   color: AppColors.text(context),
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 5),
                               Text(
                                 it.subtitle,
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColors.textMuted(context),
-                                  height: 1.25,
+                                  height: 1.4,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ),
-                      Image.asset(
-                        AppAssets.aboutUs1,
-                        width: 100,
-                        height: 50,
-                        fit: BoxFit.contain,
                       ),
                     ],
                   ),
@@ -348,32 +414,33 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
               const SizedBox(height: 12),
 
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: AppColors.card(context),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: const Color(0xFFF7A600)),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(isDark ? 0.18 : 0.10),
+                      color: Colors.black.withOpacity(isDark ? 0.18 : 0.08),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
                   ],
                 ),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      width: 80,
-                      height: 100,
+                      width: 84,
+                      height: 104,
                       decoration: BoxDecoration(
                         color: const Color(0xFFF7A600),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       alignment: Alignment.center,
                       child: Icon(
                         AppIcons.featherUser,
-                        size: 40,
+                        size: 42,
                         color: Colors.white,
                       ),
                     ),
@@ -383,46 +450,47 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Ms. Aparna Bansal",
+                            "Apeksha Bansal",
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 17,
                               fontWeight: FontWeight.w700,
                               color: AppColors.text(context),
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 4),
                           Text(
-                            "Founder and CEO",
+                            "Research Analyst",
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: AppColors.text(context),
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 6),
                           Text(
-                            "Lorem ipsum dolor sit amet, consectetur adipiscing elit,",
+                            "Leading Pride Trading Consultancy Private Limited with a strong focus on compliant research, investor awareness and transparent market communication.",
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w400,
                               color: AppColors.textMuted(context),
+                              height: 1.4,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
-                              vertical: 4,
+                              vertical: 5,
                             ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFF7A600),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: const Text(
-                              "SEBI CERTIFIED",
+                              "SEBI REGISTERED",
                               style: TextStyle(
-                                fontSize: 13.58,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
                                 color: Colors.white,
                               ),
                             ),
@@ -434,7 +502,7 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
                 ),
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
 
               Align(
                 alignment: Alignment.centerLeft,
@@ -442,7 +510,6 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
               ),
               const SizedBox(height: 12),
 
-              // ✅ ContactCard widget (your flutter one)
               ...contacts.map((c) {
                 return ContactCard(
                   icon: _contactIcon(c.icon),
@@ -450,6 +517,90 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
                   value: c.value,
                 );
               }),
+
+              const SizedBox(height: 14),
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.card(context),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.border(context)),
+                ),
+                child: Text(
+                  "Our past performance does not guarantee the future performance. Investment in market is subject to market risks. Not with standing all the efforts to do advance research, clients should understand that investing in market involves a risk of loss of both income and principal. Please ensure that you understand fully the risks involved in investment in market.",
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    height: 1.55,
+                    color: AppColors.textMuted(context),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.card(context),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFF7A600)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Important Disclosures",
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.text(context),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      "“Registration granted by SEBI, membership of a SEBI recognized supervisory body (if any) and certification from NISM in no way guarantee performance of the intermediary or provide any assurance of returns to investors.”",
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.5,
+                        color: AppColors.textMuted(context),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      "“Investment in securities market are subject to market risks. Read all the related documents carefully before investing.”",
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.5,
+                        color: AppColors.textMuted(context),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      "“The securities quoted are for illustration only and are not recommendatory”",
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.5,
+                        color: AppColors.textMuted(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 18),
+
+              Text(
+                "Developed by Pride Sphere Solutions Pvt Ltd",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textMuted(context),
+                ),
+              ),
             ],
           ),
         ),
@@ -465,13 +616,13 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
         return AppIcons.featherMail;
       case "chat":
         return AppIcons.featherCopy;
+      case "location":
+        return Icons.location_on_outlined;
       default:
         return AppIcons.featherInfo;
     }
   }
 }
-
-// -------------------- MODELS --------------------
 
 class _FoundationItem {
   final int id;
@@ -503,7 +654,7 @@ class _WhyChooseItem {
 
 class _ContactItem {
   final int id;
-  final String icon; // phone/chat/mail
+  final String icon;
   final String title;
   final String value;
 

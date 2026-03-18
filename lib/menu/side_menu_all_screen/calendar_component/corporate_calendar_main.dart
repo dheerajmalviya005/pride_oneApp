@@ -6,7 +6,7 @@ import 'color_calender.dart';
 /* ================================
   LOGO URL HELPER
 ================================ */
-const String LOGO_BASE_URL = "https://api.pridecons.com/api/v1/static/logo/";
+const String LOGO_BASE_URL = "https://pridecons.com/api/v1/static/logo/";
 
 String buildLogoUrl(String symbol) {
   final s = symbol.trim();

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../core/constants/app_icons.dart';
+import '../core/constants/assets.dart';
 
 class CurvedBottomNav extends StatelessWidget {
   final int currentIndex;
@@ -67,7 +69,7 @@ class CurvedBottomNav extends StatelessWidget {
 
                   _tabItem(
                     context: context,
-                    label: "Watchlist",
+                    label: "Service",
                     icon: Icons.pie_chart,
                     index: 3,
                   ),
@@ -105,10 +107,20 @@ class CurvedBottomNav extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: const Icon(
-                    Icons.search,
-                    color: Colors.white,
-                    size: 30,
+                  // child: const Icon(
+                  //   AppIcons.corporateAction,
+                  //   color: Colors.white,
+                  //   size: 30,
+                  // ),
+                  child: Center(
+                    child: SizedBox(
+                      width: 30,
+                      height: 30,
+                      child: Image.asset(
+                        AppAssets.searchLogo,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -137,7 +149,7 @@ class CurvedBottomNav extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                "Search",
+                "Corporate Actions",
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

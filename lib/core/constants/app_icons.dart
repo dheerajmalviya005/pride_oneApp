@@ -36,7 +36,7 @@ class AppIcons {
   static const IconData featherClipboard = Feather.clipboard;
   static const IconData featherAlertTriangle = Feather.alert_triangle;
   static const IconData featherMoreHorizontal = Feather.more_horizontal;
-
+static const IconData corporateAction = Ionicons.business_outline;
   static const IconData featherCalculator = Feather.activity; // safe replacement
   static const IconData featherInfo = Feather.info;
   static const IconData featherTrash2 = Feather.trash_2;
