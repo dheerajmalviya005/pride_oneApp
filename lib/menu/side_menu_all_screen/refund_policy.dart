@@ -11,6 +11,7 @@ class RefundPolicyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final maxW = min(520.0, MediaQuery.of(context).size.width);
+    final isDark = AppColors.isDark(context);
 
     return AppScaffold(
       title: "Refund Policy",
@@ -46,7 +47,7 @@ class RefundPolicyScreen extends StatelessWidget {
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                           color: Colors.black.withOpacity(
-                            AppColors.isDark(context) ? 0.20 : 0.12,
+                            isDark ? 0.20 : 0.12,
                           ),
                         ),
                       ],
@@ -74,7 +75,7 @@ class RefundPolicyScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "Refund & Cancellation Policy",
+                                "Clear & Transparent Refund Policy",
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w900,
@@ -83,18 +84,9 @@ class RefundPolicyScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                "Please read this policy carefully before making any payment.",
+                                "This policy explains when a refund is possible and the conditions under which subscription fees are non-refundable for research and advisory services provided by Pride Trading Consultancy Pvt. Ltd.",
                                 style: TextStyle(
                                   fontSize: 11,
-                                  height: 1.35,
-                                  color: AppColors.lightTextMuted,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                "Last updated: 01 December 2025",
-                                style: TextStyle(
-                                  fontSize: 10,
                                   height: 1.35,
                                   color: AppColors.lightTextMuted,
                                 ),
@@ -115,12 +107,12 @@ class RefundPolicyScreen extends StatelessWidget {
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.isDark(context)
+                      color: isDark
                           ? const Color(0xFF1E293B)
                           : const Color(0xFFFFF7ED),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: AppColors.isDark(context)
+                        color: isDark
                             ? const Color(0xFF334155)
                             : const Color(0xFFFED7AA),
                       ),
@@ -139,7 +131,7 @@ class RefundPolicyScreen extends StatelessWidget {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            "Applicable to all research services provided by the Research Analyst (RA).",
+                            "Refund Policy for Pride Trading Consultancy Pvt. Ltd. Please read this refund & termination policy carefully before subscribing to any research or advisory services.",
                             style: TextStyle(
                               fontSize: 11,
                               height: 1.35,
@@ -166,6 +158,59 @@ class RefundPolicyScreen extends StatelessWidget {
                       chipFg: AppColors.primary,
                     ),
                     child: const _DetailedPolicy(),
+                  ),
+
+                  // ================= CONTACT NOTE =================
+                  Container(
+                    margin: const EdgeInsets.only(top: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF2A2412)
+                          : const Color(0xFFFFFBEB),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: isDark
+                            ? const Color(0xFF5C4B17)
+                            : const Color(0xFFFDE68A),
+                      ),
+                    ),
+                    child: RichText(
+                      textAlign: TextAlign.center,
+                      text: TextSpan(
+                        style: TextStyle(
+                          fontSize: 11,
+                          height: 1.4,
+                          color: AppColors.text(context),
+                        ),
+                        children: [
+                          const TextSpan(
+                            text:
+                                "For any clarification regarding this policy, you may write to ",
+                          ),
+                          TextSpan(
+                            text: "compliance@pridecons.com",
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.text(context),
+                            ),
+                          ),
+                          const TextSpan(
+                            text: ".\nFeel Free To Call Us: ",
+                          ),
+                          TextSpan(
+                            text: "+91-9998138139",
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.text(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
 
                   const SizedBox(height: 10),
@@ -296,7 +341,6 @@ class _RefundSummaryTable extends StatelessWidget {
           style: TextStyle(fontSize: 11, color: AppColors.textMuted(context)),
         ),
         const SizedBox(height: 12),
-
         Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
@@ -309,24 +353,24 @@ class _RefundSummaryTable extends StatelessWidget {
               _TableRow(
                 left: "Termination by SEBI",
                 right:
-                    "If RA registration is suspended or cancelled by SEBI, services may be stopped.",
+                    "RA may suspend or terminate services if its registration is suspended or cancelled by SEBI.",
               ),
               _TableRow(
                 left: "Pro-rata Refund",
                 right:
-                    "In case of suspension > 60 days or cancellation, fees will be refunded on a pro-rata basis for the remaining subscription period.",
+                    "If suspension exceeds 60 days or registration is cancelled, refund is payable on a pro-rata basis for the remaining subscription period.",
               ),
               _TableRow(
                 left: "Before Payment",
                 right:
-                    "Clients must read all service details, Terms & Conditions, Privacy Policy and Refund Policy.",
+                    "Clients should read service details, Terms & Conditions, Privacy Policy and Refund Policy before subscribing.",
               ),
               _TableRow(
                 isLast: true,
                 strongRight: true,
-                left: "No Refund",
+                left: "General Refund Rule",
                 right:
-                    "Apart from cases of SEBI suspension/cancellation as described, there is no refund possible in any case whatsoever.",
+                    "Except in regulatory suspension / cancellation cases stated above, once payment is made and services are activated, the amount is non-refundable.",
               ),
             ],
           ),
@@ -355,13 +399,13 @@ class _TableRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg = isHeader
         ? (AppColors.isDark(context)
-              ? const Color(0xFF1E293B)
-              : const Color(0xFFF3F4F6))
+            ? const Color(0xFF1E293B)
+            : const Color(0xFFF3F4F6))
         : isLast
-        ? (AppColors.isDark(context)
-              ? const Color(0xFF2A1E1E)
-              : const Color(0xFFFFF7ED))
-        : AppColors.card(context);
+            ? (AppColors.isDark(context)
+                ? const Color(0xFF2A1E1E)
+                : const Color(0xFFFFF7ED))
+            : AppColors.card(context);
 
     final borderColor = AppColors.border(context);
 
@@ -384,7 +428,7 @@ class _TableRow extends StatelessWidget {
             child: Text(
               left,
               style: TextStyle(
-                fontSize: isHeader ? 11 : 11,
+                fontSize: 11,
                 fontWeight: FontWeight.w800,
                 letterSpacing: isHeader ? 0.6 : 0,
                 color: AppColors.text(context),
@@ -422,50 +466,42 @@ class _DetailedPolicy extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1) Termination & refund
         _Block(
           icon: AppIcons.slash,
-          title: "Termination of Service & Refund of Fees",
+          title: "Termination of Service & Pro-Rata Refund",
           children: const [
             _P(
               text:
-                  "Termination of service and refund of fees: Disclosure that the RA may suspend or terminate rendering of research services to client on account of suspension/ cancellation of registration of RA by SEBI and shall refund the residual amount to the client.",
+                  "The Research Analyst (“RA”) may suspend or terminate the rendering of research services to the client on account of suspension or cancellation of the registration of the RA by SEBI. In such cases, the RA shall refund the residual amount to the client.",
             ),
             SizedBox(height: 8),
             _P(
               text:
-                  "In case of suspension of certificate of registration of the RA for more than 60 (sixty) days or cancellation of the RA registration, RA shall refund the fees, on a pro rata basis for the period from the effective date of cancellation/ suspension to end of the subscription period.",
+                  "In case of suspension of the certificate of registration of the RA for more than 60 (sixty) days or cancellation of the RA registration, the RA shall refund the fees, on a pro rata basis, for the period from the effective date of cancellation / suspension till the end of the subscription period.",
             ),
           ],
         ),
-
         const SizedBox(height: 10),
-
-        // 2) Before payment
         _Block(
           icon: AppIcons.fileText,
-          title: "Before Making Any Payment",
-          children: [
-            const _P(
+          title: "General Refund Policy",
+          children: const [
+            _P(
               text:
-                  "We strongly recommend that before making a payment, our visitors and potential clients, please:",
+                  "We strongly recommend that before making a payment, our visitors and potential clients:",
             ),
-            const SizedBox(height: 6),
-            const _Bullet(
-              text:
-                  "Read all information about our services and support given to our clients.",
+            SizedBox(height: 6),
+            _Bullet(
+              text: "Read all information about our services and support.",
             ),
-            const _Bullet(text: "Read our Terms and Conditions."),
-            const _Bullet(text: "Read our Privacy Policy and Refund Policy."),
+            _Bullet(text: "Read our Terms and Conditions."),
+            _Bullet(text: "Read our Privacy Policy and Refund Policy."),
           ],
         ),
-
         const SizedBox(height: 10),
-
-        // 3) No refund clause highlight
         _Block(
           icon: AppIcons.xCircle,
-          title: "No-Refund Clause",
+          title: "Non-Refundable Subscription Fees",
           children: [
             Container(
               margin: const EdgeInsets.only(top: 6),
@@ -495,7 +531,7 @@ class _DetailedPolicy extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      "There is no refund possible in any case whatsoever. Kindly make the payment only after reading all terms and conditions, disclaimers and refund policy in detail.",
+                      "Except in cases of regulatory suspension / cancellation as specified above, there is no refund possible in any case whatsoever. Once a payment has been made and services have been activated, the amount is non-refundable.",
                       style: TextStyle(
                         fontSize: 11,
                         height: 1.35,
@@ -507,6 +543,17 @@ class _DetailedPolicy extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        _Block(
+          icon: AppIcons.info,
+          title: "Important Note Before Payment",
+          children: const [
+            _P(
+              text:
+                  "Kindly make the payment only after reading all terms and conditions, disclaimers and this refund policy.",
             ),
           ],
         ),
@@ -548,12 +595,14 @@ class _Block extends StatelessWidget {
               child: Icon(icon, size: 11, color: AppColors.primary),
             ),
             const SizedBox(width: 8),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                color: AppColors.text(context),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.text(context),
+                ),
               ),
             ),
           ],

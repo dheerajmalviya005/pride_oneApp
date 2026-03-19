@@ -19,5 +19,6 @@ const Map<String, String?> ROUTES = {
   "refund_policy": AppRoutes.refundpolicy,
   "disclosure": AppRoutes.disclosure,
   "disclaimer": AppRoutes.disclaimer,
+  "privacy": AppRoutes.privacyPolicyScreen,
   "delete": null,
 };

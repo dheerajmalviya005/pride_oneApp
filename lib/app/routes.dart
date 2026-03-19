@@ -34,6 +34,7 @@ import '../menu/side_menu_all_screen/disclosure.dart';
 import '../menu/side_menu_all_screen/refund_policy.dart';
 import '../menu/side_menu_all_screen/PlanScreens/PremiumPlanSheetModel/payment_status_screen.dart';
 import '../screens/profile/sub_profile_screens/EditProfileScreen.dart';
+import '../menu/side_menu_all_screen/PrivacyPolicy.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -73,6 +74,8 @@ class AppRoutes {
   static const refundpolicy = "/refundpolicy";
   static const paymentStatus = "/paymentStatus";
   static const editProfile = "/editProfile";
+  static const String privacyPolicyScreen = '/privacy-policy';
+
 
   static Map<String, WidgetBuilder> get routes => {
     splash: (_) => const SplashScreen(),
@@ -113,6 +116,7 @@ class AppRoutes {
     disclaimer: (_) => const DisclaimerScreen(),
     disclosure: (_) => const DisclosureScreen(),
     refundpolicy: (_) => const RefundPolicyScreen(),
+    privacyPolicyScreen: (_) => const PrivacyPolicyScreen(),
     paymentStatus: (context) {
       final args =
           ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;

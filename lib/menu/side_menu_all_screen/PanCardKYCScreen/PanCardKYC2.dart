@@ -794,17 +794,24 @@ class _StepperRowStep2 extends StatelessWidget {
       );
     }
 
-    Widget labelFlex(String s, TextAlign align) {
+    Widget labelFlex(
+      String s, {
+      TextAlign align = TextAlign.center,
+      Alignment alignment = Alignment.center,
+    }) {
       return Expanded(
-        child: Text(
-          s,
-          textAlign: align,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: textColor,
+        child: Align(
+          alignment: alignment,
+          child: Text(
+            s,
+            textAlign: align,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: textColor,
+            ),
           ),
         ),
       );
@@ -830,32 +837,27 @@ class _StepperRowStep2 extends StatelessWidget {
                   ),
                 ),
               ),
+
+              // full active line for step 2
               Positioned(
                 left: 15,
+                right: 15,
                 top: 15,
-                child: LayoutBuilder(
-                  builder: (context, c) {
-                    final w = MediaQuery.of(context).size.width - (16 * 2);
-                    final trackW = w - 30;
-                    final segW = (trackW * 0.5);
-                    return Container(
-                      width: segW,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: brand,
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    );
-                  },
+                child: Container(
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: brand,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
                 ),
               ),
+
               Positioned.fill(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     circle(n: "1", active: true),
                     circle(n: "2", active: true),
-                    circle(n: "3", active: false),
                   ],
                 ),
               ),
@@ -865,9 +867,16 @@ class _StepperRowStep2 extends StatelessWidget {
         const SizedBox(height: 2),
         Row(
           children: [
-            labelFlex("Pan Card", TextAlign.left),
-            labelFlex("Personal Details", TextAlign.center),
-            labelFlex("Photo", TextAlign.right),
+            labelFlex(
+              "Pan Card",
+              align: TextAlign.left,
+              alignment: Alignment.centerLeft,
+            ),
+            labelFlex(
+              "Personal Details",
+              align: TextAlign.right,
+              alignment: Alignment.centerRight,
+            ),
           ],
         ),
       ],

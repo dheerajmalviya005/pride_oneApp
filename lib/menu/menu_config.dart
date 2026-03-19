@@ -90,6 +90,11 @@ const MENU_ITEMS = <MenuItemModel>[
     label: "Terms & Conditions",
     icon: AppIcons.featherFileText,
   ),
+   MenuItemModel(
+  key: "privacy",
+  label: "Privacy Policy",
+  icon: AppIcons.featherLock,
+),
   MenuItemModel(key: "about", label: "About Us", icon: AppIcons.featherInfo),
   MenuItemModel(
     key: "contact",

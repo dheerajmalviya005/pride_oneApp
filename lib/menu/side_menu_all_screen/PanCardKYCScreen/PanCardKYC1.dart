@@ -366,7 +366,7 @@ class _StepperRow extends StatelessWidget {
                   children: [
                     circle(n: "1", active: true),
                     circle(n: "2", active: false),
-                    circle(n: "3", active: false),
+                    // circle(n: "3", active: false),
                   ],
                 ),
               ),
@@ -374,13 +374,42 @@ class _StepperRow extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 2),
-        Row(
-          children: [
-            labelFlex("Pan Card", align: TextAlign.left),
-            labelFlex("Personal Details", align: TextAlign.center),
-            labelFlex("Photo", align: TextAlign.right),
-          ],
+       Row(
+  children: [
+    Expanded(
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          "Pan Card",
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.left,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textMuted(context),
+          ),
         ),
+      ),
+    ),
+    Expanded(
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Text(
+          "Personal Details",
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.right,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textMuted(context),
+          ),
+        ),
+      ),
+    ),
+  ],
+),
       ],
     );
   }

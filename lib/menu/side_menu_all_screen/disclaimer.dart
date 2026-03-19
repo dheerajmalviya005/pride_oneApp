@@ -76,7 +76,7 @@ class DisclaimerScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "Important Disclaimer",
+                                "Important Information",
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w900,
@@ -94,7 +94,7 @@ class DisclaimerScreen extends StatelessWidget {
                                   children: [
                                     const TextSpan(
                                       text:
-                                          "Please read this carefully before using ",
+                                          "Please read this important information carefully before using ",
                                     ),
                                     TextSpan(
                                       text: "www.pridecons.com",
@@ -104,7 +104,8 @@ class DisclaimerScreen extends StatelessWidget {
                                       ),
                                     ),
                                     const TextSpan(
-                                      text: " or acting on our services.",
+                                      text:
+                                          ". Your continued use implies acceptance of these terms.",
                                     ),
                                   ],
                                 ),
@@ -123,10 +124,10 @@ class DisclaimerScreen extends StatelessWidget {
                     spacing: 6,
                     runSpacing: 6,
                     children: const [
-                      _TagChip(text: "Information Use", active: true),
-                      _TagChip(text: "Risk"),
+                      _TagChip(text: "High Risk", active: true),
                       _TagChip(text: "No Advice"),
                       _TagChip(text: "Jurisdiction"),
+                      _TagChip(text: "User Agreement"),
                     ],
                   ),
 
@@ -163,7 +164,7 @@ class DisclaimerScreen extends StatelessWidget {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            "By accessing or using this website and its services, you agree to be legally bound by the following disclaimer and user agreement.",
+                            "High Risk Warning: Please scroll through and read the complete disclaimer before confirming.",
                             style: TextStyle(
                               fontSize: 11,
                               height: 1.35,
@@ -180,96 +181,16 @@ class DisclaimerScreen extends StatelessWidget {
                   // ================= SUMMARY TABLE CARD =================
                   const _Card(child: _SummaryAtGlance()),
 
-                  // ================= USE OF INFORMATION =================
+                  // ================= COMPLETE DISCLAIMER =================
                   const _Card(
                     header: _SectionHeader(
-                      title: "Use of Information",
+                      title: "Complete Disclaimer",
                       chipIcon: AppIcons.fileText,
-                      chipText: "Website & Reports",
+                      chipText: "42 Points",
                       chipBg: Color(0xFFFEF3C7),
                       chipFg: AppColors.primary,
                     ),
-                    child: _UseOfInformation(),
-                  ),
-
-                  // ================= NO OFFER / CONFIDENTIALITY =================
-                  _Card(
-                    header: _SectionHeader(
-                      title: "No Offer & Confidentiality",
-                      chipIcon: AppIcons.lock,
-                      chipText: "Important",
-                      chipBg: isDark
-                          ? const Color(0xFF163122)
-                          : const Color(0xFFDCFCE7),
-                      chipFg: AppColors.success(context),
-                    ),
-                    child: const _NoOffer(),
-                  ),
-
-                  // ================= WEBSITE CONTENT & LINKS =================
-                  const _Card(
-                    header: _SectionHeader(
-                      title: "Website Content & Links",
-                      chipIcon: AppIcons.link2,
-                      chipText: "Third-party",
-                      chipBg: Color(0xFFFEF3C7),
-                      chipFg: AppColors.primary,
-                    ),
-                    child: _WebsiteLinks(),
-                  ),
-
-                  // ================= TECH & SMS RISKS =================
-                  const _Card(
-                    header: _SectionHeader(
-                      title: "Internet, SMS & Technical Risks",
-                      chipIcon: AppIcons.wifiOff,
-                      chipText: "Delivery",
-                      chipBg: Color(0xFFFEF3C7),
-                      chipFg: AppColors.primary,
-                    ),
-                    child: _TechSmsRisks(),
-                  ),
-
-                  // ================= JURISDICTION =================
-                  const _Card(
-                    header: _SectionHeader(title: "Jurisdiction & Territory"),
-                    child: _Jurisdiction(),
-                  ),
-
-                  // ================= TRADING RISK & NO ADVICE =================
-                  _Card(
-                    header: _SectionHeader(
-                      title: "Trading Risk & No Advice",
-                      chipIcon: AppIcons.trendingDown,
-                      chipText: "High Risk",
-                      chipBg: isDark
-                          ? const Color(0xFF163122)
-                          : const Color(0xFFDCFCE7),
-                      chipFg: AppColors.success(context),
-                    ),
-                    child: const _TradingRisk(),
-                  ),
-
-                  // ================= CHAT ROOM & USER CONTENT =================
-                  const _Card(
-                    header: _SectionHeader(title: "Chat Room & User Content"),
-                    child: _ChatRoom(),
-                  ),
-
-                  // ================= ACCURACY & PERFORMANCE =================
-                  const _Card(
-                    header: _SectionHeader(
-                      title: "Accuracy, Research & Performance",
-                    ),
-                    child: _AccuracyPerf(),
-                  ),
-
-                  // ================= SERVICE & ADVICE DISCLAIMER =================
-                  const _Card(
-                    header: _SectionHeader(
-                      title: "Service & Advice Disclaimer",
-                    ),
-                    child: _ServiceAdvice(),
+                    child: _DetailedDisclaimerList(),
                   ),
 
                   // ================= FINAL NOTE =================
@@ -300,8 +221,7 @@ class DisclaimerScreen extends StatelessWidget {
                         ),
                         children: [
                           const TextSpan(
-                            text:
-                                "Any browsing, reading or use of information on ",
+                            text: "Any surfing and reading of the information on ",
                           ),
                           TextSpan(
                             text: "www.pridecons.com",
@@ -312,7 +232,7 @@ class DisclaimerScreen extends StatelessWidget {
                           ),
                           const TextSpan(
                             text:
-                                " shall be deemed to be an acceptance of this Disclaimer in full.",
+                                " is deemed to be acceptance of this disclaimer.",
                           ),
                         ],
                       ),
@@ -479,8 +399,6 @@ class _SummaryAtGlance extends StatelessWidget {
           style: TextStyle(fontSize: 11, color: AppColors.textMuted(context)),
         ),
         const SizedBox(height: 10),
-
-        // Table
         Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
@@ -488,7 +406,7 @@ class _SummaryAtGlance extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
-            children: [
+            children: const [
               _TableRow(isHeader: true, left: "Aspect", right: "Key Note"),
               _TableRow(
                 left: "Information",
@@ -541,8 +459,8 @@ class _TableRow extends StatelessWidget {
     final bg = isHeader
         ? (isDark ? AppColors.darkSurface : const Color(0xFFF3F4F6))
         : isLast
-        ? (isDark ? const Color(0xFF2A2412) : const Color(0xFFFFF7ED))
-        : AppColors.card(context);
+            ? (isDark ? const Color(0xFF2A2412) : const Color(0xFFFFF7ED))
+            : AppColors.card(context);
 
     final borderColor = AppColors.border(context);
 
@@ -593,481 +511,358 @@ class _TableRow extends StatelessWidget {
   }
 }
 
-/* ============================== CONTENT BLOCKS ============================== */
+/* ============================== DETAILED DISCLAIMER ============================== */
 
-class _UseOfInformation extends StatelessWidget {
-  const _UseOfInformation();
+class _DisclaimerItem {
+  final String number;
+  final String title;
+  final String body;
 
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _P(
-          children: [
-            const TextSpan(text: "The information and views on "),
-            TextSpan(text: "www.pridecons.com", style: _bold(context)),
-            const TextSpan(
-              text:
-                  " and in all services / reports are believed to be reliable, but Pride Trading Consultancy Pvt. Ltd. does not accept any responsibility or liability for errors of fact or opinion.",
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        _P(
-          children: const [
-            TextSpan(
-              text:
-                  "Users have the right and responsibility to choose products / services that suit their own profile. Any loss or profit arising out of acting on our information or recommendations is solely at the user’s risk.",
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        const _Bullet(
-          text:
-              "Information is based on analysis and sources we consider reliable, but we do not vouch for its completeness or accuracy.",
-        ),
-        _Bullet(
-          rich: [
-            const TextSpan(text: "Material is for "),
-            TextSpan(
-              text: "personal, educational & informational use only",
-              style: _bold(context),
-            ),
-            const TextSpan(
-              text:
-                  " and should not be used as sole basis for any trading / investing decision.",
-            ),
-          ],
-        ),
-      ],
-    );
-  }
+  const _DisclaimerItem({
+    required this.number,
+    required this.title,
+    required this.body,
+  });
 }
 
-class _NoOffer extends StatelessWidget {
-  const _NoOffer();
+class _DetailedDisclaimerList extends StatelessWidget {
+  const _DetailedDisclaimerList();
 
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _P(
-          children: [
-            const TextSpan(text: "Pride Trading Consultancy Pvt. Ltd. does "),
-            TextSpan(text: "not", style: _bold(context)),
-            const TextSpan(
-              text:
-                  " purport to be an invitation or offer to buy or sell any financial instrument. Analysts or related persons may hold positions in recommended securities.",
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        _Bullet(
-          rich: [
-            const TextSpan(text: "Clients, third parties or anyone else "),
-            TextSpan(
-              text:
-                  "cannot forward / share our calls, SMS, reports or information",
-              style: _bold(context),
-            ),
-            const TextSpan(
-              text:
-                  " received directly or indirectly. Serious legal action may be taken if found so.",
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _WebsiteLinks extends StatelessWidget {
-  const _WebsiteLinks();
-
-  @override
-  Widget build(BuildContext context) {
-    final items = [
-      "We do not guarantee accuracy, adequacy or completeness of any information and are not responsible for errors, omissions or results obtained from using such information.",
-      "The site contains articles contributed by individuals; their views do not necessarily represent those of the website or its management.",
-      "The site may contain links to external websites. We do not control or endorse the content, products or services of linked sites.",
-      "Part of the website may contain advertising / material submitted by third parties. Advertisers are solely responsible for legality and correctness of their material.",
-      "We make no warranty that the site or its contents are free from viruses or other harmful properties.",
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _P(
-          children: [
-            TextSpan(text: "www.pridecons.com", style: _bold(context)),
-            const TextSpan(
-              text:
-                  " has taken due care and caution in compilation of data for its website. Views and tips expressed by investment research are their own and not of the website or management.",
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ...items.map((t) => _Bullet(text: t)).toList(),
-      ],
-    );
-  }
-}
-
-class _TechSmsRisks extends StatelessWidget {
-  const _TechSmsRisks();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _P(
-          children: [
-            TextSpan(
-              text:
-                  "There are inherent risks associated with utilizing internet and SMS-based information / research dissemination services. Subscribers should understand that services may fail due to hardware, software or network issues.",
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        _Bullet(
-          rich: [
-            const TextSpan(
-              text: "Delivery of messages to the customer’s handset is the ",
-            ),
-            TextSpan(
-              text: "responsibility of the mobile network",
-              style: _bold(context),
-            ),
-            const TextSpan(
-              text:
-                  ". SMS may be delayed or not delivered due to technical reasons. ",
-            ),
-            TextSpan(text: "www.pridecons.com", style: _bold(context)),
-            const TextSpan(text: " cannot be held responsible."),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _Jurisdiction extends StatelessWidget {
-  const _Jurisdiction();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _P(
-          children: [
-            TextSpan(text: "www.pridecons.com", style: _bold(context)),
-            const TextSpan(
-              text:
-                  " expressly disclaims any implied warranties imputed by laws of any jurisdiction. We consider ourselves and intend to be subject only to the jurisdiction of the courts of ",
-            ),
-            TextSpan(text: "Indore, India", style: _bold(context)),
-            const TextSpan(text: "."),
-          ],
-        ),
-        const SizedBox(height: 8),
-        _Bullet(
-          rich: [
-            const TextSpan(
-              text:
-                  "This site is specifically for users in the territory of India. Access by users outside India is not denied, but ",
-            ),
-            TextSpan(text: "www.pridecons.com", style: _bold(context)),
-            const TextSpan(
-              text:
-                  " shall have no legal liabilities whatsoever under laws of any jurisdiction other than India.",
-            ),
-          ],
-          smallDot: true,
-        ),
-        const _Bullet(
-          text:
-              "We reserve the right to change the site, disclaimers, terms and conditions at any time.",
-          smallDot: true,
-        ),
-      ],
-    );
-  }
-}
-
-class _TradingRisk extends StatelessWidget {
-  const _TradingRisk();
+  static const List<_DisclaimerItem> items = [
+    _DisclaimerItem(
+      number: "#01",
+      title: "Reliability of Information",
+      body:
+          "The information and views in this website (www.pridecons.com) & all the services and reports that we provide are believed to be reliable, but we do not accept any responsibility (or liability) for errors of fact or opinion. Users have the right to choose the product/s that suits them/ their profile.",
+    ),
+    _DisclaimerItem(
+      number: "#02",
+      title: "Investment Risks",
+      body:
+          "Investment in equity and commodity markets has its own risks. Sincere efforts have been made to present the right investment perspective. The information contained herein is based on analysis and on sources that we consider reliable. We, however, do not vouch for the accuracy or the completeness thereof. This material is for personal information and we are not responsible for any loss incurred due to it & take no responsibility whatsoever for any financial profits or loss which may arise from the recommendations above.",
+    ),
+    _DisclaimerItem(
+      number: "#03",
+      title: "No Offer to Buy/Sell",
+      body:
+          "Pride Trading Consultancy Pvt. Ltd. does not purport to be an invitation or an offer to buy or sell any financial instrument. Analyst(s) or any person related to Pride Trading Consultancy Pvt. Ltd. might be holding positions in the stocks recommended.",
+    ),
+    _DisclaimerItem(
+      number: "#04",
+      title: "Information Sharing Restrictions",
+      body:
+          "Our clients (Paid or Unpaid), any third party or anyone else have no rights to forward or share our calls or SMS or reports or any Information provided by us to/with anyone which is received directly or indirectly by them. If found so then Serious Legal Actions can be taken.",
+    ),
+    _DisclaimerItem(
+      number: "#05",
+      title: "User Agreement",
+      body:
+          "By accessing www.pridecons.com you have read, understood and agree to be legally bound by the terms of the following disclaimer and user agreement.",
+    ),
+    _DisclaimerItem(
+      number: "#06",
+      title: "Accuracy Disclaimer",
+      body:
+          "www.pridecons.com has taken due care and caution in compilation of data for its web site. The views and investment tips expressed by investment research on www.pridecons.com are their own, and not that of the website or its management. www.pridecons.com advises users to check with certified research before taking any investment decision. However, www.pridecons.com does not guarantee the accuracy, adequacy or completeness of any information and is not responsible for any errors or omissions or for the results obtained from the use of such information.",
+    ),
+    _DisclaimerItem(
+      number: "#07",
+      title: "No Financial Liability",
+      body:
+          "www.pridecons.com especially states that it has no financial liability whatsoever to any user on account of the use of information provided in its website. You and not Pride Trading Consultancy Pvt. Ltd. assume the entire cost and risk of any trading you choose to undertake.",
+    ),
+    _DisclaimerItem(
+      number: "#08",
+      title: "Third Party Content",
+      body:
+          "www.pridecons.com is not responsible for any errors, omissions, representations or any links on any of our pages. www.pridecons.com does not endorse any advertisers on our web pages. Please verify the veracity of all information on your own before undertaking any alliance. This website contains articles contributed by several individuals. The views are exclusively their own and do not necessarily represent the views of the website or its management.",
+    ),
+    _DisclaimerItem(
+      number: "#09",
+      title: "External Links",
+      body:
+          "The linked sites are not under our control and we are not responsible for the contents of any linked site or any link contained in a linked site, or any changes or updates to such sites. www.pridecons.com is providing these links to you only as a convenience, and the inclusion of any link does not imply endorsement by us of the site.",
+    ),
+    _DisclaimerItem(
+      number: "#10",
+      title: "Information Updates",
+      body:
+          "The information on this website is updated from time to time. www.pridecons.com however excludes any warranties (whether expressed or implied), as to the quality, accuracy, efficacy, completeness, performance, fitness or any of the contents of the website, including (but not limited to) any comments, feedback and advertisements contained within the Site.",
+    ),
+    _DisclaimerItem(
+      number: "#11",
+      title: "User Submitted Content",
+      body:
+          "This website contains material in the form of inputs submitted by users and www.pridecons.com accepts no responsibility for the content or accuracy of such content nor does www.pridecons.com make any representations by virtue of the contents of this website in respect of the existence or availability of any goods and services advertised in the contributory sections.",
+    ),
+    _DisclaimerItem(
+      number: "#12",
+      title: "Virus Protection",
+      body:
+          "www.pridecons.com makes no warranty that the contents of the website are free from infection by viruses or anything else which has contaminating or destructive properties and shall have no liability in respect thereof.",
+    ),
+    _DisclaimerItem(
+      number: "#13",
+      title: "Advertising Material",
+      body:
+          "Part of this website contains advertising and other material submitted to us by third parties. Kindly note that those advertisers are responsible for ensuring that material submitted for inclusion on the website complies with all legal requirements. Although acceptance of advertisements on the website is subject to our terms and conditions which are available on request, we do not accept liability in respect of any advertisements.",
+    ),
+    _DisclaimerItem(
+      number: "#14",
+      title: "Technical Risks",
+      body:
+          "There are risks associated with utilizing internet and short messaging system (SMS) based information and research dissemination services. Subscribers are advised to understand that the services can fail due to failure of hardware, software, and Internet connection.",
+    ),
+    _DisclaimerItem(
+      number: "#15",
+      title: "SMS Delivery",
+      body:
+          "While we ensure that the messages are delivered in time to the subscribers Mobile Network, the delivery of these messages to the customer's mobile phone/handset is the responsibility of the customer's Mobile Network. SMS may be delayed and/or not delivered to the customer's mobile phone/handset on certain days, owing to technical reasons and www.pridecons.com cannot be held responsible for the same.",
+    ),
+    _DisclaimerItem(
+      number: "#16",
+      title: "Jurisdiction",
+      body:
+          "www.pridecons.com hereby expressly disclaims any implied warranties imputed by the laws of any jurisdiction. We consider ourselves and intend to be subject to the jurisdiction only of the court of Indore in India. If you don't agree with any of our disclaimers above please do not read the material on any of our pages.",
+    ),
+    _DisclaimerItem(
+      number: "#17",
+      title: "Geographical Scope",
+      body:
+          "This site is specifically for users in the territory of India. Although the access to users outside India is not denied, www.pridecons.com shall have no legal liabilities whatsoever in any laws of any jurisdiction other than India. We reserve the right to make changes to our site and these disclaimers, terms, and conditions at any time.",
+    ),
+    _DisclaimerItem(
+      number: "#18",
+      title: "Trading Risks",
+      body:
+          "Stock trading is inherently risky and you agree to assume complete and full responsibility for the outcomes of all trading decisions that you make, including but not limited to loss of capital. None of the stock trading calls made by www.pridecons.com should be construed as an offer to buy or sell securities, nor advice to do so.",
+    ),
+    _DisclaimerItem(
+      number: "#19",
+      title: "Information Purpose Only",
+      body:
+          "All comments and posts made by www.pridecons.com and employees/owners are for information purposes only and under no circumstances should be used for actual trading. Under no circumstances should any person at this site make trading decisions based solely on the information discussed herein.",
+    ),
+    _DisclaimerItem(
+      number: "#20",
+      title: "Not Financial Advice",
+      body:
+          "We are not a qualified financial advisor and you should not construe any information discussed herein to constitute investment advice, it is informational in nature. You should consult a qualified broker or other financial advisor prior to making any actual investment or trading decisions.",
+    ),
+    _DisclaimerItem(
+      number: "#21",
+      title: "Educational Purpose",
+      body:
+          "You agree to not make actual stock trades based on comments on the site, nor on any techniques presented nor discussed in this site or any other form of information presentation. All information is for educational and informational use only. You agree to consult with a registered investment advisor, which we are not, prior to making any trading decision of any kind.",
+    ),
+    _DisclaimerItem(
+      number: "#22",
+      title: "Simulated Results",
+      body:
+          "Hypothetical or simulated performance results have certain inherent limitations. Unlike an actual performance record, simulated results do not represent actual trading. No representation whatsoever is being made that any account will or is likely to achieve profits or losses similar to those shown.",
+    ),
+    _DisclaimerItem(
+      number: "#23",
+      title: "Client Responsibility",
+      body:
+          "Profit and loss which is the result of the trading and investment will be totally borne by the client. Subscription fees once paid is Non Refundable.",
+    ),
+    _DisclaimerItem(
+      number: "#24",
+      title: "Chat Room Disclaimer",
+      body:
+          "www.pridecons.com operates a real time chat room intended to provide a private forum for users to exchange information and to discuss various investing techniques. You agree, by accessing this, www.pridecons.com bears no liability for any postings on the website. We reserve the right to deny service to anyone.",
+    ),
+    _DisclaimerItem(
+      number: "#25",
+      title: "Investment Decisions",
+      body:
+          "You, and not www.pridecons.com, assume the entire cost and risk of any trading you choose to undertake. You are solely responsible for making your own investment decisions. If you choose to engage in such transactions with or without seeking advice from a licensed and qualified financial advisor or entity, then such decision and any consequences flowing there from are your sole responsibility.",
+    ),
+    _DisclaimerItem(
+      number: "#26",
+      title: "Investment Guide",
+      body:
+          "The information and commentaries are not meant to be an endorsement or offering of any stock purchase. They are meant to be a guide only, which must be tempered by the investment experience and independent decision making process of the subscriber.",
+    ),
+    _DisclaimerItem(
+      number: "#27",
+      title: "No Liability",
+      body:
+          "www.pridecons.com or any employees are in no way liable for the use of the information by any individual/entity in investing or trading in investment vehicles utilizing the principles disclosed herein. www.pridecons.com or any of its employees do not represent themselves as acting in the position of an investment advisor or investment manager for the use of the information in this service.",
+    ),
+    _DisclaimerItem(
+      number: "#28",
+      title: "No Offer",
+      body:
+          "The materials and information in and provided by this site are not and should not be construed as an offer to buy or sell any of the securities named in materials, services, or on-line postings.",
+    ),
+    _DisclaimerItem(
+      number: "#29",
+      title: "Research Resource",
+      body:
+          "We encourage all investors to use the information on the site as a resource only to further their own research on all featured companies, stocks, sectors, markets and information presented on the site. Nothing published on this site should be considered as investment advice.",
+    ),
+    _DisclaimerItem(
+      number: "#30",
+      title: "Accuracy Disclaimer (Research)",
+      body:
+          "www.pridecons.com, its management, its associate companies and/or their employees take no responsibility for the veracity, validity and the correctness of the research recommendations or other information or research. Although we attempt to research thoroughly on information provided herein, there are no guarantees in accuracy.",
+    ),
+    _DisclaimerItem(
+      number: "#31",
+      title: "Information Sources",
+      body:
+          "The information presented on the site has been gathered from various sources believed to be providing correct information. www.pridecons.com, group, companies, associates and/or employees are not responsible for errors, inaccuracies if any in the content provided on the site.",
+    ),
+    _DisclaimerItem(
+      number: "#32",
+      title: "Market Predictions",
+      body:
+          "Any prediction made on the direction of the stock/commodity market or on the direction of individual stocks/commodity may prove to be incorrect. Users/visitors are expected to refer to other investment resources to verify the accuracy of the data posted on this site on their own.",
+    ),
+    _DisclaimerItem(
+      number: "#33",
+      title: "Content Reliability",
+      body:
+          "www.pridecons.com does not represent or endorse the accuracy or reliability of any of the information, conversation, or content contained on, distributed through, or linked, downloaded or accessed from any of the services contained on this website (hereinafter, the \"Service\"), nor the quality of any products, information or other materials displayed, purchased, or obtained by you as a result of any other information or offer by or in connection with the Service.",
+    ),
+    _DisclaimerItem(
+      number: "#34",
+      title: "Not Investment Advice (License)",
+      body:
+          "Neither www.pridecons.com nor its principals, agents, associates or employees, are licensed to provide investment advice. No materials in www.pridecons.com, either on behalf of www.pridecons.com or any site host, or any participant in www.pridecons.com or any of its associated sites should be taken as investment advice directly, indirectly, implicitly, or in any manner whatsoever.",
+    ),
+    _DisclaimerItem(
+      number: "#35",
+      title: "Trading Basis",
+      body:
+          "This includes but not limited to trading of stocks on a short term or long term basis, or trading of any financial instruments whatsoever. Past Performance Is NOT an Indicator of Future Returns.",
+    ),
+    _DisclaimerItem(
+      number: "#36",
+      title: "Analyst Commentary",
+      body:
+          "All the analyst commentary provided on www.pridecons.com is provided for information purposes only. This information is NOT a recommendation or solicitation to buy or sell any securities. Your use of this and all information contained on www.pridecons.com is governed by these Terms and Conditions of Use.",
+    ),
+    _DisclaimerItem(
+      number: "#37",
+      title: "Information Reliability (Research)",
+      body:
+          "This material is based upon information that we consider reliable, but we do not represent that is complete, and that it should be relied upon, as such. You should not rely solely on the Information in making any investment. Rather, you should use the Information only as a starting point for doing additional and independent research in order to allow you to form your own opinion regarding investments.",
+    ),
+    _DisclaimerItem(
+      number: "#38",
+      title: "Risk Acknowledgement",
+      body:
+          "By using www.pridecons.com including any software and content contained therein, you agree that use of the Service is entirely at your own risk. www.pridecons.com is not a registered investment advisor or a broker dealer.",
+    ),
+    _DisclaimerItem(
+      number: "#39",
+      title: "High Risk Warning",
+      body:
+          "You understand and acknowledge that there is a very high risk involved in trading securities/commodities. Past results of any trader published on this website are not an indicator of future returns by that trader, and are not an indicator of future returns which will be realized by you.",
+    ),
+    _DisclaimerItem(
+      number: "#40",
+      title: "Public Conversation",
+      body:
+          "Any information, opinions, advice or offers posted by any person or entity logged in to www.pridecons.com or any of its associated sites is to be construed as public conversation only. www.pridecons.com makes no warranties and gives no assurances regarding the truth, timeliness, reliability, or good faith of any material posted on www.pridecons.com.",
+    ),
+    _DisclaimerItem(
+      number: "#41",
+      title: "No Profit Guarantee",
+      body:
+          "www.pridecons.com does not warranties that trading methods or systems presented in their services or the information herein, or obtained from advertisers or members will result in profits or losses.",
+    ),
+    _DisclaimerItem(
+      number: "#42",
+      title: "Final Acceptance",
+      body:
+          "Any surfing and reading of the information is the acceptance of this disclaimer.",
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final isDark = AppColors.isDark(context);
-    final list = [
-      "www.pridecons.com is not a qualified / registered financial advisor or broker dealer.",
-      "You should consult a SEBI-registered investment advisor or qualified broker before making any investment or trading decisions.",
-      "Do not make actual trades solely based on information, techniques or discussions on this site.",
-      "Hypothetical / simulated performance results have inherent limitations and do not represent actual trading.",
-    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _P(
-          children: [
-            TextSpan(
-              text:
-                  "Stock / commodity trading is inherently risky. You agree to assume complete and full responsibility for the outcome of all trading decisions, including loss of capital.",
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        _P(
-          children: [
-            const TextSpan(
-              text: "None of the calls, posts, comments or content on ",
-            ),
-            TextSpan(text: "www.pridecons.com", style: _bold(context)),
-            const TextSpan(
-              text:
-                  " should be construed as an offer to buy / sell securities or as investment advice. All information is for ",
-            ),
-            TextSpan(
-              text: "educational and informational",
-              style: _bold(context),
-            ),
-            const TextSpan(text: " purposes only."),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ...list.map((t) => _Bullet(text: t, smallDot: true)).toList(),
-        const SizedBox(height: 10),
-
-        // highlight note
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF2A1616) : const Color(0xFFFEF2F2),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isDark ? const Color(0xFF6B2C2C) : const Color(0xFFFCA5A5),
-            ),
+        Text(
+          "Please review all points carefully before continuing.",
+          style: TextStyle(
+            fontSize: 11,
+            color: AppColors.textMuted(context),
+            height: 1.4,
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Icon(
-                  AppIcons.alertTriangle,
-                  size: 14,
-                  color: const Color(0xFFB91C1C),
-                ),
+        ),
+        const SizedBox(height: 12),
+        ...List.generate(items.length, (index) {
+          final item = items[index];
+          return Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? AppColors.darkSurface.withOpacity(0.55)
+                  : const Color(0xFFFFFBEB),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: AppColors.border(context).withOpacity(0.9),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: RichText(
-                  text: TextSpan(
-                    style: TextStyle(
-                      fontSize: 11,
-                      height: 1.35,
-                      color: isDark
-                          ? const Color(0xFFFCA5A5)
-                          : const Color(0xFF991B1B),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 46,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    item.number,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
                     ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const TextSpan(
-                        text:
-                            "Profit / loss resulting from trading or investment is entirely borne by the client. Subscription fees once paid are ",
+                      Text(
+                        item.title,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.text(context),
+                        ),
                       ),
-                      const TextSpan(
-                        text: "non-refundable",
-                        style: TextStyle(fontWeight: FontWeight.w900),
+                      const SizedBox(height: 6),
+                      Text(
+                        item.body,
+                        style: TextStyle(
+                          fontSize: 11,
+                          height: 1.45,
+                          color: AppColors.textMuted(context),
+                        ),
                       ),
-                      const TextSpan(text: "."),
                     ],
                   ),
                 ),
-              ),
-            ],
-          ),
-        ),
+              ],
+            ),
+          );
+        }),
       ],
-    );
-  }
-}
-
-class _ChatRoom extends StatelessWidget {
-  const _ChatRoom();
-
-  @override
-  Widget build(BuildContext context) {
-    final list = [
-      "We reserve the right to deny service to anyone.",
-      "You, and not www.pridecons.com, assume the entire cost and risk of any trading you choose to undertake.",
-      "Information and commentaries are guides only and must be evaluated along with your own research and experience.",
-      "We do not represent ourselves as acting as investment advisor / manager for use of information in this service.",
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _P(
-          children: [
-            TextSpan(text: "www.pridecons.com", style: _bold(context)),
-            const TextSpan(
-              text:
-                  " operates a real-time chat room / private forum for discussion of investing techniques. By accessing this, you agree that www.pridecons.com bears no liability for any postings on the website.",
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ...list.map((t) => _Bullet(text: t, smallDot: true)).toList(),
-      ],
-    );
-  }
-}
-
-class _AccuracyPerf extends StatelessWidget {
-  const _AccuracyPerf();
-
-  @override
-  Widget build(BuildContext context) {
-    final list = [
-      "Information is gathered from various sources believed to be reliable, but accuracy is not guaranteed.",
-      "Any prediction on market / stock direction may prove to be incorrect.",
-      "Users are expected to cross-check information with other independent investment resources.",
-      "Past performance is not an indicator of future returns.",
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _P(
-          children: [
-            TextSpan(text: "www.pridecons.com", style: _bold(context)),
-            const TextSpan(
-              text:
-                  ", its management, associate companies and employees take no responsibility for veracity, validity or correctness of research recommendations or other information.",
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ...list.map((t) => _Bullet(text: t, smallDot: true)).toList(),
-      ],
-    );
-  }
-}
-
-class _ServiceAdvice extends StatelessWidget {
-  const _ServiceAdvice();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _P(
-          children: [
-            const TextSpan(text: "Neither "),
-            TextSpan(text: "www.pridecons.com", style: _bold(context)),
-            const TextSpan(
-              text:
-                  " nor its principals, agents, associates or employees are licensed to provide investment advice. Nothing on the site should be taken as investment advice in any manner whatsoever.",
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        _P(
-          children: [
-            const TextSpan(text: "Use all information only as a "),
-            TextSpan(text: "starting point", style: _bold(context)),
-            const TextSpan(
-              text:
-                  " for further independent research and for forming your own opinion regarding investments. By using this site, you agree that the service is used entirely at your own risk.",
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/* ============================== HELPERS ============================== */
-
-TextStyle _bold(BuildContext context) =>
-    TextStyle(fontWeight: FontWeight.w800, color: AppColors.text(context));
-
-class _P extends StatelessWidget {
-  final List<InlineSpan> children;
-  const _P({required this.children});
-
-  @override
-  Widget build(BuildContext context) {
-    return RichText(
-      text: TextSpan(
-        style: TextStyle(
-          fontSize: 11,
-          height: 1.45,
-          color: AppColors.textMuted(context),
-        ),
-        children: children,
-      ),
-    );
-  }
-}
-
-class _Bullet extends StatelessWidget {
-  final String? text;
-  final List<InlineSpan>? rich;
-  final bool smallDot;
-
-  const _Bullet({this.text, this.rich, this.smallDot = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final dotSize = smallDot ? 4.0 : 5.0;
-    final dotTop = smallDot ? 6.0 : 5.0;
-    final dotRight = smallDot ? 7.0 : 8.0;
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: dotSize,
-            height: dotSize,
-            margin: EdgeInsets.only(top: dotTop, right: dotRight),
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(999),
-            ),
-          ),
-          Expanded(
-            child: rich != null
-                ? RichText(
-                    text: TextSpan(
-                      style: TextStyle(
-                        fontSize: 11,
-                        height: 1.4,
-                        color: AppColors.text(context),
-                      ),
-                      children: rich!,
-                    ),
-                  )
-                : Text(
-                    text ?? "",
-                    style: TextStyle(
-                      fontSize: 11,
-                      height: 1.4,
-                      color: AppColors.text(context),
-                    ),
-                  ),
-          ),
-        ],
-      ),
     );
   }
 }

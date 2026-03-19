@@ -37,11 +37,11 @@ class WelcomeScreen extends StatelessWidget {
                           SizedBox(
                             width: double.infinity,
                             child: Text(
-                              "Stock Market Made Simple With research\nInvestment Guidance !!",
+                              "Stock Market Made Simple With Research Investment Guidance !!",
                               textAlign: TextAlign.center,
                               style: Theme.of(context).textTheme.titleLarge
                                   ?.copyWith(
-                                    fontSize: isWeb ? 32 : 26,
+                                    fontSize: isWeb ? 30 : 26,
                                     fontWeight: FontWeight.w700,
                                   ),
                             ),

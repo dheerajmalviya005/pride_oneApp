@@ -118,4 +118,9 @@ static const IconData corporateAction = Ionicons.business_outline;
 
   static const IconData xCircle = Feather.x_circle;
   static const IconData slash = Feather.slash;
+
+
+    static const IconData download = Feather.download;
+  static const IconData settings = Feather.sliders;
+  static const IconData scale = Feather.shield;
 }

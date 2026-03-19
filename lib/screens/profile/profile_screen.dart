@@ -384,25 +384,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                     const SizedBox(height: 16),
 
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _InfoTile(
-                            title: "Plan",
-                            value: "Ultra",
-                            icon: Icons.rocket_launch_outlined,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _InfoTile(
-                            title: "Calls Left",
-                            value: "42",
-                            icon: AppIcons.featherTrendingUp,
-                          ),
-                        ),
-                      ],
-                    ),
+                    // Row(
+                    //   children: [
+                    //     Expanded(
+                    //       child: _InfoTile(
+                    //         title: "Plan",
+                    //         value: "Ultra",
+                    //         icon: Icons.rocket_launch_outlined,
+                    //       ),
+                    //     ),
+                    //     const SizedBox(width: 12),
+                    //     Expanded(
+                    //       child: _InfoTile(
+                    //         title: "Calls Left",
+                    //         value: "42",
+                    //         icon: AppIcons.featherTrendingUp,
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
 
                     const SizedBox(height: 16),
 
