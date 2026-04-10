@@ -7,11 +7,12 @@ import '../../menu/menu_aware_bottom_nav.dart';
 import '../home_main_component/home_screen.dart';
 import '../../core/constants/colors.dart';
 import '../markets/markets_home.dart';
-import '../search_com[ponent/search_stocks_screen.dart';
+// import '../search_component/search_stocks_screen.dart';
 import '../Watchlist/WatchlistScreen.dart';
 import '../profile/profile_screen.dart';
 import '../../menu/side_menu_all_screen/PlanScreens/PlanGridScreen.dart';
 import '../../menu/side_menu_all_screen/corporate_actions_screen.dart';
+import '../newHub/NewsDetailScreen.dart';
 
 class MainNav extends StatefulWidget {
   final int initialIndex;
@@ -26,13 +27,11 @@ class _MainNavState extends State<MainNav> {
   late int _index;
 
   final _pages = const [
-    RecommendationsScreen(),
-    MarketsHome(),
-    // SearchStocksScreen(),
-    // WatchlistScreen(),
-    CorporateActionsScreen(),
-    PlanGridScreen(),
-    ProfileScreen(),
+    RecommendationsScreen(), // index 0 = Home
+    MarketsHome(),           // index 1
+    NewsDetailScreen(),      // index 2
+    PlanGridScreen(),        // index 3
+    ProfileScreen(),         // index 4
   ];
 
   @override
@@ -49,25 +48,44 @@ class _MainNavState extends State<MainNav> {
     }
   }
 
+  void _goToHome() {
+    setState(() => _index = 0);
+    appMenuCtrl.setActive("home");
+    appMenuCtrl.close();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Scaffold(
-          extendBody: true,
-          backgroundColor: AppColors.bg(context),
-          body: _pages[_index],
-          bottomNavigationBar: MenuAwareBottomNav(
-            child: CurvedBottomNav(currentIndex: _index, onTap: _onTap),
+    return PopScope(
+      canPop: _index == 0,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+
+        if (_index != 0) {
+          _goToHome();
+        }
+      },
+      child: Stack(
+        children: [
+          Scaffold(
+            extendBody: true,
+            backgroundColor: AppColors.bg(context),
+            body: _pages[_index],
+            bottomNavigationBar: MenuAwareBottomNav(
+              child: CurvedBottomNav(
+                currentIndex: _index,
+                onTap: _onTap,
+              ),
+            ),
           ),
-        ),
-        Positioned.fill(
-          child: Material(
-            type: MaterialType.transparency,
-            child: SideMenu(controller: appMenuCtrl),
+          Positioned.fill(
+            child: Material(
+              type: MaterialType.transparency,
+              child: SideMenu(controller: appMenuCtrl),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

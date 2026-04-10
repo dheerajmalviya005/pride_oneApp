@@ -1,587 +1,3 @@
-// import 'dart:math';
-// import 'package:flutter/material.dart';
-// import 'package:flutter_svg/flutter_svg.dart';
-
-// import '../../core/constants/app_icons.dart';
-// import '../../core/constants/colors.dart';
-// import '../../core/constants/assets.dart';
-// import '../../widgets/app_scaffold.dart';
-
-// import './corporate_actions_model/action_model.dart';
-
-// class CorporateActionsScreen extends StatefulWidget {
-//   const CorporateActionsScreen({super.key});
-
-//   @override
-//   State<CorporateActionsScreen> createState() => _CorporateActionsScreenState();
-// }
-
-// class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
-//   String tab = "ann";
-
-//   // ✅ Must-use Image from AppAssets
-//   final ImageProvider corporateLogo = const AssetImage(
-//     AppAssets.corporateActions,
-//   );
-
-//   static const _tabs = [
-//     _TabItem(
-//       id: "ann",
-//       label: "Announcements",
-//       icon: AppIcons.ionNewspaperOutline,
-//     ),
-//     _TabItem(
-//       id: "board",
-//       label: "Board Meetings",
-//       icon: AppIcons.ionGiftOutline,
-//     ),
-//     _TabItem(id: "agm", label: "Board Meet", icon: AppIcons.ionCalendarOutline),
-//   ];
-
-//   late final List<_Announcement> data = [
-//     _Announcement(
-//       id: "1",
-//       company: "Wipro",
-//       logo: corporateLogo,
-//       title: "Announcement Under Regulations",
-//       date: "5 September 2025",
-//       time: "3:23 PM",
-//       change: 17.8,
-//       series: const [8, 9, 8.6, 9.2, 9.1, 9.4, 10.1, 9.9, 11.3, 7.4],
-//     ),
-//     _Announcement(
-//       id: "2",
-//       company: "Wipro",
-//       logo: corporateLogo,
-//       title: "Announcement Under Regulations",
-//       date: "5 September 2025",
-//       time: "3:23 PM",
-//       change: 17.8,
-//       series: const [7.5, 8.2, 8.1, 8.6, 9.1, 9.8, 10.2, 9.4, 10.8, 7.2],
-//     ),
-//   ];
-
-//   void openModal(_Announcement item) {
-//     showActionModel(context, data: item);
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return AppScaffold(
-//       title: "Corporate Actions",
-//       menuKey: "corporate_actions",
-//       child: SingleChildScrollView(
-//         physics: const BouncingScrollPhysics(),
-//         child: Padding(
-//           padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-//           child: Column(
-//             crossAxisAlignment: CrossAxisAlignment.start,
-//             children: [
-//               _Tabs(
-//                 value: tab,
-//                 onChange: (v) => setState(() => tab = v),
-//                 items: _tabs,
-//               ),
-//               const SizedBox(height: 10),
-
-//               _TitleRow(
-//                 title: "Announcements",
-//                 count: "30",
-//                 onFilter: () {
-//                   // filter button tap
-//                 },
-//               ),
-
-//               const SizedBox(height: 8),
-
-//               ...data.map(
-//                 (it) => Padding(
-//                   padding: const EdgeInsets.only(bottom: 12),
-//                   child: _AnnouncementCard(
-//                     item: it,
-//                     onView: () => openModal(it),
-//                   ),
-//                 ),
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }
-
-// // ===========================================================
-// // TOP TABS (Horizontal)
-// // ===========================================================
-
-// class _TabItem {
-//   final String id;
-//   final String label;
-//   final IconData icon;
-//   const _TabItem({required this.id, required this.label, required this.icon});
-// }
-
-// class _Tabs extends StatelessWidget {
-//   final String value;
-//   final ValueChanged<String> onChange;
-//   final List<_TabItem> items;
-
-//   const _Tabs({
-//     required this.value,
-//     required this.onChange,
-//     required this.items,
-//   });
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final brand = AppColors.primary;
-
-//     return SingleChildScrollView(
-//       scrollDirection: Axis.horizontal,
-//       physics: const BouncingScrollPhysics(),
-//       child: Row(
-//         children: items.map((t) {
-//           final active = value == t.id;
-//           return Padding(
-//             padding: const EdgeInsets.only(right: 8),
-//             child: InkWell(
-//               borderRadius: BorderRadius.circular(20),
-//               onTap: () => onChange(t.id),
-//               child: Container(
-//                 padding: const EdgeInsets.symmetric(
-//                   horizontal: 12,
-//                   vertical: 8,
-//                 ),
-//                 decoration: BoxDecoration(
-//                   color: active ? brand : Colors.transparent,
-//                   borderRadius: BorderRadius.circular(20),
-//                 ),
-//                 child: Row(
-//                   children: [
-//                     Icon(
-//                       t.icon,
-//                       size: 14,
-//                       color: active ? Colors.white : Colors.black,
-//                     ),
-//                     const SizedBox(width: 6),
-//                     Text(
-//                       t.label,
-//                       style: TextStyle(
-//                         fontSize: 13.3,
-//                         fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-//                         color: active ? Colors.white : Colors.black,
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//             ),
-//           );
-//         }).toList(),
-//       ),
-//     );
-//   }
-// }
-
-// // ===========================================================
-// // Title Row + Count + Filter SVG (✅ MUST USE AppAssets.SvgPicture)
-// // ===========================================================
-
-// class _TitleRow extends StatelessWidget {
-//   final String title;
-//   final String count;
-//   final VoidCallback onFilter;
-
-//   const _TitleRow({
-//     required this.title,
-//     required this.count,
-//     required this.onFilter,
-//   });
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final brand = AppColors.primary;
-//     final text = const Color(0xFF101114);
-
-//     return Row(
-//       children: [
-//         Expanded(
-//           child: Text(
-//             title,
-//             style: TextStyle(
-//               fontSize: 18,
-//               fontWeight: FontWeight.w700,
-//               color: text,
-//             ),
-//           ),
-//         ),
-//         Container(
-//           padding: const EdgeInsets.symmetric(horizontal: 10),
-//           height: 23,
-//           decoration: BoxDecoration(
-//             color: brand,
-//             borderRadius: BorderRadius.circular(14),
-//           ),
-//           alignment: Alignment.center,
-//           child: Text(
-//             count,
-//             style: const TextStyle(
-//               color: Colors.white,
-//               fontWeight: FontWeight.w800,
-//               fontSize: 12,
-//             ),
-//           ),
-//         ),
-//         const SizedBox(width: 8),
-//         InkWell(
-//           onTap: onFilter,
-//           borderRadius: BorderRadius.circular(16),
-//           child: SizedBox(
-//             width: 32,
-//             height: 32,
-//             child: Center(
-//               child: SvgPicture.asset(
-//                 AppAssets.SvgPicture, // ✅ use this only
-//                 width: 22,
-//                 height: 22,
-//                 colorFilter: const ColorFilter.mode(
-//                   Color(0xFFFDAF17),
-//                   BlendMode.srcIn,
-//                 ),
-//               ),
-//             ),
-//           ),
-//         ),
-//       ],
-//     );
-//   }
-// }
-
-// // ===========================================================
-// // Announcement Card
-// // ===========================================================
-
-// class _Announcement {
-//   final String id;
-//   final String company;
-//   final ImageProvider logo;
-//   final String title;
-//   final String date;
-//   final String time;
-//   final double change;
-//   final List<double> series;
-
-//   const _Announcement({
-//     required this.id,
-//     required this.company,
-//     required this.logo,
-//     required this.title,
-//     required this.date,
-//     required this.time,
-//     required this.change,
-//     required this.series,
-//   });
-// }
-
-// class _AnnouncementCard extends StatelessWidget {
-//   final _Announcement item;
-//   final VoidCallback onView;
-
-//   const _AnnouncementCard({required this.item, required this.onView});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Container(
-//       padding: const EdgeInsets.all(12),
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         border: Border.all(color: const Color(0xFFFFF0CD), width: 2),
-//         borderRadius: BorderRadius.circular(16),
-//       ),
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           Row(
-//             children: [
-//               Container(
-//                 width: 60,
-//                 height: 60,
-//                 decoration: BoxDecoration(
-//                   borderRadius: BorderRadius.circular(20),
-//                 ),
-//                 clipBehavior: Clip.antiAlias,
-//                 child: Center(
-//                   child: Image(
-//                     image: item.logo,
-//                     width: 60,
-//                     height: 60,
-//                     fit: BoxFit.cover,
-//                   ),
-//                 ),
-//               ),
-//               const SizedBox(width: 10),
-//               Expanded(
-//                 child: Column(
-//                   crossAxisAlignment: CrossAxisAlignment.start,
-//                   children: [
-//                     Text(
-//                       item.company,
-//                       style: const TextStyle(
-//                         fontSize: 14.24,
-//                         fontWeight: FontWeight.w700,
-//                         color: Color(0xFF101114),
-//                       ),
-//                     ),
-//                     const SizedBox(height: 2),
-//                     const Text(
-//                       "ANNOUNCEMENTS",
-//                       style: TextStyle(
-//                         fontSize: 10,
-//                         fontWeight: FontWeight.w600,
-//                         color: Color(0xFF6B6E75),
-//                         letterSpacing: 1,
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//               Column(
-//                 crossAxisAlignment: CrossAxisAlignment.end,
-//                 children: [
-//                   Text(
-//                     item.date,
-//                     style: const TextStyle(
-//                       fontSize: 12,
-//                       fontWeight: FontWeight.w400,
-//                       color: Color(0xFF101114),
-//                     ),
-//                   ),
-//                   Text(
-//                     item.time,
-//                     style: const TextStyle(
-//                       fontSize: 12,
-//                       fontWeight: FontWeight.w400,
-//                       color: Color(0xFF101114),
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             ],
-//           ),
-//           const SizedBox(height: 10),
-
-//           // ✅ keep same sparkline logic; make width responsive instead of fixed 340
-//           LayoutBuilder(
-//             builder: (context, c) {
-//               final w = c.maxWidth;
-//               return Sparkline(data: item.series, width: w, height: 90);
-//             },
-//           ),
-
-//           const SizedBox(height: 8),
-
-//           Text(
-//             item.title,
-//             style: const TextStyle(
-//               fontSize: 14,
-//               fontWeight: FontWeight.w700,
-//               color: Color(0xFF101114),
-//             ),
-//           ),
-//           const SizedBox(height: 10),
-
-//           InkWell(
-//             onTap: onView,
-//             borderRadius: BorderRadius.circular(12),
-//             child: Container(
-//               width: double.infinity,
-//               padding: const EdgeInsets.symmetric(vertical: 10),
-//               decoration: BoxDecoration(
-//                 color: Colors.white,
-//                 border: Border.all(color: AppColors.primary, width: 2),
-//                 borderRadius: BorderRadius.circular(12),
-//               ),
-//               alignment: Alignment.center,
-//               child: const Text(
-//                 "View Details",
-//                 style: TextStyle(
-//                   fontSize: 14,
-//                   fontWeight: FontWeight.w800,
-//                   color: Color(0xFF101114),
-//                 ),
-//               ),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
-
-// // ===========================================================
-// // Sparkline (CustomPainter + tooltip like RN)
-// // ===========================================================
-
-// class Sparkline extends StatefulWidget {
-//   final List<double> data;
-//   final double width;
-//   final double height;
-
-//   const Sparkline({
-//     super.key,
-//     required this.data,
-//     required this.width,
-//     required this.height,
-//   });
-
-//   @override
-//   State<Sparkline> createState() => _SparklineState();
-// }
-
-// class _SparklineState extends State<Sparkline> {
-//   int? _idx;
-
-//   @override
-//   Widget build(BuildContext context) {
-//     if (widget.data.isEmpty) return const SizedBox.shrink();
-
-//     return SizedBox(
-//       width: widget.width,
-//       height: widget.height,
-//       child: GestureDetector(
-//         onTapDown: (d) => _setFromX(d.localPosition.dx),
-//         onPanStart: (d) => _setFromX(d.localPosition.dx),
-//         onPanUpdate: (d) => _setFromX(d.localPosition.dx),
-//         onPanEnd: (_) => setState(() => _idx = null),
-//         child: CustomPaint(
-//           painter: _SparkPainter(data: widget.data, activeIndex: _idx),
-//         ),
-//       ),
-//     );
-//   }
-
-//   void _setFromX(double x) {
-//     final n = widget.data.length;
-//     final pad = 6.0;
-//     final w = widget.width;
-//     final segW = n > 1 ? (w - pad * 2) / (n - 1) : (w - pad * 2);
-//     final raw = ((x - pad) / (segW == 0 ? 1 : segW)).round();
-//     final idx = raw.clamp(0, n - 1);
-//     setState(() => _idx = idx);
-//   }
-// }
-
-// class _SparkPainter extends CustomPainter {
-//   final List<double> data;
-//   final int? activeIndex;
-
-//   _SparkPainter({required this.data, required this.activeIndex});
-
-//   @override
-//   void paint(Canvas canvas, Size size) {
-//     const pad = 6.0;
-//     const green = Color(0xFF58BD7D);
-
-//     final minV = data.reduce(min);
-//     final maxV = data.reduce(max);
-//     final rng = (maxV - minV) == 0 ? 1.0 : (maxV - minV);
-
-//     Offset pFor(int i) {
-//       final segW = data.length > 1
-//           ? (size.width - pad * 2) / (data.length - 1)
-//           : (size.width - pad * 2);
-//       final x = pad + i * segW;
-//       final y = pad + (1 - ((data[i] - minV) / rng)) * (size.height - pad * 2);
-//       return Offset(x, y);
-//     }
-
-//     final path = Path()..moveTo(pFor(0).dx, pFor(0).dy);
-//     for (int i = 1; i < data.length; i++) {
-//       path.lineTo(pFor(i).dx, pFor(i).dy);
-//     }
-
-//     final fill = Path.from(path)
-//       ..lineTo(pFor(data.length - 1).dx, size.height - pad)
-//       ..lineTo(pFor(0).dx, size.height - pad)
-//       ..close();
-
-//     final fillPaint = Paint()
-//       ..style = PaintingStyle.fill
-//       ..shader = LinearGradient(
-//         begin: Alignment.topCenter,
-//         end: Alignment.bottomCenter,
-//         colors: [
-//           const Color(0xFF45B26B).withOpacity(0.35),
-//           const Color(0xFF45B26B).withOpacity(0.0),
-//         ],
-//       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
-
-//     canvas.drawPath(fill, fillPaint);
-
-//     final linePaint = Paint()
-//       ..style = PaintingStyle.stroke
-//       ..strokeWidth = 2
-//       ..color = green;
-
-//     canvas.drawPath(path, linePaint);
-
-//     if (activeIndex != null) {
-//       final i = activeIndex!.clamp(0, data.length - 1);
-//       final pt = pFor(i);
-
-//       final dashPaint = Paint()
-//         ..color = const Color(0xFF22C55E)
-//         ..strokeWidth = 1;
-
-//       const dashH = 4.0;
-//       const gap = 2.0;
-//       double y = 0;
-//       while (y < size.height) {
-//         canvas.drawLine(
-//           Offset(pt.dx, y),
-//           Offset(pt.dx, min(y + dashH, size.height)),
-//           dashPaint,
-//         );
-//         y += dashH + gap;
-//       }
-
-//       final label = "X:${i + 1}  Y:${data[i]}";
-//       final tp = TextPainter(
-//         text: TextSpan(
-//           text: label,
-//           style: const TextStyle(
-//             fontSize: 10,
-//             fontWeight: FontWeight.w600,
-//             color: Colors.white,
-//           ),
-//         ),
-//         textDirection: TextDirection.ltr,
-//       )..layout();
-
-//       const boxW = 80.0;
-//       const boxH = 26.0;
-
-//       final bx = (pt.dx - boxW / 2).clamp(0.0, size.width - boxW);
-//       final by = (pt.dy - 40).clamp(0.0, size.height - boxH);
-
-//       final rrect = RRect.fromRectAndRadius(
-//         Rect.fromLTWH(bx, by, boxW, boxH),
-//         const Radius.circular(6),
-//       );
-//       canvas.drawRRect(rrect, Paint()..color = Colors.black.withOpacity(0.8));
-
-//       tp.paint(
-//         canvas,
-//         Offset(bx + (boxW - tp.width) / 2, by + (boxH - tp.height) / 2),
-//       );
-//     }
-//   }
-
-//   @override
-//   bool shouldRepaint(covariant _SparkPainter oldDelegate) =>
-//       oldDelegate.data != data || oldDelegate.activeIndex != activeIndex;
-// }
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -590,38 +6,55 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../core/constants/colors.dart';
 import '../../core/constants/assets.dart';
 import '../../widgets/app_scaffold.dart';
-
 import '../../services/user_service.dart';
-import './corporate_actions_model/action_model.dart';
 
 /* ================================
-  LOGO URL (single place)
+  LOGO URL
 ================================ */
 const String LOGO_BASE_URL = "https://pridecons.com/api/v1/static/logo/";
 
 String buildLogoUrl(String symbol) {
   final s = symbol.trim();
   final safe = Uri.encodeComponent(s.isEmpty ? "NA" : s);
-  return "$LOGO_BASE_URL$safe.png"; // ✅ base + symbol + .png
+  return "$LOGO_BASE_URL$safe.png";
 }
 
 /* ================================
-  PRIDE LOGO using cached_network_image
-  ✅ Handles SSL issues gracefully
-  ✅ Better caching
-  ✅ No setState() during build errors
+  LOGO
 ================================ */
-
 class PrideLogo extends StatelessWidget {
   final String symbol;
+  final String company;
   final double size;
 
-  const PrideLogo({super.key, required this.symbol, this.size = 34});
+  const PrideLogo({
+    super.key,
+    required this.symbol,
+    required this.company,
+    this.size = 34,
+  });
 
   String _initials() {
-    final s = symbol.trim();
-    if (s.isEmpty) return "NA";
-    return s.length <= 3 ? s.toUpperCase() : s.substring(0, 3).toUpperCase();
+    final name = company.trim();
+    if (name.isEmpty) {
+      final s = symbol.trim();
+      if (s.isEmpty) return "NA";
+      return s.substring(0, 1).toUpperCase();
+    }
+
+    final parts = name
+        .split(RegExp(r'\s+'))
+        .where((e) => e.trim().isNotEmpty)
+        .toList();
+
+    if (parts.isEmpty) return "NA";
+    if (parts.length == 1) {
+      return parts.first.substring(0, 1).toUpperCase();
+    }
+
+    final first = parts[0].substring(0, 1).toUpperCase();
+    final second = parts[1].substring(0, 1).toUpperCase();
+    return "$first$second";
   }
 
   Widget _placeholder() {
@@ -635,10 +68,10 @@ class PrideLogo extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         _initials(),
-        style: const TextStyle(
-          fontSize: 11,
+        style: TextStyle(
+          fontSize: size * 0.26,
           fontWeight: FontWeight.w900,
-          color: Color(0xFF111827),
+          color: const Color(0xFF111827),
           letterSpacing: 0.4,
         ),
       ),
@@ -652,55 +85,50 @@ class PrideLogo extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CachedNetworkImage(
-        imageUrl: url,
-        width: size,
-        height: size,
-
-        // ✅ logo ko bada + clean dikhane ke liye
-        fit: BoxFit.cover,
-
-        placeholder: (context, url) => _placeholder(),
-        errorWidget: (context, url, error) => _placeholder(),
-
-        httpHeaders: {'Accept': 'image/*'},
-        cacheKey: url,
-        maxWidthDiskCache: (size * MediaQuery.of(context).devicePixelRatio)
-            .round(),
-        maxHeightDiskCache: (size * MediaQuery.of(context).devicePixelRatio)
-            .round(),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(size),
+        child: CachedNetworkImage(
+          imageUrl: url,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          placeholder: (context, url) => _placeholder(),
+          errorWidget: (context, url, error) => _placeholder(),
+          httpHeaders: const {'Accept': 'image/*'},
+          cacheKey: url,
+          maxWidthDiskCache: (size * MediaQuery.of(context).devicePixelRatio)
+              .round(),
+          maxHeightDiskCache: (size * MediaQuery.of(context).devicePixelRatio)
+              .round(),
+        ),
       ),
     );
   }
 }
 
 /* ================================
-  API ITEM MODEL (supports NEW + OLD JSON)
+  MODEL
 ================================ */
-
 class CorporateActionItem {
-  // Old schema fields (kept)
   final String symbol;
   final String desc;
-  final String
-  dt; // old: "2026-01-02 23:33:30" | new: "27/02/2026" or "27 Feb 2026"
+  final String dt;
   final String? exchsdisstime;
-
-  // Attachment removed (kept in model to avoid breaking other files, but unused in UI)
   final String? attachUrl;
   final String? attachText;
-
   final String fileSize;
   final String isin;
   final String company;
   final String seqId;
   final bool hasXbrl;
 
-  // NEW helpers
   final String? eventType;
   final DateTime dtObj;
 
-  // UI helpers
+  final String? exDateRaw;
+  final DateTime? exDateObj;
+  final String exDate;
+
   final ImageProvider logo;
   final List<double> series;
   final String date;
@@ -723,6 +151,9 @@ class CorporateActionItem {
     required this.date,
     required this.time,
     required this.dtObj,
+    required this.exDate,
+    required this.exDateRaw,
+    required this.exDateObj,
     this.eventType,
   });
 
@@ -730,36 +161,45 @@ class CorporateActionItem {
     Map<String, dynamic> j, {
     required ImageProvider logo,
   }) {
-    // ----------------------------
-    // ✅ NEW API schema (moneycontrol corporate action)
-    // ----------------------------
     final isNewSchema =
         j.containsKey('stockName') ||
         j.containsKey('announcementDate') ||
         j.containsKey('eventType') ||
         j.containsKey('scDid') ||
-        j.containsKey('symbol');
+        j.containsKey('symbol') ||
+        j.containsKey('exDate') ||
+        j.containsKey('ex_date');
+
+    final exDateRaw =
+        (j['exDate'] ?? j['ex_date'] ?? j['exdate'] ?? j['ExDate'] ?? '')
+            .toString()
+            .trim();
+
+    final DateTime? exParsed = exDateRaw.isEmpty
+        ? null
+        : _tryParseAnyDateNullable(exDateRaw);
 
     if (isNewSchema) {
-      // ✅ NAME ONLY FROM API
       final companyName = (j['stockName'] ?? j['company'] ?? j['name'] ?? '')
-          .toString();
+          .toString()
+          .trim();
 
-      // ✅ SYMBOL FROM API
       final symbol = (j['symbol'] ?? j['scDid'] ?? '').toString().trim();
-
       final eventType = (j['eventType'] ?? '').toString().trim();
 
-      // date source: announcementDate "27/02/2026" or disp_date "27 Feb 2026"
       final dtRaw = (j['announcementDate'] ?? j['disp_date'] ?? j['dt'] ?? '')
-          .toString();
-      final parsed = _parseAnyDate(dtRaw);
-      final dateStr = _formatDate(parsed);
-      final timeStr = "—"; // time not available in new API
+          .toString()
+          .trim();
 
-      // description (priority)
+      final announcementParsed = _parseAnyDate(dtRaw);
+      final effectiveDate = exParsed ?? announcementParsed;
+
+      final dateStr = _formatDate(effectiveDate);
+      final timeStr = _formatTime(effectiveDate);
+
       final remarks = (j['remarks'] ?? '').toString().trim();
       final summary = (j['summary'] ?? '').toString().trim();
+
       final desc = (remarks.isNotEmpty && remarks != "-")
           ? remarks
           : (summary.isNotEmpty && summary != "-")
@@ -771,6 +211,7 @@ class CorporateActionItem {
                   ? symbol
                   : (j['scDid'] ?? j['stockName'] ?? j['url'] ?? ''))
               .toString();
+
       final series = _makeSeries(seed);
 
       return CorporateActionItem(
@@ -778,8 +219,8 @@ class CorporateActionItem {
         desc: desc,
         dt: dtRaw,
         exchsdisstime: null,
-        attachUrl: null,
-        attachText: null,
+        attachUrl: j['attach_url']?.toString(),
+        attachText: j['attach_text']?.toString(),
         fileSize: (j['file_size'] ?? '—').toString(),
         isin: (j['isin'] ?? '—').toString(),
         company: companyName,
@@ -789,19 +230,20 @@ class CorporateActionItem {
         series: series,
         date: dateStr,
         time: timeStr,
-        dtObj: parsed,
+        dtObj: effectiveDate,
+        exDate: exParsed != null ? _formatDate(exParsed) : "—",
+        exDateRaw: exDateRaw.isEmpty ? null : exDateRaw,
+        exDateObj: exParsed,
         eventType: eventType.isEmpty ? null : eventType,
       );
     }
 
-    // ----------------------------
-    // ✅ OLD API schema
-    // ----------------------------
-    final dtRaw = (j['dt'] ?? '').toString();
+    final dtRaw = (j['dt'] ?? '').toString().trim();
     final parsed = _parseDt(dtRaw);
+    final effectiveDate = exParsed ?? parsed;
 
-    final dateStr = _formatDate(parsed);
-    final timeStr = _formatTime(parsed);
+    final dateStr = _formatDate(effectiveDate);
+    final timeStr = _formatTime(effectiveDate);
 
     final symbol = (j['symbol'] ?? '').toString().trim();
     final seed = (j['seq_id'] ?? symbol).toString();
@@ -823,61 +265,117 @@ class CorporateActionItem {
       series: series,
       date: dateStr,
       time: timeStr,
-      dtObj: parsed,
-      eventType: null,
+      dtObj: effectiveDate,
+      exDate: exParsed != null ? _formatDate(exParsed) : "—",
+      exDateRaw: exDateRaw.isEmpty ? null : exDateRaw,
+      exDateObj: exParsed,
+      eventType: (j['eventType'] ?? '').toString().trim().isEmpty
+          ? null
+          : (j['eventType'] ?? '').toString().trim(),
     );
   }
 }
 
 /* ================================
-  Date + Series Helpers
+  HELPERS
 ================================ */
-
-// old "YYYY-MM-DD HH:mm:ss"
 DateTime _parseDt(String s) {
   try {
     final x = s.trim();
     if (x.isEmpty) return DateTime.now();
-    final parts = x.split(' ');
+
+    final normalized = x.replaceAll('T', ' ').replaceAll('Z', '').trim();
+    final parts = normalized.split(RegExp(r'\s+'));
+
     final d = parts[0].split('-').map((e) => int.tryParse(e) ?? 0).toList();
-    final t = (parts.length > 1 ? parts[1] : "00:00:00")
-        .split(':')
-        .map((e) => int.tryParse(e) ?? 0)
-        .toList();
-    return DateTime(d[0], d[1], d[2], t[0], t[1], t[2]);
+
+    int h = 0;
+    int m = 0;
+    int sec = 0;
+
+    if (parts.length > 1) {
+      final t = parts[1].split(':').map((e) => int.tryParse(e) ?? 0).toList();
+      if (t.isNotEmpty) h = t[0];
+      if (t.length > 1) m = t[1];
+      if (t.length > 2) sec = t[2];
+    }
+
+    if (d.length >= 3 && d[0] > 0 && d[1] > 0 && d[2] > 0) {
+      return DateTime(d[0], d[1], d[2], h, m, sec);
+    }
+    return DateTime.now();
   } catch (_) {
     return DateTime.now();
   }
 }
 
-// new: "27/02/2026" OR "27 Feb 2026"
 DateTime _parseAnyDate(String s) {
-  final x = s.trim();
-  if (x.isEmpty) return DateTime.now();
+  final nullable = _tryParseAnyDateNullable(s);
+  return nullable ?? DateTime.now();
+}
 
-  // "27/02/2026"
-  if (x.contains('/') && x.split('/').length == 3) {
-    final p = x.split('/');
-    final dd = int.tryParse(p[0]) ?? 1;
-    final mm = int.tryParse(p[1]) ?? 1;
-    final yy = int.tryParse(p[2]) ?? DateTime.now().year;
-    return DateTime(yy, mm, dd);
+DateTime? _tryParseAnyDateNullable(String s) {
+  final x = s.trim();
+  if (x.isEmpty) return null;
+
+  final normalized = x
+      .replaceAll('T', ' ')
+      .replaceAll('Z', '')
+      .replaceAll(',', ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+
+  if (normalized.contains('/')) {
+    final first = normalized.split(' ').first;
+    final p = first.split('/');
+    if (p.length == 3) {
+      final dd = int.tryParse(p[0]) ?? 1;
+      final mm = int.tryParse(p[1]) ?? 1;
+      final yy = int.tryParse(p[2]) ?? DateTime.now().year;
+
+      int hh = 0;
+      int min = 0;
+      int sec = 0;
+
+      if (normalized.contains(' ')) {
+        final timePart = normalized.split(' ').skip(1).join(' ');
+        final t = timePart.split(':').map((e) => int.tryParse(e) ?? 0).toList();
+        if (t.isNotEmpty) hh = t[0];
+        if (t.length > 1) min = t[1];
+        if (t.length > 2) sec = t[2];
+      }
+
+      return DateTime(yy, mm, dd, hh, min, sec);
+    }
   }
 
-  // "27 Feb 2026"
-  final parts = x.split(RegExp(r'\s+'));
+  final parts = normalized.split(RegExp(r'\s+'));
   if (parts.length >= 3) {
     final dd = int.tryParse(parts[0]) ?? 1;
     final mm = _monthToInt(parts[1]);
     final yy = int.tryParse(parts[2]) ?? DateTime.now().year;
-    if (mm >= 1 && mm <= 12) return DateTime(yy, mm, dd);
+
+    if (mm >= 1 && mm <= 12) {
+      int hh = 0;
+      int min = 0;
+      int sec = 0;
+
+      if (parts.length >= 4) {
+        final timePart = parts.sublist(3).join(' ');
+        final t = timePart.split(':').map((e) => int.tryParse(e) ?? 0).toList();
+        if (t.isNotEmpty) hh = t[0];
+        if (t.length > 1) min = t[1];
+        if (t.length > 2) sec = t[2];
+      }
+
+      return DateTime(yy, mm, dd, hh, min, sec);
+    }
   }
 
-  // fallback: try ISO
   try {
-    return DateTime.parse(x);
+    return DateTime.parse(normalized);
   } catch (_) {
-    return DateTime.now();
+    return null;
   }
 }
 
@@ -922,6 +420,10 @@ String _formatDate(DateTime dt) {
 }
 
 String _formatTime(DateTime dt) {
+  if (dt.hour == 0 && dt.minute == 0 && dt.second == 0) {
+    return "—";
+  }
+
   int h = dt.hour;
   final ampm = h >= 12 ? "PM" : "AM";
   h = h % 12;
@@ -929,6 +431,12 @@ String _formatTime(DateTime dt) {
   final mm = dt.minute.toString().padLeft(2, '0');
   return "$h:$mm $ampm";
 }
+
+bool _isSameDay(DateTime a, DateTime b) {
+  return a.year == b.year && a.month == b.month && a.day == b.day;
+}
+
+DateTime _startOfDay(DateTime x) => DateTime(x.year, x.month, x.day);
 
 List<double> _makeSeries(String seed) {
   final hash = seed.codeUnits.fold<int>(0, (a, b) => a + b);
@@ -947,7 +455,6 @@ List<double> _makeSeries(String seed) {
 /* ================================
   SCREEN
 ================================ */
-
 class CorporateActionsScreen extends StatefulWidget {
   const CorporateActionsScreen({super.key});
 
@@ -958,32 +465,45 @@ class CorporateActionsScreen extends StatefulWidget {
 class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
   final _svc = UserService();
 
-  // ✅ fallback asset logo
   final ImageProvider corporateLogo = const AssetImage(
     AppAssets.corporateActions,
   );
 
-  // ✅ pagination
   final ScrollController _scroll = ScrollController();
-  static const int _pageSize = 50; // ✅ 1 page = 50
+
+  static const int _apiPageSize = 50;
+
   int _page = 1;
-  bool _loading = true; // first load
-  bool _pageLoading = false; // next page load
+
+  bool _loading = true;
+  bool _pageLoading = false;
   bool _hasMore = true;
 
   String _err = "";
   List<CorporateActionItem> _items = [];
 
-  // ✅ chips filter
   String _eventFilter = "All";
   DateTime? _dateFrom;
   DateTime? _dateTo;
+
+  String _normalizeEventType(String value) {
+    return value
+        .toLowerCase()
+        .replaceAll('&', '-')
+        .replaceAll('/', '-')
+        .replaceAll('_', ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+  }
 
   static const List<String> _eventFilters = [
     "All",
     "AGM-EGM",
     "Announcement",
     "Board Meeting",
+    "Bonus",
+    "Dividend - Interim",
+    "Splits",
   ];
 
   @override
@@ -1003,7 +523,6 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
   void _onScroll() {
     if (!_scroll.hasClients) return;
     final pos = _scroll.position;
-
     final nearBottom = pos.pixels >= (pos.maxScrollExtent - 220);
 
     if (nearBottom && !_loading && !_pageLoading && _hasMore && _err.isEmpty) {
@@ -1011,14 +530,7 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
     }
   }
 
-  void _log(String msg) {
-    // ignore: avoid_print
-    print("[CorporateActions] $msg");
-  }
-
   List<dynamic> _extractList(Map<String, dynamic> res) {
-    // backend patterns supported:
-    // {data: [...]} OR {data: {items:[...]}} OR {items:[...]}
     if (res["data"] is List) return List<dynamic>.from(res["data"]);
     if (res["items"] is List) return List<dynamic>.from(res["items"]);
 
@@ -1033,6 +545,79 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
 
     if (res["results"] is List) return List<dynamic>.from(res["results"]);
     return <dynamic>[];
+  }
+
+  String _extractSearchableEvent(CorporateActionItem item) {
+    final event = _normalizeEventType(item.eventType ?? "");
+    if (event.isNotEmpty) return event;
+
+    final desc = _normalizeEventType(item.desc);
+    return desc;
+  }
+
+  bool _matchesEventFilter(CorporateActionItem item, String selected) {
+    if (selected == "all") return true;
+
+    final hay = _extractSearchableEvent(item);
+
+    if (selected == "agm-egm") {
+      return hay.contains("agm-egm") ||
+          hay.contains("agm egm") ||
+          hay.contains("agm / egm") ||
+          hay.contains("agm") ||
+          hay.contains("egm");
+    }
+
+    if (selected == "board meeting") {
+      return hay.contains("board meeting");
+    }
+
+    if (selected == "announcement") {
+      return hay.contains("announcement");
+    }
+
+    if (selected == "bonus") {
+      return hay.contains("bonus");
+    }
+
+    if (selected == "dividend - interim") {
+      return hay.contains("dividend - interim") ||
+          hay.contains("dividend interim") ||
+          hay.contains("dividend-interim") ||
+          hay.contains("interim dividend");
+    }
+
+    if (selected == "splits") {
+      return hay.contains("split") ||
+          hay.contains("splits") ||
+          hay.contains("stock split");
+    }
+
+    return hay.contains(selected);
+  }
+
+  bool _isCurrentItem(CorporateActionItem item) {
+    final today = _startOfDay(DateTime.now());
+    final effective = item.exDateObj ?? item.dtObj;
+    final itemDay = _startOfDay(effective);
+    return !itemDay.isBefore(today);
+  }
+
+  void _sortCorporateActions(List<CorporateActionItem> list) {
+    final today = _startOfDay(DateTime.now());
+
+    list.sort((a, b) {
+      final aDate = _startOfDay(a.exDateObj ?? a.dtObj);
+      final bDate = _startOfDay(b.exDateObj ?? b.dtObj);
+
+      final aIsToday = _isSameDay(aDate, today);
+      final bIsToday = _isSameDay(bDate, today);
+
+      if (aIsToday && !bIsToday) return -1;
+      if (!aIsToday && bIsToday) return 1;
+
+      return aDate.compareTo(bDate);
+    });
   }
 
   Future<void> _fetch({required bool reset}) async {
@@ -1055,14 +640,13 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
 
       final res = await _svc.getLatestCorporateActions(
         page: _page,
-        pageSize: _pageSize,
+        pageSize: _apiPageSize,
+        eventType: null, // filter local side pe hoga
       );
 
       final rawList = _extractList(res);
 
-      _log("page=$_page size=$_pageSize got=${rawList.length}");
-
-      final list = rawList
+      final fetchedItems = rawList
           .whereType<Map>()
           .map(
             (m) => CorporateActionItem.fromJson(
@@ -1072,18 +656,29 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
           )
           .toList();
 
-      final gotLess = list.length < _pageSize;
+      // Sirf current date aur future date ka data
+      final currentAndUpcoming = fetchedItems.where(_isCurrentItem).toList();
 
       if (!mounted) return;
+
       setState(() {
-        _items = reset ? list : [..._items, ...list];
+        if (reset) {
+          _items = currentAndUpcoming;
+        } else {
+          _items = [..._items, ...currentAndUpcoming];
+        }
+
+        _sortCorporateActions(_items);
+
         _page = _page + 1;
-        _hasMore = !gotLess && list.isNotEmpty;
+
+        // hasMore raw api list ke basis pe decide karo
+        _hasMore = rawList.length >= _apiPageSize;
+
         _loading = false;
         _pageLoading = false;
       });
     } catch (e) {
-      _log("ERROR: $e");
       if (!mounted) return;
       setState(() {
         _err = e.toString();
@@ -1093,36 +688,39 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
     }
   }
 
-  // ✅ apply chips + date filter (same)
   List<CorporateActionItem> _applyFilters(List<CorporateActionItem> src) {
     Iterable<CorporateActionItem> out = src;
 
-    if (_eventFilter != "All") {
-      final f = _eventFilter.toLowerCase();
-      out = out.where((x) => (x.eventType ?? "").toLowerCase() == f);
+    // always today + upcoming only
+    out = out.where(_isCurrentItem);
+
+    // event filter
+    final selected = _normalizeEventType(_eventFilter);
+    if (selected != "all") {
+      out = out.where((x) => _matchesEventFilter(x, selected));
     }
 
+    // from date
     if (_dateFrom != null) {
       final from = DateTime(_dateFrom!.year, _dateFrom!.month, _dateFrom!.day);
-      out = out.where(
-        (x) => x.dtObj.isAfter(from.subtract(const Duration(days: 1))),
-      );
-    }
-    if (_dateTo != null) {
-      final to = DateTime(
-        _dateTo!.year,
-        _dateTo!.month,
-        _dateTo!.day,
-        23,
-        59,
-        59,
-      );
-      out = out.where(
-        (x) => x.dtObj.isBefore(to.add(const Duration(seconds: 1))),
-      );
+      out = out.where((x) {
+        final d = _startOfDay(x.exDateObj ?? x.dtObj);
+        return !d.isBefore(from);
+      });
     }
 
-    return out.toList();
+    // to date
+    if (_dateTo != null) {
+      final to = DateTime(_dateTo!.year, _dateTo!.month, _dateTo!.day);
+      out = out.where((x) {
+        final d = _startOfDay(x.exDateObj ?? x.dtObj);
+        return !d.isAfter(to);
+      });
+    }
+
+    final result = out.toList();
+    _sortCorporateActions(result);
+    return result;
   }
 
   Future<void> _openDateFilterSheet() async {
@@ -1270,14 +868,10 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
     );
   }
 
-  void openModal(CorporateActionItem item) {
-    showActionModel(context, data: item);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final visible = _applyFilters(_items);
-    final count = visible.length.toString();
+    final filtered = _applyFilters(_items);
+    final count = filtered.length.toString();
 
     return AppScaffold(
       title: "Corporate Actions",
@@ -1285,7 +879,7 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
       child: RefreshIndicator(
         onRefresh: () => _fetch(reset: true),
         child: SingleChildScrollView(
-          controller: _scroll, // ✅ important
+          controller: _scroll,
           physics: const AlwaysScrollableScrollPhysics(
             parent: BouncingScrollPhysics(),
           ),
@@ -1295,22 +889,22 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 10),
-
-                // _EventFilterBar(
-                //   items: _eventFilters,
-                //   value: _eventFilter,
-                //   onChange: (v) => setState(() => _eventFilter = v),
-                // ),
+                _EventFilterBar(
+                  items: _eventFilters,
+                  value: _eventFilter,
+                  onChange: (v) {
+                    setState(() {
+                      _eventFilter = v;
+                    });
+                  },
+                ),
                 const SizedBox(height: 10),
-
                 _TitleRow(
                   title: "Announcements",
                   count: count,
                   onFilter: _openDateFilterSheet,
                 ),
-
                 const SizedBox(height: 10),
-
                 if (_loading) ...[
                   _SkeletonCard(),
                   const SizedBox(height: 12),
@@ -1361,7 +955,7 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
                       ],
                     ),
                   ),
-                ] else if (visible.isEmpty) ...[
+                ] else if (filtered.isEmpty) ...[
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
@@ -1370,7 +964,7 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Text(
-                      "No corporate actions found.",
+                      "No current corporate actions found.",
                       style: TextStyle(
                         color: Color(0xFF0E1116),
                         fontWeight: FontWeight.w700,
@@ -1378,23 +972,18 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
                     ),
                   ),
                 ] else ...[
-                  ...visible.map(
+                  ...filtered.map(
                     (it) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: _AnnouncementCard(
-                        item: it,
-                        onView: () => openModal(it),
-                      ),
+                      child: _AnnouncementCard(item: it),
                     ),
                   ),
-
-                  // ✅ bottom pagination loader
                   if (_pageLoading)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 14),
                       child: Center(child: CircularProgressIndicator()),
                     )
-                  else if (!_hasMore && visible.isNotEmpty)
+                  else if (!_hasMore && filtered.isNotEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 14),
                       child: Center(
@@ -1420,7 +1009,6 @@ class _CorporateActionsScreenState extends State<CorporateActionsScreen> {
 /* ================================
   FILTER CHIPS
 ================================ */
-
 class _EventFilterBar extends StatelessWidget {
   final List<String> items;
   final String value;
@@ -1478,9 +1066,8 @@ class _EventFilterBar extends StatelessWidget {
 }
 
 /* ================================
-  Title Row
+  TITLE ROW
 ================================ */
-
 class _TitleRow extends StatelessWidget {
   final String title;
   final String count;
@@ -1552,21 +1139,68 @@ class _TitleRow extends StatelessWidget {
 }
 
 /* ================================
-  Card (logo from API base url + symbol + .png)
+  CARD
 ================================ */
-
-class _AnnouncementCard extends StatelessWidget {
+class _AnnouncementCard extends StatefulWidget {
   final CorporateActionItem item;
-  final VoidCallback onView;
 
-  const _AnnouncementCard({required this.item, required this.onView});
+  const _AnnouncementCard({required this.item});
+
+  @override
+  State<_AnnouncementCard> createState() => _AnnouncementCardState();
+}
+
+class _AnnouncementCardState extends State<_AnnouncementCard>
+    with SingleTickerProviderStateMixin {
+  bool _expanded = false;
+
+  Widget _infoRow(
+    BuildContext context, {
+    required String label,
+    required String value,
+    int maxLines = 3,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 88,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textMuted(context),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              value.isEmpty ? "—" : value,
+              maxLines: maxLines,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.text(context),
+                height: 1.35,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final item = widget.item;
     final isDark = AppColors.isDark(context);
 
     return Container(
-      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.card(context),
         border: Border.all(
@@ -1576,43 +1210,43 @@ class _AnnouncementCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              SizedBox(
-                width: 56,
-                height: 56,
-                child: Center(
-                  child: PrideLogo(
-                    symbol: item.symbol,
-                    size: 52, // ✅ bigger logo
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: Center(
+                    child: PrideLogo(
+                      symbol: item.symbol,
+                      company: item.company,
+                      size: 52,
+                    ),
                   ),
                 ),
-              ),
-
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.company,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14.24,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.text(context),
-                        height: 1.15,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.company,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14.24,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.text(context),
+                          height: 1.15,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -1626,7 +1260,7 @@ class _AnnouncementCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
-                              item.symbol,
+                              item.symbol.isEmpty ? "—" : item.symbol,
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w900,
@@ -1635,7 +1269,6 @@ class _AnnouncementCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
@@ -1658,100 +1291,155 @@ class _AnnouncementCard extends StatelessWidget {
                               ),
                             ),
                           ),
+                          if ((item.eventType ?? "").isNotEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFEFF6FF),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                item.eventType!,
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(0xFF1D4ED8),
+                                ),
+                              ),
+                            ),
                         ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      item.exDate,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.text(context),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item.time,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.text(context),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    InkWell(
+                      onTap: () {
+                        setState(() => _expanded = !_expanded);
+                      },
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF23262B)
+                              : const Color(0xFFF6F7F9),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          _expanded
+                              ? Icons.keyboard_arrow_up
+                              : Icons.keyboard_arrow_down,
+                          size: 20,
+                          color: AppColors.text(context),
+                        ),
                       ),
                     ),
                   ],
                 ),
+              ],
+            ),
+          ),
+          AnimatedCrossFade(
+            firstChild: const SizedBox.shrink(),
+            secondChild: Container(
+              width: double.infinity,
+              margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF23262B)
+                    : const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isDark
+                      ? const Color(0xFF34373C)
+                      : const Color(0xFFE5E7EB),
+                ),
               ),
-              const SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              child: Column(
                 children: [
-                  Text(
-                    item.date,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.text(context),
-                    ),
+                  _infoRow(
+                    context,
+                    label: "Description",
+                    value: item.desc,
+                    maxLines: 8,
                   ),
-                  Text(
-                    item.time,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.text(context),
-                    ),
+                  _infoRow(
+                    context,
+                    label: "Ex Date",
+                    value: item.exDate,
+                    maxLines: 1,
                   ),
+                  _infoRow(
+                    context,
+                    label: "ISIN",
+                    value: item.isin,
+                    maxLines: 2,
+                  ),
+                  _infoRow(
+                    context,
+                    label: "File Size",
+                    value: item.fileSize,
+                    maxLines: 1,
+                  ),
+                  _infoRow(
+                    context,
+                    label: "Sequence ID",
+                    value: item.seqId,
+                    maxLines: 1,
+                  ),
+                  _infoRow(
+                    context,
+                    label: "Date",
+                    value: item.date,
+                    maxLines: 1,
+                  ),
+                  _infoRow(
+                    context,
+                    label: "Time",
+                    value: item.time,
+                    maxLines: 1,
+                  ),
+                  if ((item.attachText ?? '').isNotEmpty)
+                    _infoRow(
+                      context,
+                      label: "Attachment",
+                      value: item.attachText!,
+                      maxLines: 2,
+                    ),
                 ],
               ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          LayoutBuilder(
-            builder: (context, c) {
-              final w = c.maxWidth;
-              return Sparkline(data: item.series, width: w, height: 90);
-            },
-          ),
-          const SizedBox(height: 10),
-          Text(
-            item.desc,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w900,
-              color: AppColors.text(context),
             ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  "ISIN: ${item.isin}",
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textMuted(context),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                item.fileSize,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textMuted(context),
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          InkWell(
-            onTap: onView,
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(
-                color: AppColors.card(context),
-                border: Border.all(color: AppColors.primary, width: 2),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                "View Details",
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.text(context),
-                ),
-              ),
-            ),
+            crossFadeState: _expanded
+                ? CrossFadeState.showSecond
+                : CrossFadeState.showFirst,
+            duration: const Duration(milliseconds: 220),
           ),
         ],
       ),
@@ -1760,9 +1448,8 @@ class _AnnouncementCard extends StatelessWidget {
 }
 
 /* ================================
-  Date Tile
+  DATE TILE
 ================================ */
-
 class _DateTile extends StatelessWidget {
   final String label;
   final String value;
@@ -1815,9 +1502,8 @@ class _DateTile extends StatelessWidget {
 }
 
 /* ================================
-  Skeleton
+  SKELETON
 ================================ */
-
 class _SkeletonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -1831,168 +1517,4 @@ class _SkeletonCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/* ================================
-  Sparkline
-================================ */
-
-class Sparkline extends StatefulWidget {
-  final List<double> data;
-  final double width;
-  final double height;
-
-  const Sparkline({
-    super.key,
-    required this.data,
-    required this.width,
-    required this.height,
-  });
-
-  @override
-  State<Sparkline> createState() => _SparklineState();
-}
-
-class _SparklineState extends State<Sparkline> {
-  int? _idx;
-
-  @override
-  Widget build(BuildContext context) {
-    if (widget.data.isEmpty) return const SizedBox.shrink();
-
-    return SizedBox(
-      width: widget.width,
-      height: widget.height,
-      child: GestureDetector(
-        onTapDown: (d) => _setFromX(d.localPosition.dx),
-        onPanStart: (d) => _setFromX(d.localPosition.dx),
-        onPanUpdate: (d) => _setFromX(d.localPosition.dx),
-        onPanEnd: (_) => setState(() => _idx = null),
-        child: CustomPaint(
-          painter: _SparkPainter(data: widget.data, activeIndex: _idx),
-        ),
-      ),
-    );
-  }
-
-  void _setFromX(double x) {
-    final n = widget.data.length;
-    const pad = 6.0;
-    final w = widget.width;
-    final segW = n > 1 ? (w - pad * 2) / (n - 1) : (w - pad * 2);
-    final raw = ((x - pad) / (segW == 0 ? 1 : segW)).round();
-    final idx = raw.clamp(0, n - 1);
-    setState(() => _idx = idx);
-  }
-}
-
-class _SparkPainter extends CustomPainter {
-  final List<double> data;
-  final int? activeIndex;
-
-  _SparkPainter({required this.data, required this.activeIndex});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const pad = 6.0;
-    const green = Color(0xFF58BD7D);
-
-    final minV = data.reduce(min);
-    final maxV = data.reduce(max);
-    final rng = (maxV - minV) == 0 ? 1.0 : (maxV - minV);
-
-    Offset pFor(int i) {
-      final segW = data.length > 1
-          ? (size.width - pad * 2) / (data.length - 1)
-          : (size.width - pad * 2);
-      final x = pad + i * segW;
-      final y = pad + (1 - ((data[i] - minV) / rng)) * (size.height - pad * 2);
-      return Offset(x, y);
-    }
-
-    final path = Path()..moveTo(pFor(0).dx, pFor(0).dy);
-    for (int i = 1; i < data.length; i++) {
-      path.lineTo(pFor(i).dx, pFor(i).dy);
-    }
-
-    final fill = Path.from(path)
-      ..lineTo(pFor(data.length - 1).dx, size.height - pad)
-      ..lineTo(pFor(0).dx, size.height - pad)
-      ..close();
-
-    final fillPaint = Paint()
-      ..style = PaintingStyle.fill
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          const Color(0xFF45B26B).withOpacity(0.35),
-          const Color(0xFF45B26B).withOpacity(0.0),
-        ],
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
-
-    canvas.drawPath(fill, fillPaint);
-
-    final linePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..color = green;
-
-    canvas.drawPath(path, linePaint);
-
-    if (activeIndex != null) {
-      final i = activeIndex!.clamp(0, data.length - 1);
-      final pt = pFor(i);
-
-      final dashPaint = Paint()
-        ..color = const Color(0xFF22C55E)
-        ..strokeWidth = 1;
-
-      const dashH = 4.0;
-      const gap = 2.0;
-      double y = 0;
-      while (y < size.height) {
-        canvas.drawLine(
-          Offset(pt.dx, y),
-          Offset(pt.dx, min(y + dashH, size.height)),
-          dashPaint,
-        );
-        y += dashH + gap;
-      }
-
-      final label = data[i].toStringAsFixed(2);
-      final tp = TextPainter(
-        text: TextSpan(
-          text: label,
-          style: const TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-
-      const boxW = 64.0;
-      const boxH = 26.0;
-
-      final bx = (pt.dx - boxW / 2).clamp(0.0, size.width - boxW);
-      final by = (pt.dy - 40).clamp(0.0, size.height - boxH);
-
-      final rrect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(bx, by, boxW, boxH),
-        const Radius.circular(6),
-      );
-      canvas.drawRRect(rrect, Paint()..color = Colors.black.withOpacity(0.8));
-
-      tp.paint(
-        canvas,
-        Offset(bx + (boxW - tp.width) / 2, by + (boxH - tp.height) / 2),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _SparkPainter oldDelegate) =>
-      oldDelegate.data != data || oldDelegate.activeIndex != activeIndex;
 }

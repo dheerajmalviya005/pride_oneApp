@@ -35,4 +35,13 @@ class AppAssets {
   static const String sign = "assets/images/sign.png";
   static const String wel = "assets/images/wel.png";
   static const String searchLogo = "assets/images/slogo.png";
+    static const String men = "assets/images/pngtree-man-avatar-image-for-profile-png-image_13001882.png";
+  static const String women = "assets/images/girl.jpg";
+  static const String plogo = "assets/images/Frame 1000004255.png";
+    static const String slogo = "assets/images/slogo.png";
+    static const String otp = "assets/images/otp copy.webp";
+      static const String wele = "assets/images/PrideLogo copy.png";
+
+
+
 }

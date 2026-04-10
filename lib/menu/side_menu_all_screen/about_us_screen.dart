@@ -76,7 +76,7 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
     _ContactItem(
       id: 2,
       title: "Telephone",
-      value: "+91 9998138139",
+      value: "+91 9662767575",
       icon: "phone",
     ),
     _ContactItem(
@@ -235,7 +235,7 @@ class _AbouteUsScreenState extends State<AbouteUsScreen> {
                     _infoRow("CIN No.", "U67190GJ2022PTC130684"),
                     _infoRow("STARTUP INDIA REG", "DIPPI38800"),
                     _infoRow("Research Analyst", "Apeksha Bansal"),
-                    _infoRow("Telephone", "+91 9998138139"),
+                    _infoRow("Telephone", "+91 9662767575"),
                     _infoRow("Email", "compliance@pridecons.com"),
                     _infoRow("Registration No.", "INH000010362"),
                     _infoRow("Validity", "Oct 21, 2022 - Perpetual"),

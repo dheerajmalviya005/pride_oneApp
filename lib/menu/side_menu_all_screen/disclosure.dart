@@ -945,7 +945,7 @@ class _ContactOffice extends StatelessWidget {
           children: [
             TextSpan(text: "Contact: "),
             TextSpan(
-              text: "+91-9998138139",
+              text: "+91-9662767575",
               style: TextStyle(fontWeight: FontWeight.w800),
             ),
           ],

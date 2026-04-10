@@ -35,7 +35,7 @@ class PrideLogo extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: const Color(0xFFF2F4F7), // Light gray for placeholder
+        color: const Color(0xFFF2F4F7),
         borderRadius: BorderRadius.circular(size),
       ),
       alignment: Alignment.center,
@@ -65,12 +65,12 @@ class PrideLogo extends StatelessWidget {
         fit: BoxFit.contain,
         placeholder: (context, url) => _placeholder(),
         errorWidget: (context, url, error) => _placeholder(),
-        httpHeaders: {'Accept': 'image/*'},
+        httpHeaders: const {'Accept': 'image/*'},
         cacheKey: url,
-        maxWidthDiskCache: (size * MediaQuery.of(context).devicePixelRatio)
-            .round(),
-        maxHeightDiskCache: (size * MediaQuery.of(context).devicePixelRatio)
-            .round(),
+        maxWidthDiskCache:
+            (size * MediaQuery.of(context).devicePixelRatio).round(),
+        maxHeightDiskCache:
+            (size * MediaQuery.of(context).devicePixelRatio).round(),
       ),
     );
   }
@@ -105,41 +105,40 @@ class _CorporateCalendarMainState extends State<CorporateCalendarMain> {
   Widget build(BuildContext context) {
     final item = widget.item;
 
-    // Extract data from API response
-    final String stockName = (item["stockName"] ?? item["stockShortName"] ?? "")
-        .toString();
+    final String stockName =
+        (item["stockName"] ?? item["stockShortName"] ?? "").toString();
+
     final String company = stockName.isNotEmpty
         ? stockName
         : (item["company"] ?? "").toString();
+
     final String type =
         (item["resultType"] ?? item["eventType"] ?? item["type"] ?? "")
             .toString();
+
     final String symbol =
         (item["symbol"] ?? item["mcSymbol"] ?? item["scId"] ?? "").toString();
 
-    // Price and change data
     final double price = (item["ltp"] is num)
         ? (item["ltp"] as num).toDouble()
         : (item["price"] is num)
-        ? (item["price"] as num).toDouble()
-        : 0;
+            ? (item["price"] as num).toDouble()
+            : 0;
 
     final double change = (item["change"] is num)
         ? (item["change"] as num).toDouble()
         : (item["changeAbs"] is num)
-        ? (item["changeAbs"] as num).toDouble()
-        : 0;
+            ? (item["changeAbs"] as num).toDouble()
+            : 0;
 
-    // Calculate percentage change
-    final double changePct = price > 0
-        ? (change / price) * 100
-        : (item["changePct"] is num)
+    final double changePct = (item["changePct"] is num)
         ? (item["changePct"] as num).toDouble()
-        : 0;
+        : (item["priceChangePercent"] is num)
+            ? (item["priceChangePercent"] as num).toDouble()
+            : (price > 0 ? (change / price) * 100 : 0);
 
-    // Date data
-    final String announced = (item["date"] ?? item["announced"] ?? "")
-        .toString();
+    final String announced =
+        (item["date"] ?? item["announced"] ?? "").toString();
     final String exDate = (item["exDate"] ?? "").toString();
 
     final initials = _getInitials(company);
@@ -148,19 +147,15 @@ class _CorporateCalendarMainState extends State<CorporateCalendarMain> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Timeline column
         SizedBox(
           width: 15,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // top line
               if (widget.index == 0)
                 const SizedBox(height: 5)
               else
                 Container(width: 3, height: 14, color: CalendarColors.timeline),
-
-              // dot
               Container(
                 width: 15,
                 height: 15,
@@ -170,8 +165,6 @@ class _CorporateCalendarMainState extends State<CorporateCalendarMain> {
                   border: Border.all(color: CalendarColors.white, width: 2),
                 ),
               ),
-
-              // bottom line
               if (widget.isLast)
                 const SizedBox(height: 16)
               else
@@ -179,10 +172,7 @@ class _CorporateCalendarMainState extends State<CorporateCalendarMain> {
             ],
           ),
         ),
-
         const SizedBox(width: 10),
-
-        // Card
         Expanded(
           child: Container(
             margin: const EdgeInsets.only(bottom: 10),
@@ -204,25 +194,39 @@ class _CorporateCalendarMainState extends State<CorporateCalendarMain> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // Logo using PrideLogo widget - REMOVED PINK BG, INCREASED SIZE
                     Container(
-                      width: 56, // Increased from 50
-                      height: 56, // Increased from 50
+                      width: 56,
+                      height: 56,
                       margin: const EdgeInsets.only(right: 10),
                       decoration: BoxDecoration(
-                        // REMOVED: color: const Color(0xFFFDE6E6), // Pink color removed
                         borderRadius: BorderRadius.circular(12),
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: Center(
-                        child: PrideLogo(
-                          symbol: symbol,
-                          size: 44, // Increased from 28
-                        ),
+                        child: symbol.isNotEmpty
+                            ? PrideLogo(
+                                symbol: symbol,
+                                size: 44,
+                              )
+                            : Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF2F4F7),
+                                  borderRadius: BorderRadius.circular(22),
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  initials,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF111827),
+                                  ),
+                                ),
+                              ),
                       ),
                     ),
-
-                    // company + type
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,8 +255,6 @@ class _CorporateCalendarMainState extends State<CorporateCalendarMain> {
                         ],
                       ),
                     ),
-
-                    // price + gain
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
@@ -296,10 +298,7 @@ class _CorporateCalendarMainState extends State<CorporateCalendarMain> {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 10),
-
-                // row2 - Dates
                 Row(
                   children: [
                     Expanded(
@@ -353,17 +352,14 @@ class _CorporateCalendarMainState extends State<CorporateCalendarMain> {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 12),
-
-                // Symbol tag row
                 Row(
                   children: [
                     Container(
                       width: 12,
                       height: 12,
                       decoration: const BoxDecoration(
-                        color: Color(0xFFFFDA93), // Keep the yellow circle
+                        color: Color(0xFFFFDA93),
                         shape: BoxShape.circle,
                       ),
                     ),

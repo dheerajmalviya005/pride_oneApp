@@ -35,6 +35,8 @@ import '../menu/side_menu_all_screen/refund_policy.dart';
 import '../menu/side_menu_all_screen/PlanScreens/PremiumPlanSheetModel/payment_status_screen.dart';
 import '../screens/profile/sub_profile_screens/EditProfileScreen.dart';
 import '../menu/side_menu_all_screen/PrivacyPolicy.dart';
+import '../screens/markets/market_events_subscreens/stock_financial_detail_screen.dart';
+
 
 class AppRoutes {
   AppRoutes._();
@@ -74,6 +76,8 @@ class AppRoutes {
   static const refundpolicy = "/refundpolicy";
   static const paymentStatus = "/paymentStatus";
   static const editProfile = "/editProfile";
+    static const stockdetail = "/stockdetail";
+
   static const String privacyPolicyScreen = '/privacy-policy';
 
 
@@ -109,7 +113,15 @@ class AppRoutes {
     planGridScreen: (_) => const PlanGridScreen(),
     searchstock: (_) => const SearchScreen2(),
     livepulse: (_) => const LivePulseScreen(),
-    snaptrade: (_) => const SnapTradeScreen(),
+    snaptrade: (context) {
+  final args = ModalRoute.of(context)!.settings.arguments as Map;
+
+  return SnapTradeScreen(
+    symbol: args['symbol'],
+    name: args['name'],
+    imageUrl: args['imageUrl'] ?? '',
+  );
+},
     chat: (_) => const ChatScreen(),
     career: (_) => const CareerScreen(),
     complaint: (_) => const ComplaintBoardScreen(),
@@ -117,6 +129,16 @@ class AppRoutes {
     disclosure: (_) => const DisclosureScreen(),
     refundpolicy: (_) => const RefundPolicyScreen(),
     privacyPolicyScreen: (_) => const PrivacyPolicyScreen(),
+    stockdetail: (context) {
+  final args =
+      ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+
+  return StockFinancialDetailScreen(
+    symbol: (args?['symbol'] ?? '').toString(),
+    name: (args?['name'] ?? '').toString(),
+    imageUrl: (args?['imageUrl'] ?? '').toString(),
+  );
+},
     paymentStatus: (context) {
       final args =
           ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;

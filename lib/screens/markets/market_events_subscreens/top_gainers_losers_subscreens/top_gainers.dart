@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/colors.dart';
 import '../top_gainers_losers_screen.dart';
+import 'stock_tooltip.dart';
 
 class TopGainers extends StatelessWidget {
   final List<PreopenMoverItem> items;
@@ -29,7 +30,13 @@ class TopGainers extends StatelessWidget {
           text: text,
           sub: sub,
           logo: logoBuilder(items[i].symbol),
-          onTap: () {},
+          onTap: () {
+            showPreopenStockTooltip(
+              context,
+              item: items[i],
+              logo: logoBuilder(items[i].symbol),
+            );
+          },
         );
       },
     );
@@ -72,7 +79,6 @@ class _StockRow extends StatelessWidget {
           children: [
             SizedBox(width: 44, height: 44, child: Center(child: logo)),
             const SizedBox(width: 12),
-
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,9 +105,7 @@ class _StockRow extends StatelessWidget {
                 ],
               ),
             ),
-
             const SizedBox(width: 10),
-
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -114,8 +118,6 @@ class _StockRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-
-                // ✅ points + percent
                 _MoveLine(
                   isUp: isUp,
                   points: item.changeAbs,
@@ -133,8 +135,8 @@ class _StockRow extends StatelessWidget {
 
 class _MoveLine extends StatelessWidget {
   final bool isUp;
-  final double points; // change_abs
-  final double pct; // change_pct (already in percent units)
+  final double points;
+  final double pct;
   final Color accent;
 
   const _MoveLine({

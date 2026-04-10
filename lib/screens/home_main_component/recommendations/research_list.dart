@@ -4,9 +4,23 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/app_icons.dart';
 import '../../../widgets/loader.dart';
+import 'package:lottie/lottie.dart';
+import '../../../screens/bottom_all_navigation/main_nav.dart';
+
+/* ================================
+  LOGO URL HELPER
+================================ */
+const String LOGO_BASE_URL = "https://pridecons.com/api/v1/static/logo/";
+
+String buildLogoUrl(String symbol) {
+  final s = symbol.trim();
+  final safe = Uri.encodeComponent(s.isEmpty ? "NA" : s);
+  return "$LOGO_BASE_URL$safe.png";
+}
 
 class ResearchItem {
   final String id;
+  final String symbol;
   final String title;
   final String date;
   final String cash;
@@ -23,9 +37,12 @@ class ResearchItem {
   final List<String> recommendationType;
   final String? graphUrl;
   final String? partialProfit;
+  final String? logoUrl;
+  final DateTime? createdAtRaw;
 
   const ResearchItem({
     required this.id,
+    required this.symbol,
     required this.title,
     required this.date,
     required this.cash,
@@ -42,7 +59,12 @@ class ResearchItem {
     this.recommendationType = const [],
     this.graphUrl,
     this.partialProfit,
+    this.logoUrl,
+    this.createdAtRaw,
   });
+
+  bool get hasRationale =>
+      description.trim().isNotEmpty || subDescription.trim().isNotEmpty;
 
   factory ResearchItem.fromJson(Map<String, dynamic> json) {
     final recommendationType =
@@ -51,19 +73,25 @@ class ResearchItem {
             .toList() ??
         [];
 
+    final stockName = (json['stock_name'] ?? 'N/A').toString().trim();
+    final symbol = (json['symbol'] ?? json['stock_symbol'] ?? '')
+        .toString()
+        .trim();
+    final createdAtString = json['created_at']?.toString();
+
     return ResearchItem(
       id: (json['id'] ?? json['narration_id'] ?? '').toString(),
-      title: (json['stock_name'] ?? 'N/A').toString(),
-      date: _formatDate(json['created_at']?.toString()),
+      symbol: symbol,
+      title: stockName,
+      date: _formatDate(createdAtString),
       cash: recommendationType.isNotEmpty
           ? recommendationType.join(" | ")
           : '-',
       buyPrice: (json['entry_price'] ?? '-').toString(),
       targetPrice: (json['targets'] ?? '-').toString(),
       stopLoss: (json['stop_loss'] ?? '-').toString(),
-      description: (json['rational'] ?? 'No rationale available').toString(),
-      subDescription: (json['partial_profit'] ?? 'No partial profit details')
-          .toString(),
+      description: (json['rational'] ?? '').toString().trim(),
+      subDescription: (json['partial_profit'] ?? '').toString().trim(),
       website: (json['plan_type'] ?? 'Pridecons').toString(),
       target2: json['targets2']?.toString(),
       target3: json['targets3']?.toString(),
@@ -72,7 +100,23 @@ class ResearchItem {
       recommendationType: recommendationType,
       graphUrl: json['graph']?.toString(),
       partialProfit: json['partial_profit']?.toString(),
+      logoUrl:
+          (json['logo'] ??
+                  json['logo_url'] ??
+                  json['image'] ??
+                  json['image_url'])
+              ?.toString(),
+      createdAtRaw: _parseDate(createdAtString),
     );
+  }
+
+  static DateTime? _parseDate(String? isoDate) {
+    if (isoDate == null || isoDate.isEmpty) return null;
+    try {
+      return DateTime.parse(isoDate).toLocal();
+    } catch (_) {
+      return null;
+    }
   }
 
   static String _formatDate(String? isoDate) {
@@ -127,18 +171,48 @@ class ResearchList extends StatefulWidget {
 
 class _ResearchListState extends State<ResearchList> {
   String selectedTimeFilter = "All Time";
+
   final List<String> timeFilters = const [
     "All Time",
-    "6 Months",
+    "Last Weeks",
     "3 Months",
-    "Past Week",
+    "6 Months",
   ];
+
+  List<ResearchItem> _applyTimeFilter(List<ResearchItem> items) {
+    if (selectedTimeFilter == "All Time") return items;
+
+    final now = DateTime.now();
+    DateTime startDate;
+
+    switch (selectedTimeFilter) {
+      case "Last Weeks":
+        startDate = now.subtract(const Duration(days: 7));
+        break;
+      case "3 Months":
+        startDate = DateTime(now.year, now.month - 3, now.day);
+        break;
+      case "6 Months":
+        startDate = DateTime(now.year, now.month - 6, now.day);
+        break;
+      default:
+        return items;
+    }
+
+    return items.where((item) {
+      if (item.createdAtRaw == null) return true;
+      return item.createdAtRaw!.isAfter(startDate) ||
+          item.createdAtRaw!.isAtSameMomentAs(startDate);
+    }).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
     final double w = MediaQuery.of(context).size.width;
     final bool isWebLayout = kIsWeb || w >= 900;
     final borderColor = AppColors.primary;
+
+    final filteredData = _applyTimeFilter(widget.data);
 
     if (widget.isLoading) {
       return ListView.separated(
@@ -193,34 +267,150 @@ class _ResearchListState extends State<ResearchList> {
                     ),
                   ],
                 )
-              : widget.data.isEmpty
+              : filteredData.isEmpty
               ? ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   children: [
-                    Container(
-                      margin: const EdgeInsets.only(top: 20),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.card(context),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: AppColors.primary.withOpacity(0.25),
-                          width: 1,
+                    Align(
+                      alignment: Alignment.center,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: isWebLayout ? 700 : w,
+                        ),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: borderColor.withOpacity(0.25),
+                              width: 1,
+                            ),
+                            borderRadius: BorderRadius.circular(14),
+                            color: AppColors.card(context),
+                          ),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            child: Row(
+                              children: [
+                                const SizedBox(width: 6),
+                                ...timeFilters.map((f) {
+                                  final active = selectedTimeFilter == f;
+                                  return Padding(
+                                    padding: const EdgeInsets.only(right: 8),
+                                    child: InkWell(
+                                      onTap: () => setState(
+                                        () => selectedTimeFilter = f,
+                                      ),
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 8,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: active
+                                              ? AppColors.primary.withOpacity(
+                                                  0.12,
+                                                )
+                                              : Colors.transparent,
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          f,
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: active
+                                                ? FontWeight.w700
+                                                : FontWeight.w500,
+                                            color: active
+                                                ? borderColor
+                                                : AppColors.textMuted(context),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }),
+                                const SizedBox(width: 6),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
-                      child: Column(
-                        children: [
-                          const Icon(
-                            Icons.search_off,
-                            size: 40,
-                            color: Colors.grey,
+                    ),
+                    SizedBox(
+                      height: MediaQuery.of(context).size.height,
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: Padding(
+                          padding: const EdgeInsets.only(
+                            top: 20,
+                          ), // 👈 top 10px
+                          child: Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: AppColors.card(context),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SizedBox(
+                                  height: 240,
+                                  width: 240,
+                                  child: Lottie.network(
+                                    'https://lottie.host/ac5802b3-9771-4cf5-a17a-2237249e07d3/RSCQ9155I9.json',
+                                    repeat: true,
+                                    animate: true,
+                                    frameRate: FrameRate.max,
+                                  ),
+                                ),
+                                
+                                /// 🔥 CTA Button
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: ElevatedButton(
+                                    onPressed: () {
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => MainNav(
+                                            initialIndex: 3,
+                                          ), // 👈 PlanGridScreen
+                                        ),
+                                      );
+                                    },
+
+                                    style: ElevatedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 12,
+                                      ),
+                                      backgroundColor: AppColors.primary,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      elevation: 0,
+                                    ),
+
+                                    child: const Text(
+                                      "Activate Research Services",
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+
+                                const SizedBox(height: 4),
+                              ],
+                            ),
                           ),
-                          const SizedBox(height: 10),
-                          Text(
-                            "No research found",
-                            style: TextStyle(color: AppColors.text(context)),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ],
@@ -300,37 +490,7 @@ class _ResearchListState extends State<ResearchList> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    Align(
-                      alignment: Alignment.center,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: isWebLayout ? 700 : w,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                "${widget.data.length} Research Available",
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.text(context),
-                                ),
-                              ),
-                              Icon(
-                                AppIcons.featherSliders,
-                                size: 20,
-                                color: AppColors.primary,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    ...widget.data.map((item) {
+                    ...filteredData.map((item) {
                       return Align(
                         alignment: Alignment.center,
                         child: ConstrainedBox(
@@ -376,31 +536,11 @@ class _ResearchListState extends State<ResearchList> {
                                 children: [
                                   Row(
                                     children: [
-                                      Container(
-                                        width: 42,
-                                        height: 42,
-                                        decoration: BoxDecoration(
-                                          gradient: const LinearGradient(
-                                            colors: [
-                                              Color(0xFFFFB74D),
-                                              Color(0xFFFF9800),
-                                            ],
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            21,
-                                          ),
-                                        ),
-                                        alignment: Alignment.center,
-                                        child: Text(
-                                          item.title.isNotEmpty
-                                              ? item.title[0].toUpperCase()
-                                              : "T",
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 16,
-                                          ),
-                                        ),
+                                      CompanyLogo(
+                                        companyName: item.title,
+                                        symbol: item.symbol,
+                                        logoUrl: item.logoUrl,
+                                        size: 42,
                                       ),
                                       const SizedBox(width: 12),
                                       Expanded(
@@ -434,51 +574,67 @@ class _ResearchListState extends State<ResearchList> {
                                       _buildStatusBadge(context, item.status),
                                     ],
                                   ),
-                                  const SizedBox(height: 14),
-                                  Container(
-                                    width: double.infinity,
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.isDark(context)
-                                          ? const Color(0xFF1C1C1C)
-                                          : const Color(0xFFFFFBF5),
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: AppColors.primary.withOpacity(
-                                          0.22,
+                                  if (item.hasRationale) ...[
+                                    const SizedBox(height: 14),
+                                    Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.isDark(context)
+                                            ? const Color(0xFF1C1C1C)
+                                            : const Color(0xFFFFFBF5),
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                          color: AppColors.primary.withOpacity(
+                                            0.22,
+                                          ),
+                                          width: 1,
                                         ),
-                                        width: 1,
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          if (item.description
+                                              .trim()
+                                              .isNotEmpty)
+                                            Text(
+                                              item.description,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 14.2,
+                                                fontWeight: FontWeight.w700,
+                                                color: AppColors.text(context),
+                                              ),
+                                            ),
+                                          if (item.description
+                                                  .trim()
+                                                  .isNotEmpty &&
+                                              item.subDescription
+                                                  .trim()
+                                                  .isNotEmpty)
+                                            const SizedBox(height: 6),
+                                          if (item.subDescription
+                                              .trim()
+                                              .isNotEmpty)
+                                            Text(
+                                              item.subDescription,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w600,
+                                                height: 1.3,
+                                                color: AppColors.textMuted(
+                                                  context,
+                                                ),
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          item.description,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 14.2,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppColors.text(context),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          item.subDescription,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.w600,
-                                            height: 1.3,
-                                            color: AppColors.textMuted(context),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                                  ],
                                   const SizedBox(height: 12),
                                   Row(
                                     children: [
@@ -590,105 +746,102 @@ class _ResearchListState extends State<ResearchList> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      useSafeArea: false,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withOpacity(0.35),
       builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.8,
-          minChildSize: 0.6,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: BoxDecoration(
-                color: AppColors.card(context),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(24),
-                ),
+        final mq = MediaQuery.of(context);
+        final bottomInset = mq.viewInsets.bottom;
+        final maxHeight = mq.size.height * 0.82;
+
+        return AnimatedPadding(
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOut,
+          padding: EdgeInsets.only(bottom: bottomInset),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.card(context),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
               ),
-              child: Column(
-                children: [
-                  const SizedBox(height: 6),
-                  Container(
-                    width: 46,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: AppColors.textMuted(context).withOpacity(0.25),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
+            ),
+            child: SafeArea(
+              top: false,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: maxHeight),
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    8,
+                    16,
+                    16 + mq.padding.bottom,
                   ),
-                  const SizedBox(height: 14),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      controller: scrollController,
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-                      child: Column(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 46,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: AppColors.textMuted(
+                              context,
+                            ).withOpacity(0.25),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 48,
-                                height: 48,
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      Color(0xFFFFB74D),
-                                      Color(0xFFFF9800),
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(24),
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  item.title.isNotEmpty
-                                      ? item.title[0].toUpperCase()
-                                      : "T",
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 18,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      item.title,
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w900,
-                                        color: AppColors.text(context),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      item.date,
-                                      style: TextStyle(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.textMuted(context),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              _buildStatusBadge(context, item.status),
-                            ],
+                          CompanyLogo(
+                            companyName: item.title,
+                            symbol: item.symbol,
+                            logoUrl: item.logoUrl,
+                            size: 48,
                           ),
-                          const SizedBox(height: 18),
-                          _buildBottomTags(context, item),
-                          const SizedBox(height: 18),
-                          _sectionCard(
-                            context,
-                            title: "Rationale",
+                          const SizedBox(width: 12),
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                Text(
+                                  item.title,
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w900,
+                                    color: AppColors.text(context),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  item.date,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.textMuted(context),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _buildStatusBadge(context, item.status),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      _buildBottomTags(context, item),
+                      if (item.hasRationale) ...[
+                        const SizedBox(height: 18),
+                        _sectionCard(
+                          context,
+                          title: "Rationale",
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (item.description.trim().isNotEmpty)
                                 Text(
                                   item.description,
                                   style: TextStyle(
@@ -697,7 +850,10 @@ class _ResearchListState extends State<ResearchList> {
                                     color: AppColors.text(context),
                                   ),
                                 ),
+                              if (item.description.trim().isNotEmpty &&
+                                  item.subDescription.trim().isNotEmpty)
                                 const SizedBox(height: 8),
+                              if (item.subDescription.trim().isNotEmpty)
                                 Text(
                                   item.subDescription,
                                   style: TextStyle(
@@ -707,70 +863,67 @@ class _ResearchListState extends State<ResearchList> {
                                     color: AppColors.textMuted(context),
                                   ),
                                 ),
-                              ],
-                            ),
+                            ],
                           ),
-                          const SizedBox(height: 14),
-                          _sectionCard(
-                            context,
-                            title: "Plan Details",
-                            child: Column(
-                              children: [
-                                _detailRow(
-                                  context,
-                                  "Plan",
-                                  item.website.isEmpty ? "-" : item.website,
-                                ),
-                                _detailRow(
-                                  context,
-                                  "Plan Type",
-                                  item.planType.isEmpty ? "-" : item.planType,
-                                ),
-                                _detailRow(
-                                  context,
-                                  "Status",
-                                  item.status.isEmpty ? "-" : item.status,
-                                ),
-                                _detailRow(
-                                  context,
-                                  "Partial Profit",
-                                  (item.partialProfit ?? "").isEmpty
-                                      ? "-"
-                                      : item.partialProfit!,
-                                ),
-                              ],
+                        ),
+                      ],
+                      const SizedBox(height: 14),
+                      _sectionCard(
+                        context,
+                        title: "Plan Details",
+                        child: Column(
+                          children: [
+                            _detailRow(
+                              context,
+                              "Plan",
+                              item.website.isEmpty ? "-" : item.website,
                             ),
-                          ),
-                          const SizedBox(height: 16),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: () => Navigator.pop(context),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primary,
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              child: const Text(
-                                "Close",
-                                style: TextStyle(fontWeight: FontWeight.w900),
-                              ),
+                            _detailRow(
+                              context,
+                              "Plan Type",
+                              item.planType.isEmpty ? "-" : item.planType,
                             ),
-                          ),
-                        ],
+                            _detailRow(
+                              context,
+                              "Status",
+                              item.status.isEmpty ? "-" : item.status,
+                            ),
+                            // _detailRow(
+                            //   context,
+                            //   "Partial Profit",
+                            //   (item.partialProfit ?? "").isEmpty
+                            //       ? "-"
+                            //       : item.partialProfit!,
+                            // ),
+                          ],
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: const Text(
+                            "Close",
+                            style: TextStyle(fontWeight: FontWeight.w900),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            );
-          },
+            ),
+          ),
         );
       },
     );
@@ -972,6 +1125,81 @@ class _ResearchListState extends State<ResearchList> {
           SizedBox(height: 10),
           SkeletonLine(width: 120, height: 12),
         ],
+      ),
+    );
+  }
+}
+
+class CompanyLogo extends StatelessWidget {
+  final String companyName;
+  final String symbol;
+  final String? logoUrl;
+  final double size;
+
+  const CompanyLogo({
+    super.key,
+    required this.companyName,
+    required this.symbol,
+    this.logoUrl,
+    this.size = 42,
+  });
+
+  String _initials(String text) {
+    final cleaned = text.trim();
+    if (cleaned.isEmpty) return "NA";
+
+    final parts = cleaned
+        .split(RegExp(r'\s+'))
+        .where((e) => e.isNotEmpty)
+        .toList();
+    if (parts.length == 1) {
+      return parts.first.length >= 2
+          ? parts.first.substring(0, 2).toUpperCase()
+          : parts.first.toUpperCase();
+    }
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  Widget _fallback() {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFFFFB74D), Color(0xFFFF9800)],
+        ),
+        borderRadius: BorderRadius.circular(size / 2),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        _initials(companyName),
+        style: TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+          fontSize: size * 0.32,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final resolvedLogo = (logoUrl != null && logoUrl!.trim().isNotEmpty)
+        ? logoUrl!.trim()
+        : buildLogoUrl(symbol);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size / 2),
+      child: Image.network(
+        resolvedLogo,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _fallback(),
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return _fallback();
+        },
       ),
     );
   }

@@ -1,182 +1,3 @@
-// import 'package:flutter/material.dart';
-
-// import '../../core/constants/assets.dart';
-// import '../../core/constants/app_icons.dart';
-// import '../../widgets/app_scaffold.dart';
-// import '../../widgets/contact_card.dart';
-
-// import 'calendar_component/color_calender.dart';
-// import 'calendar_component/today_events.dart';
-// import 'calendar_component/upcoming_events.dart';
-// import 'calendar_component/past_events.dart';
-
-// class CalendarScreen extends StatefulWidget {
-//   const CalendarScreen({super.key});
-
-//   @override
-//   State<CalendarScreen> createState() => _CalendarScreenState();
-// }
-
-// class _CalendarScreenState extends State<CalendarScreen> {
-//   String tab = CalendarTabs.items.first;
-
-//   final List<Map<String, dynamic>> summary = const [
-//     {"id": "found", "label": "Events Found", "value": 34},
-//     {"id": "types", "label": "Events Types", "value": 8},
-//     {"id": "total", "label": "Total Events", "value": 100},
-//   ];
-
-//   Widget _renderTab() {
-//     if (tab == "Today") return const TodayEvents();
-//     if (tab == "Upcoming") return const UpcomingEvents();
-//     return const PastEvents();
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return AppScaffold(
-//       title: "Calendar",
-//       menuKey: "calendar",
-//       child: SingleChildScrollView(
-//         physics: const BouncingScrollPhysics(),
-//         child: Padding(
-//           padding: const EdgeInsets.all(14),
-//           child: Column(
-//             crossAxisAlignment: CrossAxisAlignment.start,
-//             children: [
-//               const Text(
-//                 "Calendar",
-//                 style: TextStyle(
-//                   fontSize: 18,
-//                   fontWeight: FontWeight.w700,
-//                   color: CalendarColors.text,
-//                 ),
-//               ),
-
-//               const SizedBox(height: 10),
-
-//               // Summary Wrap (same)
-//               Container(
-//                 decoration: BoxDecoration(
-//                   color: CalendarColors.white,
-//                   borderRadius: BorderRadius.circular(14),
-//                   border: Border.all(color: CalendarColors.border, width: 2),
-//                 ),
-//                 child: Row(
-//                   children: List.generate(summary.length, (i) {
-//                     final s = summary[i];
-//                     final isLast = i == summary.length - 1;
-//                     return Expanded(
-//                       child: Container(
-//                         padding: const EdgeInsets.symmetric(vertical: 12),
-//                         decoration: BoxDecoration(
-//                           border: !isLast
-//                               ? const Border(
-//                                   right: BorderSide(
-//                                     color: CalendarColors.border,
-//                                     width: 1,
-//                                   ),
-//                                 )
-//                               : null,
-//                         ),
-//                         child: Column(
-//                           children: [
-//                             Text(
-//                               "${s["value"]}",
-//                               style: const TextStyle(
-//                                 fontSize: 25,
-//                                 fontWeight: FontWeight.w500,
-//                                 color: CalendarColors.text,
-//                               ),
-//                             ),
-//                             const SizedBox(height: 2),
-//                             Text(
-//                               "${s["label"]}",
-//                               textAlign: TextAlign.center,
-//                               style: const TextStyle(
-//                                 fontSize: 13,
-//                                 color: CalendarColors.subText,
-//                               ),
-//                             ),
-//                           ],
-//                         ),
-//                       ),
-//                     );
-//                   }),
-//                 ),
-//               ),
-
-//               const SizedBox(height: 14),
-
-//               // Segment Tabs (same)
-//               Container(
-//                 padding: const EdgeInsets.all(4),
-//                 decoration: BoxDecoration(
-//                   borderRadius: BorderRadius.circular(14),
-//                   border: Border.all(color: const Color(0xFFFFEECC), width: 1),
-//                 ),
-//                 child: Row(
-//                   children: CalendarTabs.items.map((t) {
-//                     final active = tab == t;
-//                     return Expanded(
-//                       child: InkWell(
-//                         borderRadius: BorderRadius.circular(12),
-//                         onTap: () => setState(() => tab = t),
-//                         child: Container(
-//                           padding: const EdgeInsets.symmetric(vertical: 10),
-//                           decoration: BoxDecoration(
-//                             color: active
-//                                 ? CalendarColors.brandSoft
-//                                 : Colors.transparent,
-//                             borderRadius: BorderRadius.circular(12),
-//                             border: active
-//                                 ? Border.all(
-//                                     color: CalendarColors.border,
-//                                     width: 1,
-//                                   )
-//                                 : null,
-//                           ),
-//                           child: Center(
-//                             child: Text(
-//                               t,
-//                               style: TextStyle(
-//                                 fontSize: 13,
-//                                 fontWeight: FontWeight.w800,
-//                                 color: active
-//                                     ? CalendarColors.text
-//                                     : Colors.black,
-//                               ),
-//                             ),
-//                           ),
-//                         ),
-//                       ),
-//                     );
-//                   }).toList(),
-//                 ),
-//               ),
-
-//               const SizedBox(height: 8),
-
-//               // Section Title
-//               Text(
-//                 tab,
-//                 style: const TextStyle(
-//                   fontSize: 18,
-//                   fontWeight: FontWeight.w700,
-//                   color: CalendarColors.text,
-//                 ),
-//               ),
-
-//               const SizedBox(height: 8),
-
-//               _renderTab(),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }
 import 'package:flutter/material.dart';
 
 import '../../widgets/app_scaffold.dart';
@@ -197,6 +18,8 @@ class CalendarScreen extends StatefulWidget {
 
 class _CalendarScreenState extends State<CalendarScreen> {
   String tab = CalendarTabs.items.first;
+  DateTime? _selectedFromDate;
+  DateTime? _selectedToDate;
 
   bool _loading = true;
   bool _loadingMore = false;
@@ -205,10 +28,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
   String _error = "";
 
   final List<ResultCalendarItem> _items = [];
-
   final ScrollController _scroll = ScrollController();
 
   static const int _limit = 20;
+  int _page = 1;
+  int _totalItems = 0;
 
   final List<Map<String, dynamic>> summary = [
     {"id": "found", "label": "Events Found", "value": 0},
@@ -233,67 +57,142 @@ class _CalendarScreenState extends State<CalendarScreen> {
   void _onScroll() {
     if (!_hasMore || _loading || _loadingMore) return;
 
+    if (!_scroll.hasClients) return;
+
     final pos = _scroll.position;
     if (pos.pixels >= pos.maxScrollExtent - 250) {
       _loadMore();
     }
   }
 
-  Future<void> _loadData({required bool reset}) async {
-    try {
+  String _apiFilterForTab(String currentTab) {
+    return currentTab == "Today" ? "today" : "upcoming";
+  }
+
+Future<void> _loadData({required bool reset}) async {
+  try {
+    setState(() {
+      _error = "";
+      if (reset) {
+        _loading = true;
+        _loadingMore = false;
+        _hasMore = true;
+        _page = 1;
+        _totalItems = 0;
+        _items.clear();
+      }
+    });
+
+    final filter = _apiFilterForTab(tab);
+
+    final res = await UserService().getLatestResultCalendar(
+      page: _page,
+      limit: _limit,
+      filter: filter,
+    );
+
+    final List<ResultCalendarItem> newItems = _extractItemsFromResponse(res);
+
+    final pagination = res["pagination"] as Map<String, dynamic>?;
+    final totalItems = (pagination?["total_items"] as num?)?.toInt() ?? 0;
+    final totalPages = (pagination?["total_pages"] as num?)?.toInt() ?? 0;
+    final currentPage = (pagination?["page"] as num?)?.toInt() ?? _page;
+
+    final merged = _removeDuplicates([
+      ..._items,
+      ...newItems,
+    ]);
+
+    if (!mounted) return;
+
+    setState(() {
+      _items
+        ..clear()
+        ..addAll(merged);
+
+      _totalItems = totalItems;
+
+      if (totalPages > 0) {
+        _hasMore = currentPage < totalPages;
+      } else if (totalItems > 0) {
+        _hasMore = _items.length < totalItems;
+      } else {
+        _hasMore = newItems.length == _limit;
+      }
+
+      if (_hasMore) {
+        _page = currentPage + 1;
+      }
+    });
+  } catch (e) {
+    if (!mounted) return;
+    setState(() {
+      _error = e.toString();
+    });
+  } finally {
+    if (mounted) {
       setState(() {
-        _error = "";
-        if (reset) {
-          _loading = true;
-          _hasMore = true;
-        }
+        _loading = false;
+        _loadingMore = false;
       });
+    }
+  }
+}
 
-      final skip = reset ? 0 : _items.length;
+  List<ResultCalendarItem> _extractItemsFromResponse(Map<String, dynamic> res) {
+    if (!res.containsKey('data')) {
+      throw Exception("No 'data' key in response");
+    }
 
-      final res = await UserService().getLatestResultCalendar(
-        skip: skip,
-        limit: _limit,
-      );
+    final data = res['data'];
 
-      if (!res.containsKey('data')) {
-        throw Exception("No 'data' key in response");
-      }
-
-      final data = res['data'];
-      if (data is! Map || !data.containsKey('items')) {
-        throw Exception("No items found in data");
-      }
-
+    if (data is Map && data.containsKey('items')) {
       final items = data['items'];
-      if (items is! List) {
-        throw Exception("Items is not a List: ${items.runtimeType}");
+      if (items is List) {
+        return items.map((item) {
+          if (item is Map) {
+            return ResultCalendarItem.fromJson(
+              Map<String, dynamic>.from(item),
+            );
+          }
+          return ResultCalendarItem();
+        }).toList();
       }
+    }
 
-      final newItems = items.map((item) {
+    if (data is List) {
+      return data.map((item) {
         if (item is Map) {
-          return ResultCalendarItem.fromJson(Map<String, dynamic>.from(item));
+          return ResultCalendarItem.fromJson(
+            Map<String, dynamic>.from(item),
+          );
         }
         return ResultCalendarItem();
       }).toList();
+    }
 
-      setState(() {
-        if (reset) _items.clear();
-        _items.addAll(newItems);
-        if (newItems.isEmpty) _hasMore = false;
-      });
-    } catch (e) {
-      setState(() {
-        _error = e.toString();
-      });
-    } finally {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _loadingMore = false;
-        });
+    return [];
+  }
+
+  List<ResultCalendarItem> _removeDuplicates(List<ResultCalendarItem> items) {
+    final seen = <String>{};
+    final unique = <ResultCalendarItem>[];
+
+    for (final item in items) {
+      final key =
+          "${(item.symbol ?? item.mcSymbol ?? item.scId ?? "").toUpperCase()}|"
+          "${(item.stockName ?? item.stockShortName ?? "").toUpperCase()}|"
+          "${(item.resultType ?? item.eventType ?? "").toUpperCase()}|"
+          "${item.date ?? ""}|"
+          "${item.exDate ?? ""}";
+
+      if (!seen.contains(key)) {
+        seen.add(key);
+        unique.add(item);
       }
     }
+
+    return unique;
   }
 
   Future<void> _loadMore() async {
@@ -306,65 +205,118 @@ class _CalendarScreenState extends State<CalendarScreen> {
     await _loadData(reset: true);
   }
 
+  DateTime? _parseItemDate(String? value) {
+    if (value == null || value.trim().isEmpty) return null;
+
+    final clean = value.trim();
+
+    final direct = DateTime.tryParse(clean);
+    if (direct != null) {
+      return DateTime(direct.year, direct.month, direct.day);
+    }
+
+    final match1 = RegExp(r'^(\d{1,2})\s+([A-Za-z]{3,9})(?:\s+(\d{4}))?$')
+        .firstMatch(clean);
+    if (match1 != null) {
+      final day = int.tryParse(match1.group(1) ?? '');
+      final monStr = match1.group(2) ?? '';
+      final year = int.tryParse(match1.group(3) ?? '') ?? DateTime.now().year;
+
+      if (day != null) {
+        final month = _monthFromName(monStr);
+        if (month != null) {
+          return DateTime(year, month, day);
+        }
+      }
+    }
+
+    final match2 =
+        RegExp(r'^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$').firstMatch(clean);
+    if (match2 != null) {
+      final day = int.tryParse(match2.group(1) ?? '');
+      final month = int.tryParse(match2.group(2) ?? '');
+      final year = int.tryParse(match2.group(3) ?? '');
+      if (day != null && month != null && year != null) {
+        return DateTime(year, month, day);
+      }
+    }
+
+    return null;
+  }
+
+  int? _monthFromName(String monStr) {
+    switch (monStr.toLowerCase()) {
+      case "jan":
+      case "january":
+        return 1;
+      case "feb":
+      case "february":
+        return 2;
+      case "mar":
+      case "march":
+        return 3;
+      case "apr":
+      case "april":
+        return 4;
+      case "may":
+        return 5;
+      case "jun":
+      case "june":
+        return 6;
+      case "jul":
+      case "july":
+        return 7;
+      case "aug":
+      case "august":
+        return 8;
+      case "sep":
+      case "sept":
+      case "september":
+        return 9;
+      case "oct":
+      case "october":
+        return 10;
+      case "nov":
+      case "november":
+        return 11;
+      case "dec":
+      case "december":
+        return 12;
+    }
+    return null;
+  }
+
   List<ResultCalendarItem> _getTodayItems() {
     final today = DateTime.now();
-    final todayStr = "${today.day} ${_getMonthAbbreviation(today.month)}";
+    final normalizedToday = DateTime(today.year, today.month, today.day);
+
     return _items.where((item) {
-      if (item.date == null) return false;
-      return item.date!.contains(todayStr);
+      final itemDate =
+          _parseItemDate(item.date ?? item.announced ?? item.exDate);
+      if (itemDate == null) return false;
+
+      final normalized = DateTime(itemDate.year, itemDate.month, itemDate.day);
+      return normalized == normalizedToday;
     }).toList();
   }
 
   List<ResultCalendarItem> _getUpcomingItems() {
     final today = DateTime.now();
-    return _items.where((item) {
-      if (item.date == null) return false;
-      final dateStr = item.date!;
-      final dayMatch = RegExp(r'(\d+)').firstMatch(dateStr);
-      if (dayMatch != null) {
-        final day = int.tryParse(dayMatch.group(1) ?? '');
-        if (day != null && day > today.day) return true;
-      }
-      return false;
-    }).toList();
-  }
+    final normalizedToday = DateTime(today.year, today.month, today.day);
 
-  List<ResultCalendarItem> _getPastItems() {
-    final today = DateTime.now();
     return _items.where((item) {
-      if (item.date == null) return false;
-      final dateStr = item.date!;
-      final dayMatch = RegExp(r'(\d+)').firstMatch(dateStr);
-      if (dayMatch != null) {
-        final day = int.tryParse(dayMatch.group(1) ?? '');
-        if (day != null && day < today.day) return true;
-      }
-      return false;
-    }).toList();
-  }
+      final itemDate =
+          _parseItemDate(item.date ?? item.announced ?? item.exDate);
+      if (itemDate == null) return true;
 
-  String _getMonthAbbreviation(int month) {
-    const months = [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ];
-    return months[month - 1];
+      final normalized = DateTime(itemDate.year, itemDate.month, itemDate.day);
+      return normalized != normalizedToday;
+    }).toList();
   }
 
   List<ResultCalendarItem> _activeList() {
-    if (tab == "Today") return _getTodayItems();
-    if (tab == "Upcoming") return _getUpcomingItems();
-    return _getPastItems();
+    final base = tab == "Today" ? _getTodayItems() : _getUpcomingItems();
+    return _applyDateFilter(base);
   }
 
   Map<String, dynamic> _toItemMap(ResultCalendarItem item) {
@@ -373,12 +325,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
       "stockShortName": item.stockShortName,
       "company": item.stockName ?? item.stockShortName,
       "type": item.resultType ?? item.eventType,
+      "resultType": item.resultType,
+      "eventType": item.eventType,
       "symbol": item.symbol,
       "mcSymbol": item.mcSymbol,
       "scId": item.scId,
       "ltp": item.price,
+      "price": item.price,
       "change": item.change,
       "changePct": item.priceChangePercent,
+      "priceChangePercent": item.priceChangePercent,
       "date": item.date,
       "announced": item.announced,
       "exDate": item.exDate,
@@ -400,6 +356,238 @@ class _CalendarScreenState extends State<CalendarScreen> {
               )
             : const SizedBox(height: 26, width: 26),
       ),
+    );
+  }
+
+  String _fmtDate(DateTime date) {
+    const months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ];
+    return "${date.day} ${months[date.month - 1]} ${date.year}";
+  }
+
+  List<ResultCalendarItem> _applyDateFilter(List<ResultCalendarItem> items) {
+    if (_selectedFromDate == null && _selectedToDate == null) return items;
+
+    return items.where((item) {
+      final itemDate =
+          _parseItemDate(item.date ?? item.announced ?? item.exDate);
+      if (itemDate == null) return false;
+
+      final normalized = DateTime(itemDate.year, itemDate.month, itemDate.day);
+
+      if (_selectedFromDate != null) {
+        final from = DateTime(
+          _selectedFromDate!.year,
+          _selectedFromDate!.month,
+          _selectedFromDate!.day,
+        );
+        if (normalized.isBefore(from)) return false;
+      }
+
+      if (_selectedToDate != null) {
+        final to = DateTime(
+          _selectedToDate!.year,
+          _selectedToDate!.month,
+          _selectedToDate!.day,
+        );
+        if (normalized.isAfter(to)) return false;
+      }
+
+      return true;
+    }).toList();
+  }
+
+  Future<void> _openDateFilterSheet() async {
+    DateTime? tempFrom = _selectedFromDate;
+    DateTime? tempTo = _selectedToDate;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            Future<void> pickFrom() async {
+              final picked = await showDatePicker(
+                context: context,
+                initialDate: tempFrom ?? DateTime.now(),
+                firstDate: DateTime(2020),
+                lastDate: DateTime(2100),
+              );
+              if (picked != null) {
+                setSheetState(() => tempFrom = picked);
+              }
+            }
+
+            Future<void> pickTo() async {
+              final picked = await showDatePicker(
+                context: context,
+                initialDate: tempTo ?? tempFrom ?? DateTime.now(),
+                firstDate: DateTime(2020),
+                lastDate: DateTime(2100),
+              );
+              if (picked != null) {
+                setSheetState(() => tempTo = picked);
+              }
+            }
+
+            return SafeArea(
+              top: false,
+              child: Container(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  14,
+                  16,
+                  16 + MediaQuery.of(context).viewInsets.bottom,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.card(context),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(24),
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 42,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: AppColors.border(context),
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    Text(
+                      "Date Filter",
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.text(context),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: pickFrom,
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.border(context)),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.date_range, color: AppColors.text(context)),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                tempFrom == null
+                                    ? "Select from date"
+                                    : _fmtDate(tempFrom!),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: tempFrom == null
+                                      ? AppColors.textMuted(context)
+                                      : AppColors.text(context),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: pickTo,
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.border(context)),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.event, color: AppColors.text(context)),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                tempTo == null
+                                    ? "Select to date"
+                                    : _fmtDate(tempTo!),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: tempTo == null
+                                      ? AppColors.textMuted(context)
+                                      : AppColors.text(context),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () {
+                              setState(() {
+                                _selectedFromDate = null;
+                                _selectedToDate = null;
+                              });
+                              Navigator.pop(context);
+                            },
+                            child: const Text("Clear"),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              setState(() {
+                                _selectedFromDate = tempFrom;
+                                _selectedToDate = tempTo;
+                              });
+                              Navigator.pop(context);
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: CalendarColors.brand,
+                            ),
+                            child: const Text(
+                              "Apply",
+                              style: TextStyle(color: Colors.white),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -450,16 +638,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final todayCount = _getTodayItems().length;
     final upcomingCount = _getUpcomingItems().length;
 
-    summary[0]["value"] = todayCount;
-    summary[1]["value"] = upcomingCount;
-    summary[2]["value"] = _items.length;
+    final typeSet = _items
+        .map((e) => (e.resultType ?? e.eventType ?? "").trim())
+        .where((e) => e.isNotEmpty)
+        .toSet();
+
+    summary[0]["value"] = tab == "Today" ? todayCount : upcomingCount;
+    summary[1]["value"] = typeSet.length;
+    summary[2]["value"] = _totalItems > 0 ? _totalItems : _items.length;
 
     final list = _activeList();
 
-    final isDark = AppColors.isDark(context);
-
     return AppScaffold(
-      title: "Calendar",
+      title: "Result Calendar",
       menuKey: "corp_calendar",
       child: RefreshIndicator(
         onRefresh: _onRefresh,
@@ -474,70 +665,67 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Calendar",
+                      " Stocks",
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: AppColors.text(context),
                       ),
                     ),
-                    const SizedBox(height: 10),
-
-                    Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.card(context),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: AppColors.border(context),
-                          width: 2,
-                        ),
-                      ),
-                      child: Row(
-                        children: List.generate(summary.length, (i) {
-                          final s = summary[i];
-                          final isLast = i == summary.length - 1;
-                          return Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              decoration: BoxDecoration(
-                                border: !isLast
-                                    ? Border(
-                                        right: BorderSide(
-                                          color: AppColors.border(context),
-                                          width: 1,
-                                        ),
-                                      )
-                                    : null,
-                              ),
-                              child: Column(
-                                children: [
-                                  Text(
-                                    _loading ? "..." : "${s["value"]}",
-                                    style: TextStyle(
-                                      fontSize: 25,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppColors.text(context),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    "${s["label"]}",
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: AppColors.textMuted(context),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        }),
-                      ),
-                    ),
-
+                    // const SizedBox(height: 10),
+                    // Container(
+                    //   decoration: BoxDecoration(
+                    //     color: AppColors.card(context),
+                    //     borderRadius: BorderRadius.circular(14),
+                    //     border: Border.all(
+                    //       color: AppColors.border(context),
+                    //       width: 2,
+                    //     ),
+                    //   ),
+                    //   child: Row(
+                    //     children: List.generate(summary.length, (i) {
+                    //       final s = summary[i];
+                    //       final isLast = i == summary.length - 1;
+                    //       return Expanded(
+                    //         child: Container(
+                    //           padding: const EdgeInsets.symmetric(vertical: 12),
+                    //           decoration: BoxDecoration(
+                    //             border: !isLast
+                    //                 ? Border(
+                    //                     right: BorderSide(
+                    //                       color: AppColors.border(context),
+                    //                       width: 1,
+                    //                     ),
+                    //                   )
+                    //                 : null,
+                    //           ),
+                    //           child: Column(
+                    //             children: [
+                    //               Text(
+                    //                 _loading ? "..." : "${s["value"]}",
+                    //                 style: TextStyle(
+                    //                   fontSize: 25,
+                    //                   fontWeight: FontWeight.w500,
+                    //                   color: AppColors.text(context),
+                    //                 ),
+                    //               ),
+                    //               const SizedBox(height: 2),
+                    //               Text(
+                    //                 "${s["label"]}",
+                    //                 textAlign: TextAlign.center,
+                    //                 style: TextStyle(
+                    //                   fontSize: 13,
+                    //                   color: AppColors.textMuted(context),
+                    //                 ),
+                    //               ),
+                    //             ],
+                    //           ),
+                    //         ),
+                    //       );
+                    //     }),
+                    //   ),
+                    // ),
                     const SizedBox(height: 14),
-
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
@@ -554,17 +742,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             child: InkWell(
                               borderRadius: BorderRadius.circular(12),
                               onTap: () {
+                                if (tab == t) return;
                                 setState(() => tab = t);
-                                _scroll.animateTo(
-                                  0,
-                                  duration: const Duration(milliseconds: 250),
-                                  curve: Curves.easeOut,
-                                );
+                                _loadData(reset: true);
+                                if (_scroll.hasClients) {
+                                  _scroll.animateTo(
+                                    0,
+                                    duration: const Duration(milliseconds: 250),
+                                    curve: Curves.easeOut,
+                                  );
+                                }
                               },
                               child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 10,
-                                ),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 10),
                                 decoration: BoxDecoration(
                                   color: active
                                       ? CalendarColors.brandSoft
@@ -595,19 +786,60 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         }).toList(),
                       ),
                     ),
-
                     const SizedBox(height: 8),
-
-                    Text(
-                      tab,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.text(context),
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            tab,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.text(context),
+                            ),
+                          ),
+                        ),
+                        InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: _openDateFilterSheet,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.card(context),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: AppColors.border(context),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.filter_alt_outlined,
+                                  size: 18,
+                                  color: AppColors.text(context),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  (_selectedFromDate != null ||
+                                          _selectedToDate != null)
+                                      ? "Filtered"
+                                      : "Filter",
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.text(context),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 8),
-
                     if (_loading)
                       Column(
                         children: List.generate(
@@ -669,9 +901,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           child: Text(
                             tab == "Today"
                                 ? "No events for Today."
-                                : tab == "Upcoming"
-                                ? "No upcoming events."
-                                : "No past events.",
+                                : "No upcoming events.",
                             style: TextStyle(
                               color: AppColors.textMuted(context),
                               fontWeight: FontWeight.w800,
@@ -683,32 +913,27 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
               ),
             ),
-
             if (!_loading && _error.isEmpty)
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                    if (index == list.length) return _buildBottomLoader();
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      if (index == list.length) return _buildBottomLoader();
 
-                    if (index == list.length - 1) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        _loadMore();
-                      });
-                    }
+                      final item = list[index];
+                      final itemMap = _toItemMap(item);
 
-                    final item = list[index];
-                    final itemMap = _toItemMap(item);
-
-                    return CorporateCalendarMain(
-                      item: itemMap,
-                      index: index,
-                      isLast: index == list.length - 1,
-                    );
-                  }, childCount: list.length + 1),
+                      return CorporateCalendarMain(
+                        item: itemMap,
+                        index: index,
+                        isLast: index == list.length - 1,
+                      );
+                    },
+                    childCount: list.length + 1,
+                  ),
                 ),
               ),
-
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
           ],
         ),
@@ -718,5 +943,5 @@ class _CalendarScreenState extends State<CalendarScreen> {
 }
 
 class CalendarTabs {
-  static const List<String> items = ["Today", "Upcoming", "Past"];
+  static const List<String> items = ["Today", "Upcoming"];
 }

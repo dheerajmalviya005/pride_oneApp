@@ -5,6 +5,7 @@ import 'menu_config.dart';
 import 'menu_controller.dart';
 import '../services/auth_service.dart';
 import '../screens/profile/sub_profile_screens/profile_manager.dart';
+import '../core/constants/assets.dart';
 
 class SideMenu extends StatefulWidget {
   final SideMenuController controller;
@@ -106,6 +107,18 @@ class _SideMenuState extends State<SideMenu>
     return name[0].toUpperCase();
   }
 
+  String? get _genderAsset {
+    final p = _profileManager.profile;
+    if (p == null) return null;
+
+    final gender = (p.gender ?? "").trim().toLowerCase();
+
+    if (gender == "male") return AppAssets.men;
+    if (gender == "female") return AppAssets.women;
+
+    return null;
+  }
+
   Future<void> _confirmDelete() async {
     final res = await showDialog<bool>(
       context: context,
@@ -130,7 +143,7 @@ class _SideMenuState extends State<SideMenu>
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      "Delete Account?",
+                      "logout ?",
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -139,7 +152,7 @@ class _SideMenuState extends State<SideMenu>
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      "This action cannot be undone.",
+                      "Are you sure you want to logout from your account?",
                       style: TextStyle(color: AppColors.textMuted(context)),
                       textAlign: TextAlign.center,
                     ),
@@ -172,7 +185,7 @@ class _SideMenuState extends State<SideMenu>
                                     try {
                                       setDialogState(() => _deleting = true);
 
-                                      await _authService.deleteAccount();
+                                      await _authService.logout();
 
                                       if (!mounted) return;
 
@@ -189,7 +202,9 @@ class _SideMenuState extends State<SideMenu>
 
                                       setDialogState(() => _deleting = false);
 
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
                                         SnackBar(
                                           content: Text(
                                             e.toString().replaceFirst(
@@ -215,7 +230,7 @@ class _SideMenuState extends State<SideMenu>
                                       color: Colors.white,
                                     ),
                                   )
-                                : const Text("Delete"),
+                                : const Text("logout"),
                           ),
                         ),
                       ],
@@ -257,7 +272,9 @@ class _SideMenuState extends State<SideMenu>
     final lastItem = items.isNotEmpty ? items.last : null;
 
     final mainItems = items.where((e) => e.key != "delete").toList();
-    final childItems = items.where((e) => MORE_CHILD_KEYS.contains(e.key)).toList();
+    final childItems = items
+        .where((e) => MORE_CHILD_KEYS.contains(e.key))
+        .toList();
 
     final scrim = AnimatedBuilder(
       animation: _slide,
@@ -332,7 +349,7 @@ class _SideMenuState extends State<SideMenu>
                       vertical: 10,
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.only(top: 30),
+                      padding: const EdgeInsets.only(top: 40),
                       child: Row(
                         children: [
                           Container(
@@ -350,13 +367,23 @@ class _SideMenuState extends State<SideMenu>
                                 ),
                               ],
                             ),
-                            child: Text(
-                              _userInitial,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 15,
-                                color: AppColors.primary,
-                              ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(21),
+                              child: _genderAsset != null
+                                  ? Image.asset(
+                                      _genderAsset!,
+                                      width: 42,
+                                      height: 42,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Text(
+                                      _userInitial,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 15,
+                                        color: AppColors.primary,
+                                      ),
+                                    ),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -424,7 +451,8 @@ class _SideMenuState extends State<SideMenu>
                               return const SizedBox.shrink();
                             }
 
-                            final active = widget.controller.activeKey == it.key;
+                            final active =
+                                widget.controller.activeKey == it.key;
                             final isMore = it.key == "more";
 
                             return Column(
@@ -453,7 +481,9 @@ class _SideMenuState extends State<SideMenu>
                                     ),
                                     child: Column(
                                       children: childItems.map((c) {
-                                        final a = widget.controller.activeKey == c.key;
+                                        final a =
+                                            widget.controller.activeKey ==
+                                            c.key;
                                         return _MenuRow(
                                           label: c.label,
                                           icon: c.icon,
@@ -648,10 +678,7 @@ class _PremiumFooterCard extends StatelessWidget {
                         Colors.white.withOpacity(0.08),
                         Colors.white.withOpacity(0.03),
                       ]
-                    : [
-                        const Color(0xFFF7F7F7),
-                        const Color(0xFFEDEDED),
-                      ],
+                    : [const Color(0xFFF7F7F7), const Color(0xFFEDEDED)],
               ),
               border: Border.all(
                 color: isDark

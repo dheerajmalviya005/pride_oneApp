@@ -8,6 +8,8 @@ import '../../widgets/app_button.dart';
 import '../../widgets/app_textfield.dart';
 import '../../app/routes.dart';
 import '../../services/auth_service.dart';
+import 'package:flutter/gestures.dart';
+import 'package:lottie/lottie.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -28,36 +30,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   bool _agree = false;
 
-  final List<_ServiceItem> _items = const [
-    _ServiceItem(
-      label: "Equity Cash",
-      value: "equity",
-      icon: AppIcons.featherTrendingUp,
-    ),
-    _ServiceItem(
-      label: "Stock Future",
-      value: "stock_future",
-      icon: AppIcons.featherBarChart2,
-    ),
-    _ServiceItem(
-      label: "Index Future",
-      value: "index_future",
-      icon: AppIcons.featherActivity,
-    ),
-    _ServiceItem(
-      label: "Index Option",
-      value: "index_option",
-      icon: AppIcons.featherPieChart,
-    ),
-    _ServiceItem(
-      label: "Index Option 2",
-      value: "index_option_2",
-      icon: AppIcons.featherLayers,
-    ),
-  ];
-
-  final Set<String> _services = <String>{};
-
   @override
   void dispose() {
     _name.dispose();
@@ -71,144 +43,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool get _isWebLayout {
     final w = MediaQuery.of(context).size.width;
     return kIsWeb || w >= 900;
-  }
-
-  void _toggleService(String v) {
-    setState(() {
-      if (_services.contains(v)) {
-        _services.remove(v);
-      } else {
-        _services.add(v);
-      }
-    });
-  }
-
-  Future<void> _openServiceSheet() async {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return Container(
-          height: MediaQuery.of(context).size.height * 0.55,
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurface : AppColors.white,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: Column(
-            children: [
-              // header
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 10, 10),
-                child: Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        "Select Services",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close),
-                    ),
-                  ],
-                ),
-              ),
-              Divider(
-                // color: isDark ? Colors.white12 : AppColors.border,
-                height: 1,
-              ),
-
-              Expanded(
-                child: ListView.builder(
-                  itemCount: _items.length,
-                  itemBuilder: (context, i) {
-                    final item = _items[i];
-                    final selected = _services.contains(item.value);
-
-                    return InkWell(
-                      onTap: () => _toggleService(item.value),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? (isDark
-                                    ? Colors.white10
-                                    : const Color(0xFFFFF5F5))
-                              : Colors.transparent,
-                          border: Border(
-                            bottom: BorderSide(
-                              color: isDark
-                                  ? Colors.white10
-                                  : const Color(0xFFE5E7EB),
-                              width: 0.5,
-                            ),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              selected
-                                  ? AppIcons.featherCheckSquare
-                                  : AppIcons.featherSquare,
-                              size: 20,
-                              color: selected
-                                  ? AppColors.primary
-                                  : (isDark
-                                        ? Colors.white70
-                                        : const Color(0xFF57534E)),
-                            ),
-                            const SizedBox(width: 10),
-                            Icon(
-                              item.icon,
-                              size: 20,
-                              color: isDark
-                                  ? Colors.white70
-                                  : const Color(0xFF333333),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                item.label,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: isDark
-                                      ? Colors.white
-                                      : const Color(0xFF000000),
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-                child: AppButton(
-                  title: "Done",
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
   }
 
   Future<void> _createAccount() async {
@@ -236,13 +70,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    if (_services.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please select at least one service")),
-      );
-      return;
-    }
-
     if (!_agree) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Please agree to Terms and Conditions")),
@@ -258,7 +85,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         mobile: phone,
         password: pass,
         fullName: name,
-        segment: _services.toList(),
+        segment: const [],
       );
 
       print("REGISTER SUCCESS: $response");
@@ -318,74 +145,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
     }
 
-    Widget dropdownTrigger() {
-      final isDark = Theme.of(context).brightness == Brightness.dark;
-
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "Select Trading Services",
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              // color: isDark ? Colors.white : AppColors.text,
-            ),
-          ),
-          const SizedBox(height: 6),
-          InkWell(
-            onTap: _openServiceSheet,
-            borderRadius: BorderRadius.circular(25),
-            child: Container(
-              height: 46,
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurface : AppColors.white,
-                borderRadius: BorderRadius.circular(25),
-                border: Border.all(
-                  color: isDark ? Colors.white12 : const Color(0xFFE5E7EB),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _services.isNotEmpty
-                          ? "${_services.length} Selected"
-                          : "Select Services...",
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: isDark
-                            ? Colors.white70
-                            : const Color(0xFF333333),
-                      ),
-                    ),
-                  ),
-                  Icon(
-                    AppIcons.featherChevronDown,
-                    size: 20,
-                    color: isDark ? Colors.white70 : const Color(0xFF333333),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
     Widget termsRow() {
       final isDark = Theme.of(context).brightness == Brightness.dark;
 
-      return InkWell(
-        onTap: () => setState(() => _agree = !_agree),
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Icon(
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            InkWell(
+              onTap: () => setState(() => _agree = !_agree),
+              borderRadius: BorderRadius.circular(12),
+              child: Icon(
                 _agree ? AppIcons.featherCheckSquare : AppIcons.featherSquare,
                 size: 20,
                 color: _agree
@@ -394,30 +165,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ? AppColors.darkMuted2
                           : const Color.fromARGB(255, 220, 225, 233)),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: RichText(
-                  text: TextSpan(
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: isDark ? AppColors.darkText : AppColors.lightText,
-                    ),
-                    children: const [
-                      TextSpan(text: "Agree with all the "),
-                      TextSpan(
-                        text: "Terms and Conditions",
-                        style: TextStyle(
-                          decoration: TextDecoration.underline,
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: RichText(
+                text: TextSpan(
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: isDark ? AppColors.darkText : AppColors.lightText,
                   ),
+                  children: [
+                    const TextSpan(text: "Agree with all the "),
+                    TextSpan(
+                      text: "Terms and Conditions",
+                      style: const TextStyle(
+                        decoration: TextDecoration.underline,
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      recognizer: TapGestureRecognizer()
+                        ..onTap = () {
+                          Navigator.pushNamed(context, AppRoutes.terms);
+                        },
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       );
     }
@@ -452,7 +227,50 @@ class _RegisterScreenState extends State<RegisterScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(height: gapTop),
-            Center(child: logo()),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 260),
+                child: Builder(
+                  builder: (context) {
+                    final isDark =
+                        Theme.of(context).brightness == Brightness.dark;
+
+                    final String image = isDark
+                        ? AppAssets.sign
+                        : AppAssets.frameRegister;
+
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Image.asset(AppAssets.wele, fit: BoxFit.contain),
+
+                        const SizedBox(height: 8),
+
+                        // 2. Text (dark/light)
+                        Text(
+                          "SignUp Now!",
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: isDark ? Colors.white : Colors.black,
+                          ),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        // 3. Lottie (same for both)
+                        Lottie.network(
+                          'https://lottie.host/48c95775-e41f-4eb5-a961-5a4d578b1ad0/lMobLrcuqO.json',
+                          fit: BoxFit.contain,
+                          repeat: true,
+                          animate: true,
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
 
             AppTextField(
@@ -501,10 +319,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
 
             const SizedBox(height: 10),
-
-            dropdownTrigger(),
-
-            const SizedBox(height: 14),
 
             termsRow(),
 
@@ -572,15 +386,4 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ),
     );
   }
-}
-
-class _ServiceItem {
-  final String label;
-  final String value;
-  final IconData icon;
-  const _ServiceItem({
-    required this.label,
-    required this.value,
-    required this.icon,
-  });
 }

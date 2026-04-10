@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/constants/colors.dart'; 
+import '../../../core/constants/colors.dart';
 import '../../../widgets/app_scaffold.dart';
 import './PremiumPlanSheetModel/PremiumPlanSheet.dart';
 import '../../../services/user_service.dart';
@@ -15,6 +15,7 @@ import 'package:flutter_cashfree_pg_sdk/utils/cfenums.dart';
 
 import '../../../app/routes.dart';
 import './PremiumPlanSheetModel/payment_status_screen.dart';
+
 /* ===============================
    MODELS
 ================================ */
@@ -53,62 +54,85 @@ class PlanGridScreen extends StatefulWidget {
 
 class _PlanGridScreenState extends State<PlanGridScreen> {
   static const List<Map<String, String>> _categories = [
-    {"key": "all", "label": "ALL"},
-    {"key": "basic", "label": "BASIC"},
     {"key": "premium", "label": "PREMIUM"},
-    {"key": "ultra", "label": "ULTRA\nPREMIUM"},
-    {"key": "mega", "label": "MEGA"},
+    {"key": "ultra", "label": "ULTRA PREMIUM"},
   ];
   final UserService _service = UserService();
-late final CFPaymentGatewayService _gateway;
-String? _currentOrderId;
+  late final CFPaymentGatewayService _gateway;
+  String? _currentOrderId;
   List<PlanItem> _data = [];
   bool _loading = true;
 
- @override
-void initState() {
-  super.initState();
-  _gateway = CFPaymentGatewayService();
+  @override
+  void initState() {
+    super.initState();
+    _gateway = CFPaymentGatewayService();
 
-  _gateway.setCallback(
-    (String orderId) async {
-      final effectiveOrderId = orderId.trim().isNotEmpty &&
-              orderId != "order_id_not_found"
-          ? orderId
-          : (_currentOrderId ?? "");
+    _gateway.setCallback(
+      (String orderId) async {
+        final effectiveOrderId =
+            orderId.trim().isNotEmpty && orderId != "order_id_not_found"
+            ? orderId
+            : (_currentOrderId ?? "");
 
-      if (effectiveOrderId.isEmpty) return;
+        if (effectiveOrderId.isEmpty) return;
 
-      _currentOrderId = effectiveOrderId;
-      await _checkPaymentStatusFromParent(effectiveOrderId);
-    },
-    (CFErrorResponse error, String orderId) async {
-      final effectiveOrderId = orderId.trim().isNotEmpty &&
-              orderId != "order_id_not_found"
-          ? orderId
-          : (_currentOrderId ?? "");
+        _currentOrderId = effectiveOrderId;
+        await _checkPaymentStatusFromParent(effectiveOrderId);
+      },
+      (CFErrorResponse error, String orderId) async {
+        final effectiveOrderId =
+            orderId.trim().isNotEmpty && orderId != "order_id_not_found"
+            ? orderId
+            : (_currentOrderId ?? "");
 
-      if (effectiveOrderId.isEmpty) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              error.getMessage() ?? "Unable to start payment checkout.",
+        if (effectiveOrderId.isEmpty) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                error.getMessage() ?? "Unable to start payment checkout.",
+              ),
             ),
-          ),
+          );
+          return;
+        }
+
+        _currentOrderId = effectiveOrderId;
+        await _checkPaymentStatusFromParent(
+          effectiveOrderId,
+          fromFailure: true,
         );
-        return;
-      }
+      },
+    );
 
-      _currentOrderId = effectiveOrderId;
-      await _checkPaymentStatusFromParent(
-        effectiveOrderId,
-        fromFailure: true,
-      );
-    },
+    _fetchPlans();
+  }
+
+IconData _planIconFromServices(List<dynamic> services, String planType) {
+  final normalized = services
+      .map((e) => e.toString().trim().toLowerCase())
+      .toList();
+
+  final hasCash = normalized.any((s) => s.contains("cash"));
+  final hasFuture = normalized.any((s) => s.contains("future"));
+  final hasOption = normalized.any((s) => s.contains("option"));
+  final hasBullion = normalized.any((s) => s.contains("bullion"));
+  final hasBaseMetal = normalized.any(
+    (s) => s.contains("basemetal") || s.contains("base metal"),
   );
+  final hasEnergy = normalized.any((s) => s.contains("energy"));
 
-  _fetchPlans();
+  if (hasCash) return Icons.currency_rupee_rounded;
+  if (hasFuture) return Icons.trending_up_rounded;
+  if (hasOption) return Icons.bar_chart_rounded;
+  if (hasBullion) return Icons.workspace_premium_rounded;
+  if (hasBaseMetal) return Icons.precision_manufacturing_rounded;
+  if (hasEnergy) return Icons.bolt_rounded;
+
+  return planType == "ULTRA_PREMIUM"
+      ? Icons.rocket_launch_outlined
+      : Icons.emoji_events_outlined;
 }
 
   Future<void> _fetchPlans() async {
@@ -127,12 +151,6 @@ void initState() {
           case "ULTRA_PREMIUM":
             tier = "ultra";
             break;
-          case "BASIC":
-            tier = "basic";
-            break;
-          case "MEGA":
-            tier = "mega";
-            break;
           default:
             tier = "premium";
         }
@@ -148,9 +166,10 @@ void initState() {
           services: List<String>.from(e["service_type"] ?? []),
           description: e["description"] ?? "",
           tierKey: tier,
-          icon: planType == "ULTRA_PREMIUM"
-              ? Icons.rocket_launch_outlined
-              : Icons.emoji_events_outlined,
+          icon: _planIconFromServices(
+            List<dynamic>.from(e["service_type"] ?? const []),
+            planType,
+          ),
         );
       }).toList();
 
@@ -163,11 +182,8 @@ void initState() {
     }
   }
 
-  String tab = "all";
-
+  String tab = "premium";
   List<PlanItem> get filtered {
-    if (tab == "all") return _data;
-
     return _data
         .where((p) => p.tierKey.toLowerCase() == tab.toLowerCase())
         .toList();
@@ -200,158 +216,158 @@ void initState() {
     return "${buf.toString()},$last3";
   }
 
-Future<void> _openPlanSheet(PlanItem item) async {
-  final calls = _callsFor(item);
+  Future<void> _openPlanSheet(PlanItem item) async {
+    final calls = _callsFor(item);
 
-  final tags = <String>[
-    item.badge.toUpperCase(),
-    ...item.services.map((s) => s.toUpperCase()),
-  ];
+    final tags = <String>[
+      item.badge.toUpperCase(),
+      ...item.services.map((s) => s.toUpperCase()),
+    ];
 
-  final specs = <SheetSpec>[
-    SheetSpec(label: "INCLUDED CALLS", value: "$calls"),
-    SheetSpec(label: "PRICE", value: "₹ ${_formatINR(item.price)}"),
-    SheetSpec(label: "PLAN", value: item.title),
-  ];
+    final specs = <SheetSpec>[
+      SheetSpec(label: "INCLUDED CALLS", value: "$calls"),
+      SheetSpec(label: "PRICE", value: "₹ ${_formatINR(item.price)}"),
+      SheetSpec(label: "PLAN", value: item.title),
+    ];
 
-  final result = await showModalBottomSheet<Map<String, dynamic>>(
-    context: context,
-    backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withOpacity(0.45),
-    isScrollControlled: true,
-    useSafeArea: false,
-    builder: (_) => PremiumPlanSheet(
-      title: item.title,
-      tags: tags,
-      specs: specs,
-      serviceId: item.id,
-      name: "User Name",
-      email: "user@email.com",
-      number: "9999999999",
-      pricePerCall: item.includedCalls != null && item.includedCalls! > 0
-          ? item.price ~/ item.includedCalls!
-          : 1000,
-    ),
-  );
+    final result = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withOpacity(0.45),
+      isScrollControlled: true,
+      useSafeArea: false,
+      builder: (_) => PremiumPlanSheet(
+        title: item.title,
+        tags: tags,
+        specs: specs,
+        serviceId: item.id,
+        name: "User Name",
+        email: "user@email.com",
+        number: "9999999999",
+        pricePerCall: item.includedCalls != null && item.includedCalls! > 0
+            ? item.price ~/ item.includedCalls!
+            : 1000,
+      ),
+    );
 
-  if (result != null) {
-    final sessionId = result["sessionId"]?.toString() ?? "";
-    final orderId = result["orderId"]?.toString() ?? "";
-    final webUrl = result["webUrl"]?.toString() ?? "";
+    if (result != null) {
+      final sessionId = result["sessionId"]?.toString() ?? "";
+      final orderId = result["orderId"]?.toString() ?? "";
+      final webUrl = result["webUrl"]?.toString() ?? "";
 
-    if (sessionId.isNotEmpty && orderId.isNotEmpty) {
-      await Future.delayed(const Duration(milliseconds: 300));
+      if (sessionId.isNotEmpty && orderId.isNotEmpty) {
+        await Future.delayed(const Duration(milliseconds: 300));
 
-      await startCashfreeFromParent(
-        context: context,
-        sessionId: sessionId,
-        orderId: orderId,
-        webUrl: webUrl,
-      );
+        await startCashfreeFromParent(
+          context: context,
+          sessionId: sessionId,
+          orderId: orderId,
+          webUrl: webUrl,
+        );
+      }
     }
   }
-}
-Future<void> startCashfreeFromParent({
-  required BuildContext context,
-  required String sessionId,
-  required String orderId,
-  String? webUrl,
-}) async {
-  try {
-    _currentOrderId = orderId;
 
-    final session = CFSessionBuilder()
-        .setEnvironment(CFEnvironment.PRODUCTION)
-        .setOrderId(orderId)
-        .setPaymentSessionId(sessionId)
-        .build();
-final payment = CFWebCheckoutPaymentBuilder()
-    .setSession(session)
-    .build();
+  Future<void> startCashfreeFromParent({
+    required BuildContext context,
+    required String sessionId,
+    required String orderId,
+    String? webUrl,
+  }) async {
+    try {
+      _currentOrderId = orderId;
 
-    await _gateway.doPayment(payment);
-  } catch (e) {
-    debugPrint("Cashfree Exception: $e");
+      final session = CFSessionBuilder()
+          .setEnvironment(CFEnvironment.PRODUCTION)
+          .setOrderId(orderId)
+          .setPaymentSessionId(sessionId)
+          .build();
+      final payment = CFWebCheckoutPaymentBuilder().setSession(session).build();
 
-    if (!mounted) return;
+      await _gateway.doPayment(payment);
+    } catch (e) {
+      debugPrint("Cashfree Exception: $e");
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("Cashfree exception: $e")),
-    );
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Cashfree exception: $e")));
+    }
   }
-}
 
-Future<void> _checkPaymentStatusFromParent(
-  String orderId, {
-  bool fromFailure = false,
-}) async {
-  try {
-    final res = await _service.getPaymentStatus(orderId);
+  Future<void> _checkPaymentStatusFromParent(
+    String orderId, {
+    bool fromFailure = false,
+  }) async {
+    try {
+      final res = await _service.getPaymentStatus(orderId);
 
-    final String orderStatus = (res["order_status"] ?? res["status"] ?? "")
-        .toString()
-        .toUpperCase();
+      final String orderStatus = (res["order_status"] ?? res["status"] ?? "")
+          .toString()
+          .toUpperCase();
 
-    final bool isPaid = res["is_paid"] == true;
+      final bool isPaid = res["is_paid"] == true;
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    if (isPaid || orderStatus == "PAID" || orderStatus == "SUCCESS") {
-      Navigator.pushNamed(
-        context,
-        AppRoutes.paymentStatus,
-        arguments: {
-          "status": PaymentResultStatus.success,
-          "title": "Payment Successful",
-          "message":
-              "Your payment has been completed successfully. Your order is confirmed.",
-          "orderId": orderId,
-        },
-      );
-    } else if (orderStatus == "FAILED" ||
-        orderStatus == "FAILURE" ||
-        orderStatus == "CANCELLED") {
-      Navigator.pushNamed(
-        context,
-        AppRoutes.paymentStatus,
-        arguments: {
-          "status": PaymentResultStatus.failed,
-          "title": "Payment Failed",
-          "message":
-              "We could not complete your payment. Please try again with the same or another payment method.",
-          "orderId": orderId,
-        },
-      );
-    } else {
+      if (isPaid || orderStatus == "PAID" || orderStatus == "SUCCESS") {
+        Navigator.pushNamed(
+          context,
+          AppRoutes.paymentStatus,
+          arguments: {
+            "status": PaymentResultStatus.success,
+            "title": "Payment Successful",
+            "message":
+                "Your payment has been completed successfully. Your order is confirmed.",
+            "orderId": orderId,
+          },
+        );
+      } else if (orderStatus == "FAILED" ||
+          orderStatus == "FAILURE" ||
+          orderStatus == "CANCELLED") {
+        Navigator.pushNamed(
+          context,
+          AppRoutes.paymentStatus,
+          arguments: {
+            "status": PaymentResultStatus.failed,
+            "title": "Payment Failed",
+            "message":
+                "We could not complete your payment. Please try again with the same or another payment method.",
+            "orderId": orderId,
+          },
+        );
+      } else {
+        Navigator.pushNamed(
+          context,
+          AppRoutes.paymentStatus,
+          arguments: {
+            "status": PaymentResultStatus.pending,
+            "title": "Payment Pending",
+            "message": fromFailure
+                ? "Your payment is still being verified. Please check again in a moment."
+                : "We are waiting for payment confirmation from the gateway.",
+            "orderId": orderId,
+          },
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+
       Navigator.pushNamed(
         context,
         AppRoutes.paymentStatus,
         arguments: {
           "status": PaymentResultStatus.pending,
-          "title": "Payment Pending",
-          "message": fromFailure
-              ? "Your payment is still being verified. Please check again in a moment."
-              : "We are waiting for payment confirmation from the gateway.",
+          "title": "Payment Status Pending",
+          "message":
+              "We are unable to verify the payment right now. Please check again after some time.",
           "orderId": orderId,
         },
       );
     }
-  } catch (e) {
-    if (!mounted) return;
-
-    Navigator.pushNamed(
-      context,
-      AppRoutes.paymentStatus,
-      arguments: {
-        "status": PaymentResultStatus.pending,
-        "title": "Payment Status Pending",
-        "message":
-            "We are unable to verify the payment right now. Please check again after some time.",
-        "orderId": orderId,
-      },
-    );
   }
-}
+
   @override
   Widget build(BuildContext context) {
     final text = AppColors.text(context);
@@ -423,11 +439,8 @@ class _TabsWrap extends StatelessWidget {
   const _TabsWrap({required this.tab, required this.onChange});
 
   static const List<Map<String, String>> _cats = [
-    {"key": "all", "label": "ALL"},
-    {"key": "basic", "label": "BASIC"},
     {"key": "premium", "label": "PREMIUM"},
-    {"key": "ultra", "label": "ULTRA\nPREMIUM"},
-    {"key": "mega", "label": "MEGA"},
+    {"key": "ultra", "label": "ULTRA PREMIUM"},
   ];
 
   @override
@@ -454,41 +467,43 @@ class _TabsWrap extends StatelessWidget {
       ),
       child: Row(
         children: [
-          for (final c in _cats)
+          for (int i = 0; i < _cats.length; i++) ...[
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 3),
-                child: InkWell(
-                  onTap: () => onChange(c["key"]!),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 8,
-                      horizontal: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: tab == c["key"] ? activeBg : card,
-                      borderRadius: BorderRadius.circular(12),
-                      border: tab == c["key"]
-                          ? Border.all(color: brand, width: 1)
-                          : null,
-                    ),
-                    child: Text(
-                      c["label"]!,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        height: 1.2,
-                        fontWeight: FontWeight.w800,
-                        color: tab == c["key"] ? text : subText,
+              child: InkWell(
+                onTap: () => onChange(_cats[i]["key"]!),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  height: 42,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: tab == _cats[i]["key"] ? activeBg : card,
+                    borderRadius: BorderRadius.circular(12),
+                    border: tab == _cats[i]["key"]
+                        ? Border.all(color: brand, width: 1)
+                        : null,
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text(
+                        _cats[i]["label"]!,
+                        maxLines: 1,
+                        softWrap: false,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          color: tab == _cats[i]["key"] ? text : subText,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
+            if (i != _cats.length - 1) const SizedBox(width: 6),
+          ],
         ],
       ),
     );
@@ -555,6 +570,56 @@ class _PlanCardRowState extends State<_PlanCardRow> {
       return "${words.take(wordLimit).join(' ')}...";
     }
 
+   IconData _serviceIcon(String service) {
+  final s = service.trim().toLowerCase();
+
+  if (s.contains("cash")) {
+    return Icons.currency_rupee_rounded;
+  }
+  if (s.contains("future")) {
+    return Icons.trending_up_rounded;
+  }
+  if (s.contains("option")) {
+    return Icons.bar_chart_rounded;
+  }
+  if (s.contains("bullion")) {
+    return Icons.workspace_premium_rounded;
+  }
+  if (s.contains("basemetal") || s.contains("base metal")) {
+    return Icons.precision_manufacturing_rounded;
+  }
+  if (s.contains("energy")) {
+    return Icons.bolt_rounded;
+  }
+
+  return Icons.check_circle;
+}
+
+   Color _serviceIconColor(String service, BuildContext context) {
+  final s = service.trim().toLowerCase();
+
+  if (s.contains("cash")) {
+    return const Color(0xFF16A34A);
+  }
+  if (s.contains("future")) {
+    return const Color(0xFF2563EB);
+  }
+  if (s.contains("option")) {
+    return const Color(0xFFF59E0B);
+  }
+  if (s.contains("bullion")) {
+    return const Color(0xFFD4A017);
+  }
+  if (s.contains("basemetal") || s.contains("base metal")) {
+    return const Color(0xFF8B5E3C);
+  }
+  if (s.contains("energy")) {
+    return const Color(0xFFEF4444);
+  }
+
+  return AppColors.success(context);
+}
+    bool expanded = false;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -646,7 +711,7 @@ class _PlanCardRowState extends State<_PlanCardRow> {
                   ),
                 ),
                 child: Text(
-                  "₹${widget.formatINR(item.price)}",
+                  "Rs.${widget.formatINR(item.price)}/-",
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
@@ -668,7 +733,7 @@ class _PlanCardRowState extends State<_PlanCardRow> {
               children: [
                 Expanded(
                   child: Text(
-                    "Included Calls",
+                    "Recomendations ",
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w900,
@@ -691,7 +756,7 @@ class _PlanCardRowState extends State<_PlanCardRow> {
           Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              "Included Services",
+              "Services",
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w900,
@@ -721,7 +786,11 @@ class _PlanCardRowState extends State<_PlanCardRow> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.check_circle, color: success, size: 16),
+                      Icon(
+                        _serviceIcon(s),
+                        color: _serviceIconColor(s, context),
+                        size: 16,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         s,
@@ -782,7 +851,7 @@ class _PlanCardRowState extends State<_PlanCardRow> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: const [
                   Text(
-                    "Get Started",
+                    "Pay Now",
                     style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w900,

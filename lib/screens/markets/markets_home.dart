@@ -12,9 +12,12 @@ import '../../app/routes.dart';
 import '../../menu/side_menu_all_screen/calendar_component/today_events.dart';
 import '../../menu/side_menu_all_screen/calendar_component/upcoming_events.dart';
 import '../../menu/side_menu_all_screen/calendar_component/calendar_models.dart';
-
+import 'market_events_subscreens/market_filter_list_page.dart';
 import '../../menu/side_menu_all_screen/ipo_analytics_screen.dart';
 import 'market_events_subscreens/ofs.dart';
+import 'market_events_subscreens/today_preopen_movers_screen.dart';
+import 'market_events_subscreens/most_traded_companies_screen.dart';
+import 'market_events_subscreens/fii_dii_modal.dart';
 
 class MarketsHome extends StatefulWidget {
   const MarketsHome({super.key});
@@ -47,12 +50,12 @@ class _MarketsHomeState extends State<MarketsHome> {
   bool _isJumping = false;
 
   final List<Map<String, String>> screeners = const [
-    {"id": "1", "title": "Top Gainers/\nLosers"},
-    {"id": "2", "title": "Upper/Lower\nCircuit"},
-    {"id": "3", "title": "3Day Positive/\nNegative\nRunners"},
-    {"id": "4", "title": "5% Open Gap\nup/ Down"},
-    {"id": "5", "title": "Premium/\nDiscount"},
+    {"id": "7", "title": "Today's\nPreopen/Movers"},
+    {"id": "2", "title": "Most Active"},
     {"id": "6", "title": "52 Week\nHigh/Low"},
+    {"id": "8", "title": "Most\nTraded/Companies"},
+    {"id": "1", "title": "Top Gainers/\nLosers"},
+    {"id": "5", "title": "FII DII "},
   ];
 
   final _svc = UserService();
@@ -91,7 +94,7 @@ class _MarketsHomeState extends State<MarketsHome> {
     });
 
     try {
-      final res = await _svc.getMarketAndSectors(indices: [17, 22]);
+      final res = await _svc.getMarketAndSectors(indices: [0, 4]);
       final raw = (res["indices"] as List?) ?? const [];
 
       final mapped = raw
@@ -115,9 +118,15 @@ class _MarketsHomeState extends State<MarketsHome> {
 
   String _fmtDate(String? isoOrDate) {
     if (isoOrDate == null || isoOrDate.trim().isEmpty) return "";
-    DateTime? dt = DateTime.tryParse(isoOrDate);
+
+    DateTime? dt = DateTime.tryParse(isoOrDate.trim());
     dt ??= DateTime.tryParse("${isoOrDate.trim()}T00:00:00");
     if (dt == null) return isoOrDate;
+
+    // ✅ UTC aaye to local me convert karo
+    if (dt.isUtc) {
+      dt = dt.toLocal();
+    }
 
     const m = [
       "JAN",
@@ -146,22 +155,41 @@ class _MarketsHomeState extends State<MarketsHome> {
     if (dt.hour == 0 && dt.minute == 0 && dt.second == 0) {
       return "$day $mon $yr";
     }
-    return "$day $mon $yr $h12:$mm $ap";
+
+    return "$day $mon $yr $h12:$mm$ap";
+  }
+
+  double? _toDouble(dynamic v) {
+    if (v == null) return null;
+    if (v is num) return v.toDouble();
+    return double.tryParse(v.toString());
   }
 
   Map<String, dynamic> _mapIndexToUi(Map<String, dynamic> x) {
     final name = (x["name"] ?? "").toString();
-    final last = (x["last"] as num?)?.toDouble();
-    final open = (x["open"] as num?)?.toDouble();
-    final pct = (x["pct_change"] as num?)?.toDouble();
 
-    final changeAbs = (last != null && open != null) ? (last - open) : null;
+    final last = _toDouble(x["last"]);
 
-    final changePct =
-        pct ??
-        ((last != null && open != null && open != 0)
-            ? ((last - open) / open) * 100
-            : null);
+    final List hist = (x["historical"] as List?) ?? [];
+
+    double? prevClose;
+
+    if (hist.isNotEmpty) {
+      final first = hist.first;
+      if (first is Map && first["last"] != null) {
+        prevClose = _toDouble(first["last"]);
+      }
+    }
+
+    prevClose ??= _toDouble(x["open"]);
+
+    final changeAbs = (last != null && prevClose != null)
+        ? (last - prevClose)
+        : null;
+
+    final changePct = (last != null && prevClose != null && prevClose != 0)
+        ? ((last - prevClose) / prevClose) * 100
+        : null;
 
     final up = (changeAbs ?? 0) >= 0;
 
@@ -173,10 +201,10 @@ class _MarketsHomeState extends State<MarketsHome> {
       "name": name,
       "price": last != null ? _n2(last) : "--",
       "changeAbs": changeAbs != null
-          ? "${up ? "+" : ""}${_n2(changeAbs)}"
+          ? "${changeAbs >= 0 ? "+" : ""}${changeAbs.toStringAsFixed(2)}"
           : "--",
       "changePct": changePct != null
-          ? "${up ? "+" : ""}${changePct.toStringAsFixed(2)}%"
+          ? "${changePct >= 0 ? "+" : ""}${changePct.toStringAsFixed(2)}%"
           : "--",
       "date": dateStr,
       "up": up,
@@ -764,6 +792,74 @@ class _MarketsHomeState extends State<MarketsHome> {
                                     context,
                                     AppRoutes.topGainersLosers,
                                   );
+                                  return;
+                                }
+
+                                if (id == "2") {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const MarketFilterListPage(
+                                            title: "Most Active",
+                                            tabs: [
+                                              MarketFilterTab(
+                                                key: "MOST_ACTIVE",
+                                                label: "Most Active",
+                                              ),
+                                            ],
+                                          ),
+                                    ),
+                                  );
+                                  return;
+                                }
+
+                                if (id == "6") {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const MarketFilterListPage(
+                                            title: "52 Week High/Low",
+                                            tabs: [
+                                              MarketFilterTab(
+                                                key: "52W_HIGH",
+                                                label: "52W High",
+                                              ),
+                                              MarketFilterTab(
+                                                key: "52W_LOW",
+                                                label: "52W Low",
+                                              ),
+                                            ],
+                                          ),
+                                    ),
+                                  );
+                                  return;
+                                }
+
+                                if (id == "7") {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const TodayPreopenMoversScreen(),
+                                    ),
+                                  );
+                                  return;
+                                }
+
+                                if (id == "8") {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const MostTradedCompaniesScreen(),
+                                    ),
+                                  );
+                                  return;
+                                }
+                                if (id == "5") {
+                                  showFiiDiiModal(context);
                                   return;
                                 }
                               },

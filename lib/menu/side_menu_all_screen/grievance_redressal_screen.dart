@@ -24,7 +24,7 @@ class _GrievanceRedressalScreenState extends State<GrievanceRedressalScreen> {
       "person": "Ms. ANJALI",
       "details": {
         "address": "VADODARA, GUJARAT",
-        "phone": "+91 9998138139",
+        "phone": "+91 9662767575",
         "email": "compliance@pridecons.com",
         "hours": "Mon–Fri 10:00 AM – 05:00 PM",
       },
@@ -46,7 +46,7 @@ class _GrievanceRedressalScreenState extends State<GrievanceRedressalScreen> {
       "person": "Mr. AJAY KUMAR",
       "details": {
         "address": "VADODARA, GUJARAT",
-        "phone": "+91 9998138139",
+        "phone": "+91 9662767575",
         "email": "compliance@pridecons.com",
         "hours": "Mon–Fri 10:00 AM – 05:00 PM",
       },
@@ -68,7 +68,7 @@ class _GrievanceRedressalScreenState extends State<GrievanceRedressalScreen> {
       "person": "Ms. APEKSHA BANSAL",
       "details": {
         "address": "VADODARA, GUJARAT",
-        "phone": "+91 9998138139",
+        "phone": "+91 9662767575",
         "email": "compliance@pridecons.com",
         "hours": "Mon–Fri 09:00 AM – 05:00 PM",
       },
@@ -333,7 +333,7 @@ class _GrievanceRedressalScreenState extends State<GrievanceRedressalScreen> {
                   children: [
                     _ContactMiniRow(
                       label: "Phone",
-                      value: "+91 9998138139",
+                      value: "+91 9662767575",
                     ),
                     const SizedBox(height: 8),
                     _ContactMiniRow(

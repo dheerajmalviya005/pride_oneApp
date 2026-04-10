@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import '../core/constants/app_icons.dart';
-
+import 'package:flutter/material.dart';
 class MenuItemModel {
   final String key;
   final String label;
@@ -15,7 +15,7 @@ class MenuItemModel {
   });
 }
 
-const MORE_CHILD_KEYS = <String>["disclosure", "refund_policy", "career"];
+const MORE_CHILD_KEYS = <String>["disclosure", "complaint_board", "career"];
 
 const MENU_ITEMS = <MenuItemModel>[
   MenuItemModel(key: "home", label: "Home", icon: AppIcons.home),
@@ -24,11 +24,11 @@ const MENU_ITEMS = <MenuItemModel>[
     label: "IPO Analytics",
     icon: AppIcons.featherTrendingUp,
   ),
-  // MenuItemModel(
-  //   key: "corp_actions",
-  //   label: "Corporate Actions",
-  //   icon: AppIcons.featherBarChart2,
-  // ),
+  MenuItemModel(
+    key: "corp_actions",
+    label: "Corporate Actions",
+    icon: AppIcons.featherBarChart2,
+  ),
   MenuItemModel(
     key: "corp_calendar",
     label: "Corporate Calendar",
@@ -59,11 +59,11 @@ const MENU_ITEMS = <MenuItemModel>[
     label: "Disclosure",
     icon: AppIcons.featherFileText,
   ),
-  MenuItemModel(
-    key: "refund_policy",
-    label: "Refund Policy",
-    icon: AppIcons.featherRefreshCw,
-  ),
+  // MenuItemModel(
+  //   key: "refund_policy",
+  //   label: "Refund Policy",
+  //   icon: AppIcons.featherRefreshCw,
+  // ),
   // MenuItemModel(
   //   key: "career",
   //   label: "Career",
@@ -108,9 +108,9 @@ const MENU_ITEMS = <MenuItemModel>[
     icon: AppIcons.featherMoreHorizontal,
   ),
   MenuItemModel(
-    key: "delete",
-    label: "Delete Account",
-    icon: AppIcons.featherTrash2,
+    key: "logout",
+    label: "logout ",
+    icon: Icons.logout_rounded,           //AppIcons.featherTrash2,
     danger: true,
   ),
 ];

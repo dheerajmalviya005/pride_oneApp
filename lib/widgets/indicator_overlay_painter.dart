@@ -88,6 +88,8 @@ class IndicatorOverlayPainter extends CustomPainter {
       "tema_20": mk(const Color(0xFF10B981), w: 1.2, op: 0.70),
       "hma_20": mk(const Color(0xFFEF4444), w: 1.2, op: 0.70),
 
+      
+
       "vwap": mk(const Color(0xFF0F172A), w: 1.2, op: 0.55),
 
       "bb_up": mk(const Color(0xFF0F172A), w: 1.1, op: 0.18),

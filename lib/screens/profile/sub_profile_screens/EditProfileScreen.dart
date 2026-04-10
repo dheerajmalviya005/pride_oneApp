@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/colors.dart';
 import '../../../services/profile_service.dart';
+import '../../../core/constants/assets.dart';
 
 class EditProfileScreen extends StatefulWidget {
   final UserProfileModel profile;
@@ -39,6 +40,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool get _isKycDone {
     final url = widget.profile.kycUrl ?? "";
     return url.trim().isNotEmpty;
+  }
+
+  String? get _genderAsset {
+    final gender = (widget.profile.gender ?? "").trim().toLowerCase();
+
+    if (gender == "male" || gender == "m") {
+      return AppAssets.men;
+    }
+    if (gender == "female" || gender == "f") {
+      return AppAssets.women;
+    }
+    return null;
   }
 
   @override
@@ -309,18 +322,27 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   color: AppColors.primary.withOpacity(0.25),
                                 ),
                               ),
-                              child: Center(
-                                child: Text(
-                                  (_fullNameCtrl.text.isNotEmpty
-                                          ? _fullNameCtrl.text[0]
-                                          : "U")
-                                      .toUpperCase(),
-                                  style: const TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w900,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
+                              child: ClipOval(
+                                child: _genderAsset != null
+                                    ? Image.asset(
+                                        _genderAsset!,
+                                        width: 62,
+                                        height: 62,
+                                        fit: BoxFit.cover,
+                                      )
+                                    : Center(
+                                        child: Text(
+                                          (_fullNameCtrl.text.isNotEmpty
+                                                  ? _fullNameCtrl.text[0]
+                                                  : "U")
+                                              .toUpperCase(),
+                                          style: const TextStyle(
+                                            fontSize: 24,
+                                            fontWeight: FontWeight.w900,
+                                            color: AppColors.primary,
+                                          ),
+                                        ),
+                                      ),
                               ),
                             ),
                             const SizedBox(width: 12),

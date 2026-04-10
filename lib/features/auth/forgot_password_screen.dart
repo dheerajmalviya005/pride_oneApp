@@ -8,6 +8,8 @@ import '../../widgets/app_button.dart';
 import '../../widgets/app_textfield.dart';
 import '../../app/routes.dart';
 import '../../services/auth_service.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:lottie/lottie.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -83,6 +85,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     }
   }
 
+  Future<void> _openWebsite() async {
+    final Uri url = Uri.parse("https://pridecons.com/");
+
+    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Could not open website")));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -145,14 +158,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Center(
-              child: SizedBox(
-                width: imageW,
-                height: imageW,
-                child: Image.asset(AppAssets.lockLogo, fit: BoxFit.contain),
-              ),
-            ),
-            const SizedBox(height: 18),
             Text(
               "Forgot Password",
               textAlign: TextAlign.center,
@@ -163,6 +168,21 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               ),
             ),
             const SizedBox(height: 8),
+            Center(
+              
+              child: SizedBox(
+                width: imageW,
+                height: imageW,
+                child: Lottie.network(
+                  'https://lottie.host/88afc6c6-f3a6-4fa4-8945-76d32b88efe9/opqSMoeJok.json',
+                  fit: BoxFit.contain,
+                  repeat: true,
+                  animate: true,
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            
             Text(
               "Please enter your email address or mobile number to reset your password.",
               textAlign: TextAlign.center,
@@ -199,9 +219,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             ),
             const SizedBox(height: 6),
             InkWell(
-              onTap: () {},
+              onTap: _openWebsite,
               child: const Text(
-                "help@prideone.com",
+                "https://pridecons.com",
                 style: TextStyle(
                   color: AppColors.primary,
                   fontWeight: FontWeight.w600,

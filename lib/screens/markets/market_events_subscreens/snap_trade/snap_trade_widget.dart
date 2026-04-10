@@ -14,19 +14,40 @@ import '../../../../core/constants/colors.dart';
 import '../../../../core/toast/toast_provider.dart';
 import '../../../../widgets/indicator_engine.dart' as ind;
 import '../../../../widgets/indicator_overlay_painter.dart';
+import '../../../../services/user_service.dart';
 
-enum ChartKind { candles, hollowCandles, bars, highLow, columns, line, area, baseline }
+enum ChartKind {
+  candles,
+  hollowCandles,
+  bars,
+  highLow,
+  columns,
+  line,
+  area,
+  baseline,
+}
 
 class Candle {
   final int timestamp;
   final double open, high, low, close;
   final double volume;
-  Candle({required this.timestamp, required this.open, required this.high, required this.low, required this.close, required this.volume});
+
+  Candle({
+    required this.timestamp,
+    required this.open,
+    required this.high,
+    required this.low,
+    required this.close,
+    required this.volume,
+  });
 }
 
 class SnapTradeWidget extends StatefulWidget {
   final String timeframe;
   final String preset;
+  final String symbol;
+  final String name;
+  final String imageUrl;
 
   final VoidCallback? onTimeframePress;
   final VoidCallback? onCandlesPress;
@@ -35,50 +56,150 @@ class SnapTradeWidget extends StatefulWidget {
   final VoidCallback? onUndo;
   final VoidCallback? onRedo;
   final VoidCallback? onPresetPress;
-  final VoidCallback? onSettings;
 
-  const SnapTradeWidget({super.key, this.timeframe = "1m", this.preset = "Default", this.onTimeframePress, this.onCandlesPress, this.onFxPress, this.onGridPress, this.onUndo, this.onRedo, this.onPresetPress, this.onSettings});
+  const SnapTradeWidget({
+    super.key,
+    this.timeframe = "1d",
+    this.preset = "Default",
+    required this.symbol,
+    required this.name,
+    required this.imageUrl,
+    this.onTimeframePress,
+    this.onCandlesPress,
+    this.onFxPress,
+    this.onGridPress,
+    this.onUndo,
+    this.onRedo,
+    this.onPresetPress,
+  });
 
   @override
   State<SnapTradeWidget> createState() => _SnapTradeWidgetState();
 }
 
 class _SnapTradeWidgetState extends State<SnapTradeWidget> {
-  static const tabs = ["NIFTY 50", "NIFTY BANK", "SENSEX"];
-
   static const double desiredCandlePx = 14;
   static const double candleBodyPx = 12;
   static const double wickStroke = 1.2;
   static const double bodyRadius = 2;
 
-  final _rng = Random();
-  late List<Candle> fullData = _makeSampleCandles(200);
-
+  final _svc = UserService();
   final _nf = intl.NumberFormat('#,##0.00', 'en_US');
-  String activeTab = "NIFTY 50";
+  final ScreenshotController _shot = ScreenshotController();
+
+  bool _loading = true;
+  String? _error;
+  List<Candle> fullData = [];
 
   int viewSize = 20;
   int viewStart = 0;
   double chartWidth = 0;
-
   double _axisStartSize = 0;
-
-  final ScreenshotController _shot = ScreenshotController();
 
   ChartKind _chartKind = ChartKind.candles;
 
   ind.IndicatorPack? _indPack;
   bool _indReady = false;
 
-  final Set<String> _enabledOverlays = {"ema_12", "ema_26", "vwap", "bb_up", "bb_lo", "bb_mid", "supertrend", "supertrend_dir", "kc_up", "kc_mid", "kc_lo", "don_up", "don_mid", "don_lo", "sar", "sma_20", "wma_20", "rma_20", "dema_20", "tema_20", "hma_20", "ichimoku"};
+  final Set<String> _enabledOverlays = {};
+  static const List<String> _intervalOptions = [
+    '1m',
+    '5m',
+    '15m',
+    '30m',
+    '1h',
+    '1d',
+    '1w',
+    '1mo',
+  ];
 
-  // ================== CROSSHAIR ==================
+  late String _selectedInterval;
+
   bool _crosshairOn = false;
   int _crossIdx = 0;
   Offset _crossLocal = Offset.zero;
 
+  @override
+  void initState() {
+    super.initState();
+    _selectedInterval = widget.timeframe.trim().isEmpty
+        ? '1d'
+        : widget.timeframe.trim();
+    _loadCandles();
+  }
+
+double _toSafeDouble(dynamic v) {
+  if (v == null) return 0;
+  if (v is num) return v.toDouble();
+  return double.tryParse(v.toString().trim()) ?? 0;
+}
+
+Candle _sanitizeCandle(Map<String, dynamic> m) {
+  final open = _toSafeDouble(m['o']);
+  final close = _toSafeDouble(m['c']);
+  double high = _toSafeDouble(m['h']);
+  double low = _toSafeDouble(m['l']);
+  final volume = _toSafeDouble(m['v']);
+
+  final maxOc = max(open, close);
+  final minOc = min(open, close);
+
+  // Basic invalid fixes
+  if (high <= 0) high = maxOc;
+  if (low <= 0) low = minOc;
+
+  // High/low must include open/close
+  if (high < maxOc) high = maxOc;
+  if (low > minOc) low = minOc;
+
+  // Extreme bad API values ko ignore karo
+  final ref = max(maxOc.abs(), 1.0);
+
+  // Example: open/close ~ 1000 but high 999999 aa gaya
+  if (high > ref * 20) {
+    high = maxOc;
+  }
+
+  // Example: low negative ya absurdly tiny
+  if (low < 0 || low < ref / 20) {
+    low = minOc;
+  }
+
+  // Safety
+  if (low > high) {
+    final tHigh = max(maxOc, minOc);
+    final tLow = min(maxOc, minOc);
+    high = tHigh;
+    low = tLow;
+  }
+
+  return Candle(
+    timestamp: _parseTimestamp(m['t']),
+    open: open,
+    high: high,
+    low: low,
+    close: close,
+    volume: volume,
+  );
+}
+
+
+
+
+
   List<ind.Candle> _mapToIndCandles(List<Candle> vd) {
-    return vd.map((c) => ind.Candle(timestamp: c.timestamp, open: c.open, high: c.high, low: c.low, close: c.close, volume: c.volume)).toList();
+    return vd
+        .map(
+          (c) => ind.Candle(
+            timestamp: c.timestamp,
+            open: c.open,
+            high: c.high,
+            low: c.low,
+            close: c.close,
+            volume: c.volume,
+          ),
+        )
+        .toList();
   }
 
   void _recomputeIndicators(List<Candle> vd) {
@@ -87,21 +208,114 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
       _indPack = null;
       return;
     }
+
     final mapped = _mapToIndCandles(vd);
-    _indPack = ind.IndicatorEngine.computeAll(mapped, emaFast: 12, emaSlow: 26, rsiLen: 14, bbLen: 20);
+    _indPack = ind.IndicatorEngine.computeAll(
+      mapped,
+      emaFast: 12,
+      emaSlow: 26,
+      rsiLen: 14,
+      bbLen: 20,
+    );
     _indReady = true;
+  }
+
+  Future<void> _loadCandles() async {
+    try {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+
+      final symbol = widget.symbol.trim().toLowerCase();
+      final interval = _selectedInterval.trim().isEmpty
+          ? '1d'
+          : _selectedInterval.trim();
+      final res = await _svc.getHistoricalCandles(
+        symbol: symbol,
+        interval: interval,
+      );
+
+      final rawList = (res['data'] ?? []) as List<dynamic>;
+
+final parsed = rawList.map((e) {
+  final m = Map<String, dynamic>.from(e as Map);
+  return _sanitizeCandle(m);
+}).toList();
+
+      parsed.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+
+      setState(() {
+        fullData = parsed;
+        _loading = false;
+        _crosshairOn = false;
+      });
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+
+        if (chartWidth > 0 && fullData.isNotEmpty) {
+          _setInitialByWidth(chartWidth);
+        } else {
+          setState(() {
+            viewSize = fullData.length < 20 ? fullData.length : 20;
+            viewStart = fullData.length > viewSize
+                ? fullData.length - viewSize
+                : 0;
+          });
+        }
+      });
+    } catch (e) {
+      setState(() {
+        _error = e.toString();
+        _loading = false;
+        fullData = [];
+      });
+    }
+  }
+
+  int _parseTimestamp(dynamic value) {
+    if (value == null) return DateTime.now().millisecondsSinceEpoch;
+
+    if (value is int) {
+      return value.toString().length == 10 ? value * 1000 : value;
+    }
+
+    final s = value.toString().trim();
+
+    final asInt = int.tryParse(s);
+    if (asInt != null) {
+      return s.length == 10 ? asInt * 1000 : asInt;
+    }
+
+    final dateOnly = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(s);
+    if (dateOnly != null) {
+      final y = int.parse(dateOnly.group(1)!);
+      final m = int.parse(dateOnly.group(2)!);
+      final d = int.parse(dateOnly.group(3)!);
+
+      // Daily candle ko IST market close ke around anchor karo
+      return DateTime(y, m, d, 15, 30).millisecondsSinceEpoch;
+    }
+
+    final dt = DateTime.tryParse(s);
+    if (dt != null) return dt.toLocal().millisecondsSinceEpoch;
+
+    return DateTime.now().millisecondsSinceEpoch;
   }
 
   Map<String, List<double?>> _buildOverlaysForPainter() {
     if (!_indReady || _indPack == null) return <String, List<double?>>{};
 
     final out = <String, List<double?>>{};
-
     _indPack!.overlays.forEach((k, v) {
       if (_enabledOverlays.contains(k)) out[k] = v;
     });
 
-    final stDir = _indPack!.overlays["supertrend_dir"] ?? _indPack!.panels["supertrend_dir"];
+    final stDir =
+        _indPack!.overlays["supertrend_dir"] ??
+        _indPack!.panels["supertrend_dir"];
+
     if (stDir != null && _enabledOverlays.contains("supertrend_dir")) {
       out["supertrend_dir"] = stDir;
     }
@@ -114,7 +328,6 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
     return _indPack!.groups;
   }
 
-  // ========================================================
   void _openChartTypeSheet() {
     HapticFeedback.lightImpact();
 
@@ -123,9 +336,15 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
       backgroundColor: Colors.white,
       isScrollControlled: true,
       useSafeArea: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
       builder: (ctx) {
-        Widget tile({required IconData icon, required String label, required ChartKind kind}) {
+        Widget tile({
+          required IconData icon,
+          required String label,
+          required ChartKind kind,
+        }) {
           final selected = _chartKind == kind;
 
           return InkWell(
@@ -138,7 +357,12 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
               decoration: BoxDecoration(
                 color: selected ? const Color(0xFFF1F5F9) : Colors.transparent,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: selected ? const Color(0xFF0F172A) : const Color(0xFFE5E7EB), width: selected ? 1.2 : 1),
+                border: Border.all(
+                  color: selected
+                      ? const Color(0xFF0F172A)
+                      : const Color(0xFFE5E7EB),
+                  width: selected ? 1.2 : 1,
+                ),
               ),
               child: Row(
                 children: [
@@ -147,10 +371,19 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
                   Expanded(
                     child: Text(
                       label,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF0F172A),
+                      ),
                     ),
                   ),
-                  if (selected) const Icon(Icons.check_circle, size: 18, color: Color(0xFF16A34A)),
+                  if (selected)
+                    const Icon(
+                      Icons.check_circle,
+                      size: 18,
+                      color: Color(0xFF16A34A),
+                    ),
                 ],
               ),
             ),
@@ -162,32 +395,75 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
         return ConstrainedBox(
           constraints: BoxConstraints(maxHeight: h * 0.82),
           child: SingleChildScrollView(
-            padding: EdgeInsets.only(left: 14, right: 14, top: 14, bottom: 18 + MediaQuery.of(ctx).padding.bottom),
+            padding: EdgeInsets.only(
+              left: 14,
+              right: 14,
+              top: 14,
+              bottom: 18 + MediaQuery.of(ctx).padding.bottom,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
                   width: 44,
                   height: 5,
-                  decoration: BoxDecoration(color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE5E7EB),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 const Align(
                   alignment: Alignment.centerLeft,
-                  child: Text("Chart Type", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
+                  child: Text(
+                    "Chart Type",
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Wrap(
                   runSpacing: 10,
                   children: [
-                    tile(icon: Icons.candlestick_chart, label: "Candles", kind: ChartKind.candles),
-                    tile(icon: Icons.candlestick_chart_outlined, label: "Hollow Candles", kind: ChartKind.hollowCandles),
-                    tile(icon: Icons.stacked_line_chart, label: "Bars (OHLC)", kind: ChartKind.bars),
-                    tile(icon: Icons.height, label: "High–Low", kind: ChartKind.highLow),
-                    tile(icon: Icons.bar_chart_rounded, label: "Columns", kind: ChartKind.columns),
-                    tile(icon: Icons.show_chart, label: "Line", kind: ChartKind.line),
-                    tile(icon: Icons.area_chart, label: "Area", kind: ChartKind.area),
-                    tile(icon: Icons.horizontal_rule, label: "Baseline", kind: ChartKind.baseline),
+                    tile(
+                      icon: Icons.candlestick_chart,
+                      label: "Candles",
+                      kind: ChartKind.candles,
+                    ),
+                    tile(
+                      icon: Icons.candlestick_chart_outlined,
+                      label: "Hollow Candles",
+                      kind: ChartKind.hollowCandles,
+                    ),
+                    tile(
+                      icon: Icons.stacked_line_chart,
+                      label: "Bars (OHLC)",
+                      kind: ChartKind.bars,
+                    ),
+                    tile(
+                      icon: Icons.height,
+                      label: "High–Low",
+                      kind: ChartKind.highLow,
+                    ),
+                    tile(
+                      icon: Icons.bar_chart_rounded,
+                      label: "Columns",
+                      kind: ChartKind.columns,
+                    ),
+                    tile(
+                      icon: Icons.show_chart,
+                      label: "Line",
+                      kind: ChartKind.line,
+                    ),
+                    tile(
+                      icon: Icons.area_chart,
+                      label: "Area",
+                      kind: ChartKind.area,
+                    ),
+                    tile(
+                      icon: Icons.horizontal_rule,
+                      label: "Baseline",
+                      kind: ChartKind.baseline,
+                    ),
                   ],
                 ),
               ],
@@ -206,137 +482,163 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
       backgroundColor: Colors.white,
       isScrollControlled: true,
       useSafeArea: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
       builder: (ctx) {
-        Widget chip(String key, String label) {
-          final enabled = _enabledOverlays.contains(key);
+        return StatefulBuilder(
+          builder: (context, modalSetState) {
+            Widget chip(String key, String label) {
+              final enabled = _enabledOverlays.contains(key);
 
-          return InkWell(
-            onTap: () => setState(() => enabled ? _enabledOverlays.remove(key) : _enabledOverlays.add(key)),
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: enabled ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+              return InkWell(
+                onTap: () {
+                  setState(() {
+                    if (enabled) {
+                      _enabledOverlays.remove(key);
+                    } else {
+                      _enabledOverlays.add(key);
+                    }
+                  });
+
+                  modalSetState(() {});
+                },
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: enabled ? const Color(0xFF0F172A) : const Color(0xFFE5E7EB), width: 1),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(enabled ? Icons.check_circle : Icons.circle_outlined, size: 16, color: enabled ? Colors.white : const Color(0xFF0F172A)),
-                  const SizedBox(width: 8),
-                  Text(
-                    label,
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: enabled ? Colors.white : const Color(0xFF0F172A)),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
                   ),
-                ],
-              ),
-            ),
-          );
-        }
-
-        final h = MediaQuery.of(ctx).size.height;
-
-        return ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: h * 0.82),
-          child: SingleChildScrollView(
-            padding: EdgeInsets.only(left: 14, right: 14, top: 14, bottom: 18 + MediaQuery.of(ctx).padding.bottom),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 5,
-                    decoration: BoxDecoration(color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(
+                    color: enabled
+                        ? const Color(0xFF0F172A)
+                        : const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: enabled
+                          ? const Color(0xFF0F172A)
+                          : const Color(0xFFE5E7EB),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        enabled ? Icons.check_circle : Icons.circle_outlined,
+                        size: 16,
+                        color: enabled ? Colors.white : const Color(0xFF0F172A),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w900,
+                          color: enabled
+                              ? Colors.white
+                              : const Color(0xFF0F172A),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                const Text("Indicators (Overlays)", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    chip("ema_12", "EMA 12"),
-                    chip("ema_26", "EMA 26"),
-                    chip("sma_20", "SMA 20"),
-                    chip("wma_20", "WMA 20"),
-                    chip("rma_20", "RMA 20"),
-                    chip("dema_20", "DEMA 20"),
-                    chip("tema_20", "TEMA 20"),
-                    chip("hma_20", "HMA 20"),
-                    chip("vwap", "VWAP"),
-                    chip("bb_up", "BB Upper"),
-                    chip("bb_mid", "BB Middle"),
-                    chip("bb_lo", "BB Lower"),
-                    chip("kc_up", "Keltner Up"),
-                    chip("kc_mid", "Keltner Mid"),
-                    chip("kc_lo", "Keltner Low"),
-                    chip("don_up", "Donchian Up"),
-                    chip("don_mid", "Donchian Mid"),
-                    chip("don_lo", "Donchian Low"),
-                    chip("sar", "Parabolic SAR"),
-                    chip("supertrend", "Supertrend"),
-                    chip("supertrend_dir", "ST Direction"),
-                    chip("ichimoku", "Ichimoku"),
-                  ],
+              );
+            }
+
+            final h = MediaQuery.of(ctx).size.height;
+
+            return ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: h * 0.82),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.only(
+                  left: 14,
+                  right: 14,
+                  top: 14,
+                  bottom: 18 + MediaQuery.of(ctx).padding.bottom,
                 ),
-                const SizedBox(height: 16),
-                Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () {
-                          setState(() {
-                            _enabledOverlays
-                              ..clear()
-                              ..addAll({"ema_12", "ema_26", "vwap", "bb_up", "bb_mid", "bb_lo", "supertrend", "supertrend_dir"});
-                          });
-                          Navigator.pop(ctx);
-                        },
-                        child: const Text("Reset Defaults"),
+                    Center(
+                      child: Container(
+                        width: 44,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE5E7EB),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: ElevatedButton(onPressed: () => Navigator.pop(ctx), child: const Text("Done")),
+                    const SizedBox(height: 12),
+                    const Text(
+                      "Indicators (Overlays)",
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        chip("ema_12", "EMA 12"),
+                        chip("ema_26", "EMA 26"),
+                        chip("sma_20", "SMA 20"),
+                        chip("wma_20", "WMA 20"),
+                        chip("rma_20", "RMA 20"),
+                        chip("dema_20", "DEMA 20"),
+                        chip("tema_20", "TEMA 20"),
+                        chip("hma_20", "HMA 20"),
+                        chip("vwap", "VWAP"),
+                        chip("bb_up", "BB Upper"),
+                        chip("bb_mid", "BB Middle"),
+                        chip("bb_lo", "BB Lower"),
+                        chip("kc_up", "Keltner Up"),
+                        chip("kc_mid", "Keltner Mid"),
+                        chip("kc_lo", "Keltner Low"),
+                        chip("don_up", "Donchian Up"),
+                        chip("don_mid", "Donchian Mid"),
+                        chip("don_lo", "Donchian Low"),
+                        chip("sar", "Parabolic SAR"),
+                        chip("supertrend", "Supertrend"),
+                        chip("supertrend_dir", "ST Direction"),
+                        chip("ichimoku", "Ichimoku"),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () {
+                              setState(() {
+                                _enabledOverlays.clear();
+                              });
+                              modalSetState(() {});
+                            },
+                            child: const Text("Reset"),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            child: const Text("Done"),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
       },
     );
-  }
-
-  // ---------- sample data ----------
-  static List<Candle> _makeSampleCandles(int n) {
-    final rnd = Random();
-    final start = DateTime.now().millisecondsSinceEpoch - 1000 * 60 * n;
-    double price = 25500;
-    final arr = <Candle>[];
-
-    for (int i = 0; i < n; i++) {
-      final ts = start + i * 60 * 1000;
-      final vol = max(6, rnd.nextDouble() * 60);
-      final dir = rnd.nextBool() ? 1 : -1;
-
-      final open = price;
-      final close = open + dir * (rnd.nextDouble() * 35);
-      final high = max(open, close) + rnd.nextDouble() * vol;
-      final low = min(open, close) - rnd.nextDouble() * vol;
-
-      // ✅ random volume (for VWAP etc)
-      final volume = 1000 + rnd.nextInt(8000) + rnd.nextDouble() * 1000;
-
-      price = close;
-      arr.add(Candle(timestamp: ts, open: open, high: high, low: low, close: close, volume: volume));
-    }
-    return arr;
   }
 
   List<Candle> get visibleData {
@@ -350,41 +652,24 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
     if (w <= 0) return;
     final minSize = 10;
     final maxAllowed = max(minSize, min(fullData.length, 2000));
-
     final desired = (w / desiredCandlePx).round().clamp(minSize, maxAllowed);
+
     setState(() {
       viewSize = desired;
       viewStart = max(fullData.length - desired, 0);
     });
   }
 
-  void _onTab(String t) {
-    HapticFeedback.lightImpact();
-    setState(() {
-      activeTab = t;
-      fullData = _makeSampleCandles(200);
-      _crosshairOn = false;
-    });
-
-    if (chartWidth > 0) {
-      _setInitialByWidth(chartWidth);
-    } else {
-      setState(() {
-        viewSize = 20;
-        viewStart = max(fullData.length - 20, 0);
-      });
-    }
-  }
-
-  // ---------- gestures ----------
   void _panChange(double dx) {
-    if (chartWidth <= 0) return;
-    if (visibleData.isEmpty) return;
+    if (chartWidth <= 0 || visibleData.isEmpty) return;
 
     final pxPerCandle = chartWidth / max(viewSize, 1);
     final deltaCandles = dx / pxPerCandle;
 
-    final int nextStart = (viewStart - deltaCandles).round().clamp(0, max(fullData.length - viewSize, 0)).toInt();
+    final int nextStart = (viewStart - deltaCandles)
+        .round()
+        .clamp(0, max(fullData.length - viewSize, 0))
+        .toInt();
 
     setState(() => viewStart = nextStart);
   }
@@ -394,7 +679,10 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
     final maxSize = max(40, fullData.length);
 
     final scaledSize = (viewSize / scale).round();
-    final int nextSize = scaledSize.clamp(minSize, min(maxSize, fullData.length)).toInt();
+    final int nextSize = scaledSize
+        .clamp(minSize, min(maxSize, fullData.length))
+        .toInt();
+
     if (nextSize == viewSize) return;
 
     final center = viewStart + viewSize / 2;
@@ -411,7 +699,11 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
     final minSize = 10;
     final maxSize = max(40, fullData.length);
 
-    final int next = (viewSize * 0.85).round().clamp(minSize, min(maxSize, fullData.length));
+    final int next = (viewSize * 0.85).round().clamp(
+      minSize,
+      min(maxSize, fullData.length),
+    );
+
     if (next == viewSize) return;
 
     final center = viewStart + viewSize / 2;
@@ -446,7 +738,6 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
     });
   }
 
-  // ---------- screenshot/share ----------
   Future<bool> _requestPhotosPermission() async {
     final p = await Permission.photos.request();
     if (p.isGranted) return true;
@@ -463,19 +754,27 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
       if (bytes == null) throw Exception("Capture failed");
 
       final dir = await getTemporaryDirectory();
-      final file = File("${dir.path}/snaptrade_${DateTime.now().millisecondsSinceEpoch}.png");
+      final file = File(
+        "${dir.path}/snaptrade_${DateTime.now().millisecondsSinceEpoch}.png",
+      );
       await file.writeAsBytes(bytes);
 
       await Share.shareXFiles([XFile(file.path)], text: "SnapTrade Chart");
     } catch (e) {
-      toastCtrl.showToast(const ToastOptions(type: "error", title: "Error", message: "Unable to capture/share screenshot.", durationMs: 4000));
+      toastCtrl.showToast(
+        const ToastOptions(
+          type: "error",
+          title: "Error",
+          message: "Unable to capture/share screenshot.",
+          durationMs: 4000,
+        ),
+      );
     }
   }
 
-  // ---------- utils ----------
   String _fmtTime(int ts) {
     final d = DateTime.fromMillisecondsSinceEpoch(ts);
-    return intl.DateFormat("dd MMM ''yy  HH:mm").format(d);
+    return intl.DateFormat("dd MMM yyyy").format(d);
   }
 
   String _fmtClock(int ts) {
@@ -484,67 +783,70 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
     return "${pad(d.hour)}:${pad(d.minute)}:${pad(d.second)}";
   }
 
-  List<_XLabel> _buildHourLabels(List<Candle> vd) {
+  List<_XLabel> _buildDateLabels(List<Candle> vd) {
     if (vd.isEmpty) return const [];
 
-    final first = DateTime.fromMillisecondsSinceEpoch(vd.first.timestamp);
-    final last = DateTime.fromMillisecondsSinceEpoch(vd.last.timestamp);
+    final count = vd.length;
+    final indices = <int>{0, count ~/ 4, count ~/ 2, count * 3 ~/ 4, count - 1}
+      ..removeWhere((i) => i < 0 || i >= count);
 
-    DateTime cur = DateTime(first.year, first.month, first.day, first.hour);
-    if (cur.isBefore(first)) cur = cur.add(const Duration(hours: 1));
+    final sorted = indices.toList()..sort();
 
-    final labels = <_XLabel>[];
-    while (!cur.isAfter(last)) {
-      int idx = 0;
-      int best = 1 << 30;
-
-      for (int i = 0; i < vd.length; i++) {
-        final dt = DateTime.fromMillisecondsSinceEpoch(vd[i].timestamp);
-        final diff = (dt.millisecondsSinceEpoch - cur.millisecondsSinceEpoch).abs();
-        if (diff < best) {
-          best = diff;
-          idx = i;
-        }
-      }
-
-      labels.add(_XLabel(index: idx, text: "${cur.hour.toString().padLeft(2, '0')}:00"));
-      cur = cur.add(const Duration(hours: 1));
-    }
-
-    return labels;
+    return sorted.map((i) {
+      final dt = DateTime.fromMillisecondsSinceEpoch(vd[i].timestamp);
+      return _XLabel(index: i, text: intl.DateFormat("dd MMM").format(dt));
+    }).toList();
   }
 
-  _MinMaxTicks _minMaxTicks(List<Candle> data) {
-    if (data.isEmpty) {
-      return const _MinMaxTicks(0, 1, [1, 0.8, 0.6, 0.4, 0.2, 0]);
-    }
-
-    final lows = data.map((d) => d.low).toList();
-    final highs = data.map((d) => d.high).toList();
-
-    final rawMin = lows.reduce(min);
-    final rawMax = highs.reduce(max);
-
-    final pad = max(1.0, (rawMax - rawMin) * 0.03);
-    var minY = rawMin - pad;
-    var maxY = rawMax + pad;
-
-    double roundDown(double v) => (v / 10).floor() * 10.0;
-    double roundUp(double v) => (v / 10).ceil() * 10.0;
-
-    minY = roundDown(minY);
-    maxY = roundUp(maxY);
-
-    const steps = 5;
-    final ticks = List.generate(steps + 1, (i) {
-      final v = minY + ((maxY - minY) * i) / steps;
-      return v;
-    }).reversed.toList();
-
-    return _MinMaxTicks(minY, maxY, ticks);
+_MinMaxTicks _minMaxTicks(List<Candle> data) {
+  if (data.isEmpty) {
+    return const _MinMaxTicks(0, 1, [1, 0.8, 0.6, 0.4, 0.2, 0]);
   }
 
-  // ================== CROSSHAIR handlers ==================
+  final validLows = data
+      .map((d) => d.low)
+      .where((v) => v.isFinite && v > 0)
+      .toList();
+
+  final validHighs = data
+      .map((d) => d.high)
+      .where((v) => v.isFinite && v > 0)
+      .toList();
+
+  if (validLows.isEmpty || validHighs.isEmpty) {
+    return const _MinMaxTicks(0, 1, [1, 0.8, 0.6, 0.4, 0.2, 0]);
+  }
+
+  double rawMin = validLows.reduce(min);
+  double rawMax = validHighs.reduce(max);
+
+  if (rawMax <= rawMin) {
+    rawMax = rawMin + 1;
+  }
+
+  final pad = max(1.0, (rawMax - rawMin) * 0.03);
+  double minY = rawMin - pad;
+  double maxY = rawMax + pad;
+
+  double roundDown(double v) => (v / 10).floor() * 10.0;
+  double roundUp(double v) => (v / 10).ceil() * 10.0;
+
+  minY = roundDown(minY);
+  maxY = roundUp(maxY);
+
+  if (maxY <= minY) {
+    maxY = minY + 10;
+  }
+
+  const steps = 5;
+  final ticks = List.generate(steps + 1, (i) {
+    final v = minY + ((maxY - minY) * i) / steps;
+    return v;
+  }).reversed.toList();
+
+  return _MinMaxTicks(minY, maxY, ticks);
+}
+
   void _crossStart(Offset localPos, double chartW, int n) {
     setState(() {
       _crosshairOn = true;
@@ -567,37 +869,66 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
 
   int _xToIndex(double x, double chartW, int n) {
     if (n <= 1 || chartW <= 0) return 0;
-    final step = chartW / n; // same as candle step
-    final i = ((x) / step).floor();
+    final step = chartW / n;
+    final i = (x / step).floor();
     return i.clamp(0, n - 1);
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_error != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.error_outline, size: 40),
+              const SizedBox(height: 12),
+              Text(_error!, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: _loadCandles,
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (fullData.isEmpty) {
+      return const Center(child: Text('No candle data available'));
+    }
+
     final td = Directionality.of(context);
     final text = AppColors.text(context);
     final sub = AppColors.textMuted(context);
     final border = AppColors.border(context);
 
     final vd = visibleData;
-
     _recomputeIndicators(vd);
 
     final mm = _minMaxTicks(vd);
-
     final last = vd.isNotEmpty ? vd.last : null;
-    final first = vd.isNotEmpty ? vd.first : null;
-
-    final sel = (vd.isNotEmpty) ? vd[_crossIdx.clamp(0, vd.length - 1)] : null;
+    final sel = vd.isNotEmpty ? vd[_crossIdx.clamp(0, vd.length - 1)] : null;
     final shown = _crosshairOn ? sel : last;
 
     final price = shown?.close ?? 0;
 
-    double prevClose = shown != null ? (vd.indexOf(shown) > 0 ? vd[vd.indexOf(shown) - 1].close : shown.open) : 0;
+    double prevClose = shown != null
+        ? (vd.indexOf(shown) > 0 ? vd[vd.indexOf(shown) - 1].close : shown.open)
+        : 0;
 
     final ch = shown == null ? 0 : (shown.close - prevClose);
-    final chPct = (prevClose == 0) ? 0 : (ch / prevClose) * 100;
-    final changeClr = ch >= 0 ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
+    final chPct = prevClose == 0 ? 0 : (ch / prevClose) * 100;
+    final changeClr = ch >= 0
+        ? const Color(0xFF16A34A)
+        : const Color(0xFFDC2626);
 
     final o = shown?.open ?? 0;
     final h = shown?.high ?? 0;
@@ -614,19 +945,21 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
             const SizedBox(height: 14),
 
             _TopToolsRow(
-              timeframe: widget.timeframe,
-              preset: widget.preset,
-              onTimeframePress: widget.onTimeframePress,
+              timeframe: _selectedInterval,
+              // preset: widget.preset,
+              onTimeframePress: () {
+                widget.onTimeframePress?.call();
+                _openIntervalSheet();
+              },
               onCandlesPress: _openChartTypeSheet,
               onFxPress: () {
                 widget.onFxPress?.call();
                 _openIndicatorsSheet();
               },
               onGridPress: widget.onGridPress,
-              onUndo: widget.onUndo,
-              onRedo: widget.onRedo,
+              // onUndo: widget.onUndo,
+              // onRedo: widget.onRedo,
               onPresetPress: widget.onPresetPress,
-              onSettings: widget.onSettings,
               onCamera: _captureAndSave,
             ),
 
@@ -638,32 +971,63 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    activeTab,
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: text),
+                    widget.name.isNotEmpty
+                        ? widget.name
+                        : widget.symbol.toUpperCase(),
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: text,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
+                    widget.symbol.toUpperCase(),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: sub,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
                     "O ${_nf.format(o)}  H ${_nf.format(h)}  L ${_nf.format(l)}",
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: text.withOpacity(0.7)),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: text.withOpacity(0.7),
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Row(
                     children: [
                       Text(
                         "C ${_nf.format(c)}",
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: changeClr),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                          color: changeClr,
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Text(
                         "${ch >= 0 ? "+" : ""}${ch.toStringAsFixed(2)} (${chPct >= 0 ? "+" : ""}${chPct.toStringAsFixed(2)}%)",
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: changeClr),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                          color: changeClr,
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    "Volume  SMA 9  ⌀",
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: text.withOpacity(0.55)),
+                    "Volume ${shown?.volume.toStringAsFixed(0) ?? '0'}",
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: text.withOpacity(0.55),
+                    ),
                   ),
                 ],
               ),
@@ -677,7 +1041,10 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
                   chartWidth = cBox.maxWidth - 56;
 
                   WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (chartWidth > 0 && viewSize == 20 && viewStart == 0 && fullData.isNotEmpty) {
+                    if (chartWidth > 0 &&
+                        viewSize == 20 &&
+                        viewStart == 0 &&
+                        fullData.isNotEmpty) {
                       _setInitialByWidth(chartWidth);
                     }
                   });
@@ -687,13 +1054,18 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
                       final chartH = box.maxHeight;
                       final xAxisH = 22.0;
 
-                      final range = (mm.maxY - mm.minY).abs() < 0.0001 ? 1.0 : (mm.maxY - mm.minY);
-                      final yLast = ((mm.maxY - price) / range).clamp(0.0, 1.0) * (chartH - xAxisH);
+                      final range = (mm.maxY - mm.minY).abs() < 0.0001
+                          ? 1.0
+                          : (mm.maxY - mm.minY);
+
+                      final yLast =
+                          ((mm.maxY - price) / range).clamp(0.0, 1.0) *
+                          (chartH - xAxisH);
 
                       final n = vd.length;
                       final step = (n <= 0) ? 1.0 : chartWidth / n;
-
                       final crossX = (_crossIdx * step) + (step / 2);
+
                       double yOf(double p) {
                         final t = ((p - mm.minY) / range).clamp(0.0, 1.0);
                         return (chartH - xAxisH) * (1 - t);
@@ -709,11 +1081,11 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
                         onHorizontalDragUpdate: (d) {
                           if (!_crosshairOn) _panChange(d.delta.dx);
                         },
-
-                        onLongPressStart: (d) => _crossStart(d.localPosition, chartWidth, n),
-                        onLongPressMoveUpdate: (d) => _crossMove(d.localPosition, chartWidth, n),
+                        onLongPressStart: (d) =>
+                            _crossStart(d.localPosition, chartWidth, n),
+                        onLongPressMoveUpdate: (d) =>
+                            _crossMove(d.localPosition, chartWidth, n),
                         onLongPressEnd: (_) => _crossEnd(),
-
                         child: Stack(
                           children: [
                             Row(
@@ -721,45 +1093,77 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
                                 Expanded(
                                   child: Stack(
                                     children: [
-                                      _ChartSwitch(kind: _chartKind, candles: vd, minY: mm.minY, maxY: mm.maxY, candleBodyPx: candleBodyPx, wickStroke: wickStroke, bodyRadius: bodyRadius, showXAxis: true, xLabels: _buildHourLabels(vd), textDirection: td),
-
+                                      _ChartSwitch(
+                                        kind: _chartKind,
+                                        candles: vd,
+                                        minY: mm.minY,
+                                        maxY: mm.maxY,
+                                        candleBodyPx: candleBodyPx,
+                                        wickStroke: wickStroke,
+                                        bodyRadius: bodyRadius,
+                                        showXAxis: true,
+                                        xLabels: _buildDateLabels(vd),
+                                        textDirection: td,
+                                      ),
                                       if (_indReady && _indPack != null)
                                         IgnorePointer(
                                           child: CustomPaint(
-                                            painter: IndicatorOverlayPainter(candles: _mapToIndCandles(vd), minY: mm.minY, maxY: mm.maxY, overlays: _buildOverlaysForPainter(), groups: _buildGroupsForPainter(), enabled: _enabledOverlays, xAxisHeight: 22),
+                                            painter: IndicatorOverlayPainter(
+                                              candles: _mapToIndCandles(vd),
+                                              minY: mm.minY,
+                                              maxY: mm.maxY,
+                                              overlays:
+                                                  _buildOverlaysForPainter(),
+                                              groups: _buildGroupsForPainter(),
+                                              enabled: _enabledOverlays,
+                                              xAxisHeight: 22,
+                                            ),
                                             child: const SizedBox.expand(),
                                           ),
                                         ),
-
                                       if (_crosshairOn && vd.isNotEmpty)
                                         IgnorePointer(
                                           child: CustomPaint(
-                                            painter: _CrosshairPainter(x: crossX, y: crossY, chartHeight: chartH - xAxisH, color: const Color(0xFF111827)),
+                                            painter: _CrosshairPainter(
+                                              x: crossX,
+                                              y: crossY,
+                                              chartHeight: chartH - xAxisH,
+                                              color: const Color(0xFF111827),
+                                            ),
                                             child: const SizedBox.expand(),
                                           ),
                                         ),
                                     ],
                                   ),
                                 ),
-
                                 GestureDetector(
                                   onVerticalDragStart: (_) => _axisZoomBegin(),
-                                  onVerticalDragUpdate: (d) => _axisZoomChange(d.delta.dy),
+                                  onVerticalDragUpdate: (d) =>
+                                      _axisZoomChange(d.delta.dy),
                                   child: Container(
                                     width: 56,
-                                    padding: const EdgeInsets.symmetric(vertical: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 6,
+                                    ),
                                     alignment: Alignment.centerRight,
                                     color: Colors.white,
                                     child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: mm.ticks
                                           .map(
                                             (v) => Padding(
-                                              padding: const EdgeInsets.only(right: 6),
+                                              padding: const EdgeInsets.only(
+                                                right: 6,
+                                              ),
                                               child: Text(
                                                 _nf.format(v),
                                                 textAlign: TextAlign.right,
-                                                style: const TextStyle(fontSize: 10, color: Color(0xFF9CA3AF), fontWeight: FontWeight.w700),
+                                                style: const TextStyle(
+                                                  fontSize: 10,
+                                                  color: Color(0xFF9CA3AF),
+                                                  fontWeight: FontWeight.w700,
+                                                ),
                                               ),
                                             ),
                                           )
@@ -778,7 +1182,11 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
                                 child: IgnorePointer(
                                   child: SizedBox(
                                     height: 1,
-                                    child: CustomPaint(painter: _DashedHLinePainter(color: const Color(0xFF16A34A))),
+                                    child: CustomPaint(
+                                      painter: _DashedHLinePainter(
+                                        color: const Color(0xFF16A34A),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -788,11 +1196,25 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
                               right: 56 - 6,
                               child: IgnorePointer(
                                 child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                  decoration: BoxDecoration(color: _crosshairOn ? const Color(0xFF111827) : (ch >= 0 ? const Color(0xFF16A34A) : const Color(0xFFDC2626)), borderRadius: BorderRadius.circular(999)),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: _crosshairOn
+                                        ? const Color(0xFF111827)
+                                        : (ch >= 0
+                                              ? const Color(0xFF16A34A)
+                                              : const Color(0xFFDC2626)),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
                                   child: Text(
                                     _nf.format(price),
-                                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w900,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -807,11 +1229,21 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
                                   child: Align(
                                     alignment: Alignment.center,
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                                      decoration: BoxDecoration(color: const Color(0xFF111827), borderRadius: BorderRadius.circular(8)),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 7,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF111827),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
                                       child: Text(
                                         _fmtTime(shown.timestamp),
-                                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w900,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -828,81 +1260,59 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
 
             const SizedBox(height: 10),
 
-            // Bottom meta row
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF9FAFB),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: border, width: 1),
-                  ),
-                  child: Row(
-                    children: [
-                      Text(
-                        "Date Range",
-                        style: TextStyle(color: sub, fontSize: 11, fontWeight: FontWeight.w800),
-                      ),
-                      const SizedBox(width: 4),
-                      Icon(Icons.expand_more, size: 16, color: sub),
-                    ],
-                  ),
-                ),
+                // Container(
+                //   padding: const EdgeInsets.symmetric(
+                //     horizontal: 8,
+                //     vertical: 4,
+                //   ),
+                //   decoration: BoxDecoration(
+                //     color: const Color(0xFFF9FAFB),
+                //     borderRadius: BorderRadius.circular(8),
+                //     border: Border.all(color: border, width: 1),
+                //   ),
+                //   child: Row(
+                //     children: [
+                //       Text(
+                //         "Date Range",
+                //         style: TextStyle(
+                //           color: sub,
+                //           fontSize: 11,
+                //           fontWeight: FontWeight.w800,
+                //         ),
+                //       ),
+                //       const SizedBox(width: 4),
+                //       Icon(Icons.expand_more, size: 16, color: sub),
+                //     ],
+                //   ),
+                // ),
                 Text(
                   "${_fmtClock(DateTime.now().millisecondsSinceEpoch)} (UTC+5:30)",
-                  style: TextStyle(color: sub, fontSize: 11, fontWeight: FontWeight.w800),
+                  style: TextStyle(
+                    color: sub,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 RichText(
                   text: TextSpan(
-                    style: TextStyle(color: text, fontSize: 11, fontWeight: FontWeight.w900),
+                    style: TextStyle(
+                      color: text,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                    ),
                     children: [
                       const TextSpan(text: "% log "),
                       TextSpan(
                         text: "AUTO",
-                        style: TextStyle(color: sub, fontWeight: FontWeight.w900),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 12),
-
-            // Tabs row
-            Row(
-              children: [
-                for (final t in tabs)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: InkWell(
-                        onTap: () => _onTab(t),
-                        borderRadius: BorderRadius.circular(10),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          decoration: BoxDecoration(color: t == activeTab ? AppColors.primary : Colors.transparent, borderRadius: BorderRadius.circular(10)),
-                          child: Text(
-                            t,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: t == activeTab ? Colors.white : text),
-                          ),
+                        style: TextStyle(
+                          color: sub,
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
-                    ),
-                  ),
-                const SizedBox(width: 4),
-                Container(
-                  width: 46,
-                  height: 36,
-                  alignment: Alignment.center,
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(18)),
-                    child: const Icon(Icons.add, color: Colors.white, size: 18),
+                    ],
                   ),
                 ),
               ],
@@ -914,9 +1324,118 @@ class _SnapTradeWidgetState extends State<SnapTradeWidget> {
       ),
     );
   }
+
+  void _openIntervalSheet() {
+    HapticFeedback.lightImpact();
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 14,
+            right: 14,
+            top: 14,
+            bottom: 18 + MediaQuery.of(ctx).padding.bottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 44,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE5E7EB),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  "Select Interval",
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: _intervalOptions.map((item) {
+                  final selected = _selectedInterval == item;
+
+                  return InkWell(
+                    onTap: () {
+                      Navigator.pop(ctx);
+
+                      if (_selectedInterval == item) return;
+
+                      setState(() {
+                        _selectedInterval = item;
+                        _crosshairOn = false;
+                        viewStart = 0;
+                        viewSize = 20;
+                      });
+
+                      _loadCandles();
+                    },
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? const Color(0xFF0F172A)
+                            : const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: selected
+                              ? const Color(0xFF0F172A)
+                              : const Color(0xFFE5E7EB),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (selected) ...[
+                            const Icon(
+                              Icons.check_circle,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          Text(
+                            item,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w900,
+                              color: selected
+                                  ? Colors.white
+                                  : const Color(0xFF0F172A),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
-// ----------------- helper models -----------------
 class _MinMaxTicks {
   final double minY;
   final double maxY;
@@ -930,14 +1449,18 @@ class _XLabel {
   const _XLabel({required this.index, required this.text});
 }
 
-// ✅ CROSSHAIR painter (black vertical + horizontal)
 class _CrosshairPainter extends CustomPainter {
   final double x;
   final double y;
   final double chartHeight;
   final Color color;
 
-  _CrosshairPainter({required this.x, required this.y, required this.chartHeight, required this.color});
+  _CrosshairPainter({
+    required this.x,
+    required this.y,
+    required this.chartHeight,
+    required this.color,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -946,117 +1469,204 @@ class _CrosshairPainter extends CustomPainter {
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
 
-    // vertical
     canvas.drawLine(Offset(x, 0), Offset(x, chartHeight), p);
-
-    // horizontal (optional, but TradingView has it)
     canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
   }
 
   @override
   bool shouldRepaint(covariant _CrosshairPainter oldDelegate) {
-    return oldDelegate.x != x || oldDelegate.y != y || oldDelegate.chartHeight != chartHeight || oldDelegate.color != color;
+    return oldDelegate.x != x ||
+        oldDelegate.y != y ||
+        oldDelegate.chartHeight != chartHeight ||
+        oldDelegate.color != color;
   }
 }
 
-// ----------------- Groww-like CustomPainter Chart -----------------
 class _GrowwCandleChart extends StatelessWidget {
   final List<Candle> candles;
   final double minY;
   final double maxY;
   final TextDirection textDirection;
-
   final double candleBodyPx;
   final double wickStroke;
   final double bodyRadius;
-
   final bool showXAxis;
   final List<_XLabel> xLabels;
 
-  const _GrowwCandleChart({required this.candles, required this.minY, required this.maxY, required this.candleBodyPx, required this.wickStroke, required this.bodyRadius, required this.showXAxis, required this.xLabels, required this.textDirection});
+  const _GrowwCandleChart({
+    required this.candles,
+    required this.minY,
+    required this.maxY,
+    required this.candleBodyPx,
+    required this.wickStroke,
+    required this.bodyRadius,
+    required this.showXAxis,
+    required this.xLabels,
+    required this.textDirection,
+  });
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: _GrowwCandlePainter(candles: candles, minY: minY, maxY: maxY, candleBodyPx: candleBodyPx, wickStroke: wickStroke, bodyRadius: bodyRadius, showXAxis: showXAxis, xLabels: xLabels, textDirection: textDirection),
+      painter: _GrowwCandlePainter(
+        candles: candles,
+        minY: minY,
+        maxY: maxY,
+        candleBodyPx: candleBodyPx,
+        wickStroke: wickStroke,
+        bodyRadius: bodyRadius,
+        showXAxis: showXAxis,
+        xLabels: xLabels,
+        textDirection: textDirection,
+      ),
       child: const SizedBox.expand(),
     );
   }
 }
 
-/// ✅ Switch widget (selected chart painter)
 class _ChartSwitch extends StatelessWidget {
   final ChartKind kind;
   final List<Candle> candles;
   final double minY;
   final double maxY;
   final TextDirection textDirection;
-
   final double candleBodyPx;
   final double wickStroke;
   final double bodyRadius;
-
   final bool showXAxis;
   final List<_XLabel> xLabels;
 
-  const _ChartSwitch({required this.kind, required this.candles, required this.minY, required this.maxY, required this.candleBodyPx, required this.wickStroke, required this.bodyRadius, required this.showXAxis, required this.xLabels, required this.textDirection});
+  const _ChartSwitch({
+    required this.kind,
+    required this.candles,
+    required this.minY,
+    required this.maxY,
+    required this.candleBodyPx,
+    required this.wickStroke,
+    required this.bodyRadius,
+    required this.showXAxis,
+    required this.xLabels,
+    required this.textDirection,
+  });
 
   @override
   Widget build(BuildContext context) {
     switch (kind) {
       case ChartKind.candles:
-        return _GrowwCandleChart(candles: candles, minY: minY, maxY: maxY, candleBodyPx: candleBodyPx, wickStroke: wickStroke, bodyRadius: bodyRadius, showXAxis: showXAxis, xLabels: xLabels, textDirection: textDirection);
-
+        return _GrowwCandleChart(
+          candles: candles,
+          minY: minY,
+          maxY: maxY,
+          candleBodyPx: candleBodyPx,
+          wickStroke: wickStroke,
+          bodyRadius: bodyRadius,
+          showXAxis: showXAxis,
+          xLabels: xLabels,
+          textDirection: textDirection,
+        );
       case ChartKind.hollowCandles:
         return CustomPaint(
-          painter: _HollowCandlePainter(candles: candles, minY: minY, maxY: maxY, candleBodyPx: candleBodyPx, wickStroke: wickStroke, bodyRadius: bodyRadius, showXAxis: showXAxis, xLabels: xLabels, textDirection: textDirection),
+          painter: _HollowCandlePainter(
+            candles: candles,
+            minY: minY,
+            maxY: maxY,
+            candleBodyPx: candleBodyPx,
+            wickStroke: wickStroke,
+            bodyRadius: bodyRadius,
+            showXAxis: showXAxis,
+            xLabels: xLabels,
+            textDirection: textDirection,
+          ),
           child: const SizedBox.expand(),
         );
-
       case ChartKind.bars:
         return CustomPaint(
-          painter: _OhlcBarPainter(candles: candles, minY: minY, maxY: maxY, showXAxis: showXAxis, xLabels: xLabels, textDirection: textDirection),
+          painter: _OhlcBarPainter(
+            candles: candles,
+            minY: minY,
+            maxY: maxY,
+            showXAxis: showXAxis,
+            xLabels: xLabels,
+            textDirection: textDirection,
+          ),
           child: const SizedBox.expand(),
         );
-
       case ChartKind.highLow:
         return CustomPaint(
-          painter: _HighLowPainter(candles: candles, minY: minY, maxY: maxY, showXAxis: showXAxis, xLabels: xLabels, textDirection: textDirection),
+          painter: _HighLowPainter(
+            candles: candles,
+            minY: minY,
+            maxY: maxY,
+            showXAxis: showXAxis,
+            xLabels: xLabels,
+            textDirection: textDirection,
+          ),
           child: const SizedBox.expand(),
         );
-
       case ChartKind.columns:
         return CustomPaint(
-          painter: _ColumnsPainter(candles: candles, minY: minY, maxY: maxY, showXAxis: showXAxis, xLabels: xLabels, textDirection: textDirection),
+          painter: _ColumnsPainter(
+            candles: candles,
+            minY: minY,
+            maxY: maxY,
+            showXAxis: showXAxis,
+            xLabels: xLabels,
+            textDirection: textDirection,
+          ),
           child: const SizedBox.expand(),
         );
-
       case ChartKind.line:
         return CustomPaint(
-          painter: _LinePainter(candles: candles, minY: minY, maxY: maxY, showXAxis: showXAxis, xLabels: xLabels, textDirection: textDirection),
+          painter: _LinePainter(
+            candles: candles,
+            minY: minY,
+            maxY: maxY,
+            showXAxis: showXAxis,
+            xLabels: xLabels,
+            textDirection: textDirection,
+          ),
           child: const SizedBox.expand(),
         );
-
       case ChartKind.area:
         return CustomPaint(
-          painter: _AreaPainter(candles: candles, minY: minY, maxY: maxY, showXAxis: showXAxis, xLabels: xLabels, textDirection: textDirection),
+          painter: _AreaPainter(
+            candles: candles,
+            minY: minY,
+            maxY: maxY,
+            showXAxis: showXAxis,
+            xLabels: xLabels,
+            textDirection: textDirection,
+          ),
           child: const SizedBox.expand(),
         );
-
       case ChartKind.baseline:
         return CustomPaint(
-          painter: _BaselinePainter(candles: candles, minY: minY, maxY: maxY, showXAxis: showXAxis, xLabels: xLabels, textDirection: textDirection),
+          painter: _BaselinePainter(
+            candles: candles,
+            minY: minY,
+            maxY: maxY,
+            showXAxis: showXAxis,
+            xLabels: xLabels,
+            textDirection: textDirection,
+          ),
           child: const SizedBox.expand(),
         );
     }
   }
 }
 
-/* ----------------- Extra painters (same as your code) ----------------- */
-/* KEEP YOUR EXISTING painters below WITHOUT CHANGE (I’m pasting same structure) */
-
 class _HollowCandlePainter extends _GrowwCandlePainter {
-  _HollowCandlePainter({required super.candles, required super.minY, required super.maxY, required super.candleBodyPx, required super.wickStroke, required super.bodyRadius, required super.showXAxis, required super.xLabels, required super.textDirection});
+  _HollowCandlePainter({
+    required super.candles,
+    required super.minY,
+    required super.maxY,
+    required super.candleBodyPx,
+    required super.wickStroke,
+    required super.bodyRadius,
+    required super.showXAxis,
+    required super.xLabels,
+    required super.textDirection,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1069,7 +1679,6 @@ class _HollowCandlePainter extends _GrowwCandlePainter {
 
     final xAxisH = showXAxis ? 22.0 : 0.0;
     final chartH = max(1.0, size.height - xAxisH);
-
     final range = (maxY - minY).abs() < 0.00001 ? 1.0 : (maxY - minY);
 
     double yOf(double price) {
@@ -1104,7 +1713,6 @@ class _HollowCandlePainter extends _GrowwCandlePainter {
         ..color = green;
 
       final x = (i * step) + step / 2;
-
       final yHigh = yOf(c.high);
       final yLow = yOf(c.low);
       final yOpen = yOf(c.open);
@@ -1114,7 +1722,12 @@ class _HollowCandlePainter extends _GrowwCandlePainter {
 
       final top = min(yOpen, yClose);
       final bottom = max(yOpen, yClose);
-      final rect = Rect.fromLTWH(x - bodyW / 2, top, bodyW, max(2.0, bottom - top));
+      final rect = Rect.fromLTWH(
+        x - bodyW / 2,
+        top,
+        bodyW,
+        max(2.0, bottom - top),
+      );
       final rr = RRect.fromRectAndRadius(rect, Radius.circular(bodyRadius));
 
       if (isUp) {
@@ -1130,12 +1743,17 @@ class _HollowCandlePainter extends _GrowwCandlePainter {
         final tp = TextPainter(
           text: TextSpan(
             text: xl.text,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: label),
+            style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: label,
+            ),
           ),
           textDirection: textDirection,
         )..layout();
 
-        tp.paint(canvas, Offset(x - tp.width / 2, chartH + 4));
+        final dx = (x - tp.width / 2).clamp(0.0, size.width - tp.width);
+        tp.paint(canvas, Offset(dx, chartH + 4));
       }
     }
   }
@@ -1148,7 +1766,14 @@ class _OhlcBarPainter extends CustomPainter {
   final List<_XLabel> xLabels;
   final TextDirection textDirection;
 
-  _OhlcBarPainter({required this.candles, required this.minY, required this.maxY, required this.showXAxis, required this.xLabels, required this.textDirection});
+  _OhlcBarPainter({
+    required this.candles,
+    required this.minY,
+    required this.maxY,
+    required this.showXAxis,
+    required this.xLabels,
+    required this.textDirection,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1188,7 +1813,6 @@ class _OhlcBarPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round;
 
       final x = (i * step) + step / 2;
-
       final yHigh = yOf(c.high);
       final yLow = yOf(c.low);
       final yOpen = yOf(c.open);
@@ -1205,12 +1829,17 @@ class _OhlcBarPainter extends CustomPainter {
         final tp = TextPainter(
           text: TextSpan(
             text: xl.text,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: label),
+            style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: label,
+            ),
           ),
           textDirection: textDirection,
         )..layout();
 
-        tp.paint(canvas, Offset(x - tp.width / 2, chartH + 4));
+        final dx = (x - tp.width / 2).clamp(0.0, size.width - tp.width);
+        tp.paint(canvas, Offset(dx, chartH + 4));
       }
     }
   }
@@ -1226,7 +1855,14 @@ class _HighLowPainter extends CustomPainter {
   final List<_XLabel> xLabels;
   final TextDirection textDirection;
 
-  _HighLowPainter({required this.candles, required this.minY, required this.maxY, required this.showXAxis, required this.xLabels, required this.textDirection});
+  _HighLowPainter({
+    required this.candles,
+    required this.minY,
+    required this.maxY,
+    required this.showXAxis,
+    required this.xLabels,
+    required this.textDirection,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1272,12 +1908,17 @@ class _HighLowPainter extends CustomPainter {
         final tp = TextPainter(
           text: TextSpan(
             text: xl.text,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: label),
+            style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: label,
+            ),
           ),
           textDirection: textDirection,
         )..layout();
 
-        tp.paint(canvas, Offset(x - tp.width / 2, chartH + 4));
+        final dx = (x - tp.width / 2).clamp(0.0, size.width - tp.width);
+        tp.paint(canvas, Offset(dx, chartH + 4));
       }
     }
   }
@@ -1293,7 +1934,14 @@ class _ColumnsPainter extends CustomPainter {
   final List<_XLabel> xLabels;
   final TextDirection textDirection;
 
-  _ColumnsPainter({required this.candles, required this.minY, required this.maxY, required this.showXAxis, required this.xLabels, required this.textDirection});
+  _ColumnsPainter({
+    required this.candles,
+    required this.minY,
+    required this.maxY,
+    required this.showXAxis,
+    required this.xLabels,
+    required this.textDirection,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1325,12 +1973,15 @@ class _ColumnsPainter extends CustomPainter {
       final c = candles[i];
       final xCenter = (i * step) + step / 2;
       final w = step * 0.65;
-
       final y = yOf(c.close);
       final rect = Rect.fromLTWH(xCenter - w / 2, y, w, chartH - y);
 
       final paint = Paint()..color = const Color(0xFF0F172A).withOpacity(0.12);
-      canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(2)), paint);
+
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, const Radius.circular(2)),
+        paint,
+      );
     }
 
     if (showXAxis && xLabels.isNotEmpty) {
@@ -1339,12 +1990,17 @@ class _ColumnsPainter extends CustomPainter {
         final tp = TextPainter(
           text: TextSpan(
             text: xl.text,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: label),
+            style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: label,
+            ),
           ),
           textDirection: textDirection,
         )..layout();
 
-        tp.paint(canvas, Offset(x - tp.width / 2, chartH + 4));
+        final dx = (x - tp.width / 2).clamp(0.0, size.width - tp.width);
+        tp.paint(canvas, Offset(dx, chartH + 4));
       }
     }
   }
@@ -1360,7 +2016,14 @@ class _LinePainter extends CustomPainter {
   final List<_XLabel> xLabels;
   final TextDirection textDirection;
 
-  _LinePainter({required this.candles, required this.minY, required this.maxY, required this.showXAxis, required this.xLabels, required this.textDirection});
+  _LinePainter({
+    required this.candles,
+    required this.minY,
+    required this.maxY,
+    required this.showXAxis,
+    required this.xLabels,
+    required this.textDirection,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1413,12 +2076,17 @@ class _LinePainter extends CustomPainter {
         final tp = TextPainter(
           text: TextSpan(
             text: xl.text,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: label),
+            style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: label,
+            ),
           ),
           textDirection: textDirection,
         )..layout();
 
-        tp.paint(canvas, Offset(x - tp.width / 2, chartH + 4));
+        final dx = (x - tp.width / 2).clamp(0.0, size.width - tp.width);
+        tp.paint(canvas, Offset(dx, chartH + 4));
       }
     }
   }
@@ -1428,7 +2096,14 @@ class _LinePainter extends CustomPainter {
 }
 
 class _AreaPainter extends _LinePainter {
-  _AreaPainter({required super.candles, required super.minY, required super.maxY, required super.showXAxis, required super.xLabels, required super.textDirection});
+  _AreaPainter({
+    required super.candles,
+    required super.minY,
+    required super.maxY,
+    required super.showXAxis,
+    required super.xLabels,
+    required super.textDirection,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1469,12 +2144,20 @@ class _AreaPainter extends _LinePainter {
       ..color = const Color(0xFF0F172A)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6;
+
     canvas.drawPath(linePath, stroke);
   }
 }
 
 class _BaselinePainter extends _LinePainter {
-  _BaselinePainter({required super.candles, required super.minY, required super.maxY, required super.showXAxis, required super.xLabels, required super.textDirection});
+  _BaselinePainter({
+    required super.candles,
+    required super.minY,
+    required super.maxY,
+    required super.showXAxis,
+    required super.xLabels,
+    required super.textDirection,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1487,7 +2170,11 @@ class _BaselinePainter extends _LinePainter {
       ..color = const Color(0xFFE5E7EB)
       ..strokeWidth = 1;
 
-    canvas.drawLine(Offset(0, chartH * 0.5), Offset(size.width, chartH * 0.5), p);
+    canvas.drawLine(
+      Offset(0, chartH * 0.5),
+      Offset(size.width, chartH * 0.5),
+      p,
+    );
   }
 }
 
@@ -1496,15 +2183,23 @@ class _GrowwCandlePainter extends CustomPainter {
   final double minY;
   final double maxY;
   final TextDirection textDirection;
-
   final double candleBodyPx;
   final double wickStroke;
   final double bodyRadius;
-
   final bool showXAxis;
   final List<_XLabel> xLabels;
 
-  _GrowwCandlePainter({required this.candles, required this.minY, required this.maxY, required this.candleBodyPx, required this.wickStroke, required this.bodyRadius, required this.showXAxis, required this.xLabels, required this.textDirection});
+  _GrowwCandlePainter({
+    required this.candles,
+    required this.minY,
+    required this.maxY,
+    required this.candleBodyPx,
+    required this.wickStroke,
+    required this.bodyRadius,
+    required this.showXAxis,
+    required this.xLabels,
+    required this.textDirection,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1517,7 +2212,6 @@ class _GrowwCandlePainter extends CustomPainter {
 
     final xAxisH = showXAxis ? 22.0 : 0.0;
     final chartH = max(1.0, size.height - xAxisH);
-
     final range = (maxY - minY).abs() < 0.00001 ? 1.0 : (maxY - minY);
 
     double yOf(double price) {
@@ -1547,7 +2241,6 @@ class _GrowwCandlePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round;
 
       final x = (i * step) + step / 2;
-
       final yHigh = yOf(c.high);
       final yLow = yOf(c.low);
       final yOpen = yOf(c.open);
@@ -1557,9 +2250,18 @@ class _GrowwCandlePainter extends CustomPainter {
 
       final top = min(yOpen, yClose);
       final bottom = max(yOpen, yClose);
-      final rect = Rect.fromLTWH(x - bodyW / 2, top, bodyW, max(2.0, bottom - top));
 
-      canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(bodyRadius)), bodyPaint);
+      final rect = Rect.fromLTWH(
+        x - bodyW / 2,
+        top,
+        bodyW,
+        max(2.0, bottom - top),
+      );
+
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, Radius.circular(bodyRadius)),
+        bodyPaint,
+      );
     }
 
     if (showXAxis && xLabels.isNotEmpty) {
@@ -1568,39 +2270,58 @@ class _GrowwCandlePainter extends CustomPainter {
         final tp = TextPainter(
           text: TextSpan(
             text: xl.text,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: label),
+            style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: label,
+            ),
           ),
           textDirection: textDirection,
         )..layout();
 
-        tp.paint(canvas, Offset(x - tp.width / 2, chartH + 4));
+        final dx = (x - tp.width / 2).clamp(0.0, size.width - tp.width);
+        tp.paint(canvas, Offset(dx, chartH + 4));
       }
     }
   }
 
   @override
   bool shouldRepaint(covariant _GrowwCandlePainter old) {
-    return old.candles != candles || old.minY != minY || old.maxY != maxY || old.candleBodyPx != candleBodyPx || old.wickStroke != wickStroke || old.bodyRadius != bodyRadius || old.showXAxis != showXAxis || old.xLabels != xLabels;
+    return old.candles != candles ||
+        old.minY != minY ||
+        old.maxY != maxY ||
+        old.candleBodyPx != candleBodyPx ||
+        old.wickStroke != wickStroke ||
+        old.bodyRadius != bodyRadius ||
+        old.showXAxis != showXAxis ||
+        old.xLabels != xLabels;
   }
 }
 
-// ----------------- Top Toolbar -----------------
 class _TopToolsRow extends StatelessWidget {
   final String timeframe;
-  final String preset;
-
+  // final String preset;
   final VoidCallback? onTimeframePress;
   final VoidCallback? onCandlesPress;
-
   final VoidCallback? onFxPress;
   final VoidCallback? onGridPress;
-  final VoidCallback? onUndo;
-  final VoidCallback? onRedo;
+  // final VoidCallback? onUndo;
+  // final VoidCallback? onRedo;
   final VoidCallback? onPresetPress;
-  final VoidCallback? onSettings;
   final VoidCallback onCamera;
 
-  const _TopToolsRow({required this.timeframe, required this.preset, required this.onTimeframePress, required this.onCandlesPress, required this.onFxPress, required this.onGridPress, required this.onUndo, required this.onRedo, required this.onPresetPress, required this.onSettings, required this.onCamera});
+  const _TopToolsRow({
+    required this.timeframe,
+    // required this.preset,
+    required this.onTimeframePress,
+    required this.onCandlesPress,
+    required this.onFxPress,
+    required this.onGridPress,
+    // required this.onUndo,
+    // required this.onRedo,
+    required this.onPresetPress,
+    required this.onCamera,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1612,7 +2333,10 @@ class _TopToolsRow extends StatelessWidget {
       width: 2,
       height: 20,
       margin: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(color: brand, borderRadius: BorderRadius.circular(2)),
+      decoration: BoxDecoration(
+        color: brand,
+        borderRadius: BorderRadius.circular(2),
+      ),
     );
 
     Widget iconBtn(IconData ic, VoidCallback? onTap) => InkWell(
@@ -1631,7 +2355,11 @@ class _TopToolsRow extends StatelessWidget {
             onTap: onTimeframePress,
             child: Text(
               timeframe,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: icon),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: icon,
+              ),
             ),
           ),
           divider(),
@@ -1643,32 +2371,44 @@ class _TopToolsRow extends StatelessWidget {
               padding: EdgeInsets.only(right: 8),
               child: Text(
                 "FX",
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: icon),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                  color: icon,
+                ),
               ),
             ),
           ),
           iconBtn(Icons.grid_view_rounded, onGridPress),
           divider(),
-          iconBtn(Icons.undo_rounded, onUndo),
-          iconBtn(Icons.redo_rounded, onRedo),
-          InkWell(
-            onTap: onPresetPress,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 8, right: 6, top: 2, bottom: 2),
-              child: Row(
-                children: [
-                  Text(
-                    preset,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: icon),
-                  ),
-                  const SizedBox(width: 4),
-                  const Icon(Icons.expand_more, size: 16, color: sub),
-                ],
-              ),
-            ),
-          ),
-          divider(),
-          iconBtn(Icons.settings, onSettings),
+          // iconBtn(Icons.undo_rounded, onUndo),
+          // iconBtn(Icons.redo_rounded, onRedo),
+          // InkWell(
+          //   onTap: onPresetPress,
+          //   child: Padding(
+          //     padding: const EdgeInsets.only(
+          //       left: 8,
+          //       right: 6,
+          //       top: 2,
+          //       bottom: 2,
+          //     ),
+          //     child: Row(
+          //       children: [
+          //         Text(
+          //           preset,
+          //           style: const TextStyle(
+          //             fontSize: 13,
+          //             fontWeight: FontWeight.w700,
+          //             color: icon,
+          //           ),
+          //         ),
+          //         const SizedBox(width: 4),
+          //         const Icon(Icons.expand_more, size: 16, color: sub),
+          //       ],
+          //     ),
+          //   ),
+          // ),
+          // divider(),
           iconBtn(Icons.camera_alt, onCamera),
         ],
       ),
@@ -1676,13 +2416,16 @@ class _TopToolsRow extends StatelessWidget {
   }
 }
 
-// ----------------- dashed line painter -----------------
 class _DashedHLinePainter extends CustomPainter {
   final Color color;
   final double dashWidth;
   final double dashSpace;
 
-  const _DashedHLinePainter({required this.color, this.dashWidth = 6, this.dashSpace = 4});
+  const _DashedHLinePainter({
+    required this.color,
+    this.dashWidth = 6,
+    this.dashSpace = 4,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {

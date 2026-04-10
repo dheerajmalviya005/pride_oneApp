@@ -10,9 +10,9 @@ class ContactCardScreen extends StatelessWidget {
   const ContactCardScreen({super.key});
 
   final String companyName = "Pride Trading Consultancy Private Limited";
-  final String phone = "+91 9998138139";
-  final String phoneDial = "+91 9998138139";
-  final String whatsapp = "+91 9998138139";
+  final String phone = "+91 9662767575";
+  final String phoneDial = "+91 9662767575";
+  final String whatsapp = "+91 9662767575";
   final String email = "compliance@pridecons.com";
   final String website = "pridecons.com";
   final String address =

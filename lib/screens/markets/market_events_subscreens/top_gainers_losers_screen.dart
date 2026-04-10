@@ -119,23 +119,18 @@ class PreopenMoverItem {
   }
 
   factory PreopenMoverItem.fromJson(Map<String, dynamic> j) {
-    final prevClose = _toD(j["prev_close"]);
-    final lastPrice = _toD(j["last_price"]);
-    final changePct = _toD(j["change_pct"]);
-    final changeAbs = lastPrice - prevClose;
-
-    return PreopenMoverItem(
-      tokenId: _toI(j["token_id"]),
-      symbol: (j["symbol"] ?? "").toString().trim(),
-      series: (j["series"] ?? "").toString(),
-      companyName: (j["company_name"] ?? "").toString(),
-      preopenPrice: lastPrice,
-      prevClose: prevClose,
-      changeAbs: changeAbs,
-      changePct: changePct,
-      preopenTime: _toDt(j["interval_start"]),
-    );
-  }
+  return PreopenMoverItem(
+    tokenId: _toI(j["token_id"]),
+    symbol: (j["symbol"] ?? "").toString().trim(),
+    series: (j["series"] ?? "EQ").toString(),
+    companyName: (j["company_name"] ?? "").toString(),
+    preopenPrice: _toD(j["preopen_price"]),
+    prevClose: _toD(j["prev_close"]),
+    changeAbs: _toD(j["preopen_change_abs"]),
+    changePct: _toD(j["preopen_change_pct"]),
+    preopenTime: _toDt(j["preopen_time"]),
+  );
+}
 }
 
 /* ================================

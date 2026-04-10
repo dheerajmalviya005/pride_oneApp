@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-
+import 'package:flutter/services.dart';
 import '../../app/routes.dart';
 import '../../core/constants/app_icons.dart';
 import '../../core/constants/assets.dart';
@@ -8,6 +8,7 @@ import '../../core/constants/colors.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_textfield.dart';
+import 'package:lottie/lottie.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -39,6 +40,54 @@ class _LoginScreenState extends State<LoginScreen> {
   String _error = "";
 
   String get _otp => _otpControllers.map((e) => e.text.trim()).join();
+  String _extractReadableError(dynamic error) {
+    String message = error.toString().trim();
+
+    if (message.startsWith("Exception:")) {
+      message = message.replaceFirst("Exception:", "").trim();
+    }
+
+    if (message.startsWith("{") && message.endsWith("}")) {
+      message = message.substring(1, message.length - 1).trim();
+    }
+
+    message = message.replaceAll("{", "").replaceAll("}", "").trim();
+
+    // Common API style cleanup
+    if (message.contains("message:")) {
+      final match = RegExp(r'message:\s*([^,}]+)').firstMatch(message);
+      if (match != null && match.groupCount >= 1) {
+        message = match.group(1)?.trim() ?? message;
+      }
+    }
+
+    if (message.contains("detail:")) {
+      final match = RegExp(r'detail:\s*([^,}]+)').firstMatch(message);
+      if (match != null && match.groupCount >= 1) {
+        message = match.group(1)?.trim() ?? message;
+      }
+    }
+
+    if (message.contains("error:")) {
+      final match = RegExp(r'error:\s*([^,}]+)').firstMatch(message);
+      if (match != null && match.groupCount >= 1) {
+        message = match.group(1)?.trim() ?? message;
+      }
+    }
+
+    message = message.replaceAll('"', '').replaceAll("'", "").trim();
+
+    if (message.isEmpty) {
+      return "Something went wrong. Please try again.";
+    }
+
+    return message;
+  }
+
+  void _setError(dynamic error) {
+    if (!mounted) return;
+    setState(() => _error = _extractReadableError(error));
+  }
 
   @override
   void dispose() {
@@ -166,8 +215,7 @@ class _LoginScreenState extends State<LoginScreen> {
         (route) => false,
       );
     } catch (e) {
-      if (!mounted) return;
-      setState(() => _error = e.toString());
+      _setError(e);
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -201,8 +249,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
     } catch (e) {
-      if (!mounted) return;
-      setState(() => _error = e.toString());
+      _setError(e);
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -215,6 +262,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       setState(() => _loading = true);
+
+      TextInput.finishAutofillContext(shouldSave: false);
 
       final response = await _authService.verifyLoginOtp(
         identifier: _otpIdentifier.text.trim(),
@@ -238,8 +287,7 @@ class _LoginScreenState extends State<LoginScreen> {
         (route) => false,
       );
     } catch (e) {
-      if (!mounted) return;
-      setState(() => _error = e.toString());
+      _setError(e);
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -265,20 +313,26 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _onOtpChanged(int i, String v) {
-    final digit = v.replaceAll(RegExp(r'[^0-9]'), '');
+    final digits = v.replaceAll(RegExp(r'[^0-9]'), '');
 
-    if (digit.isEmpty) {
+    if (digits.isEmpty) {
       _otpControllers[i].text = '';
       setState(() {});
       return;
     }
 
-    _otpControllers[i].text = digit.substring(digit.length - 1);
+    // OTP autofill / paste support
+    if (digits.length > 1) {
+      _fillOtpFromString(digits);
+      return;
+    }
+
+    _otpControllers[i].text = digits;
     _otpControllers[i].selection = TextSelection.fromPosition(
       TextPosition(offset: _otpControllers[i].text.length),
     );
 
-    if (i < 3) {
+    if (i < _otpControllers.length - 1) {
       FocusScope.of(context).requestFocus(_otpFocusNodes[i + 1]);
     } else {
       FocusScope.of(context).unfocus();
@@ -287,6 +341,38 @@ class _LoginScreenState extends State<LoginScreen> {
     if (_error.isNotEmpty) {
       setState(() => _error = "");
     } else {
+      setState(() {});
+    }
+  }
+
+  void _fillOtpFromString(String value) {
+    final digits = value.replaceAll(RegExp(r'[^0-9]'), '');
+
+    for (int i = 0; i < _otpControllers.length; i++) {
+      _otpControllers[i].text = i < digits.length ? digits[i] : '';
+    }
+
+    if (digits.length >= 4) {
+      FocusScope.of(context).unfocus();
+    } else if (digits.isNotEmpty) {
+      FocusScope.of(context).requestFocus(_otpFocusNodes[digits.length]);
+    }
+
+    if (mounted) {
+      setState(() => _error = "");
+    }
+  }
+
+  void _handleOtpBackspace(int index) {
+    if (_otpControllers[index].text.isNotEmpty) {
+      _otpControllers[index].clear();
+      setState(() {});
+      return;
+    }
+
+    if (index > 0) {
+      _otpControllers[index - 1].clear();
+      FocusScope.of(context).requestFocus(_otpFocusNodes[index - 1]);
       setState(() {});
     }
   }
@@ -303,40 +389,53 @@ class _LoginScreenState extends State<LoginScreen> {
     return SizedBox(
       width: isWeb ? 54 : 48,
       height: isWeb ? 54 : 48,
-      child: TextFormField(
-        controller: _otpControllers[index],
-        focusNode: _otpFocusNodes[index],
-        textAlign: TextAlign.center,
-        keyboardType: TextInputType.number,
-        textInputAction: index == 3
-            ? TextInputAction.done
-            : TextInputAction.next,
-        maxLength: 1,
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          color: textColor,
+      child: RawKeyboardListener(
+        focusNode: FocusNode(),
+        onKey: (event) {
+          if (event is RawKeyDownEvent &&
+              event.logicalKey == LogicalKeyboardKey.backspace) {
+            _handleOtpBackspace(index);
+          }
+        },
+        child: TextFormField(
+          controller: _otpControllers[index],
+          focusNode: _otpFocusNodes[index],
+          textAlign: TextAlign.center,
+          keyboardType: TextInputType.number,
+          textInputAction: index == 3
+              ? TextInputAction.done
+              : TextInputAction.next,
+          maxLength: 4,
+          autofillHints: const [AutofillHints.oneTimeCode],
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: textColor,
+          ),
+          decoration: InputDecoration(
+            counterText: "",
+            filled: true,
+            fillColor: fillColor,
+            contentPadding: EdgeInsets.zero,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: borderColor, width: 1),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: borderColor, width: 1),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+                width: 1.4,
+              ),
+            ),
+          ),
+          onChanged: (v) => _onOtpChanged(index, v),
+          cursorColor: AppColors.primary,
         ),
-        decoration: InputDecoration(
-          counterText: "",
-          filled: true,
-          fillColor: fillColor,
-          contentPadding: EdgeInsets.zero,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: borderColor, width: 1),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: borderColor, width: 1),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
-          ),
-        ),
-        onChanged: (v) => _onOtpChanged(index, v),
-        cursorColor: AppColors.primary,
       ),
     );
   }
@@ -425,13 +524,15 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         if (_otpSent) ...[
           const SizedBox(height: 16),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            alignment: WrapAlignment.center,
-            children: List.generate(
-              4,
-              (i) => _otpBox(context: context, index: i, isWeb: isWeb),
+          AutofillGroup(
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              alignment: WrapAlignment.center,
+              children: List.generate(
+                4,
+                (i) => _otpBox(context: context, index: i, isWeb: isWeb),
+              ),
             ),
           ),
         ],
@@ -462,11 +563,31 @@ class _LoginScreenState extends State<LoginScreen> {
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 260),
-                child: Image.asset(
-                  Theme.of(context).brightness == Brightness.dark
-                      ? AppAssets.wel
-                      : AppAssets.frameLogin,
-                  fit: BoxFit.contain,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // 1. Image
+                    Image.asset(AppAssets.wele, fit: BoxFit.contain),
+
+                    const SizedBox(height: 8),
+
+                    // 2. Text
+                    const Text(
+                      "Welcome back !",
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+
+                    // 3. Lottie
+                   Lottie.asset(
+  'assets/lottie/login_anim.json',
+  fit: BoxFit.contain,
+  repeat: true,
+  animate: true,
+)
+                  ],
                 ),
               ),
             ),

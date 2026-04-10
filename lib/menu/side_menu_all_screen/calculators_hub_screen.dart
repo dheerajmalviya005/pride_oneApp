@@ -55,7 +55,32 @@ class _CalculatorsHubScreenState extends State<CalculatorsHubScreen> {
     final s = c.text.trim().replaceAll(",", "");
     return double.tryParse(s) ?? 0.0;
   }
+@override
+void initState() {
+  super.initState();
 
+  final controllers = [
+    _sipMonthly,
+    _sipYears,
+    _sipRate,
+    _qty,
+    _buy,
+    _sell,
+    _loan,
+    _loanRate,
+    _loanYears,
+    _percentBase,
+    _percentRate,
+  ];
+
+  for (final c in controllers) {
+    c.addListener(_rebuild);
+  }
+}
+
+void _rebuild() {
+  if (mounted) setState(() {});
+}
   // ------------------ SIP CALC ------------------
   _SipResult _calcSip() {
     final pmt = _num(_sipMonthly);
@@ -157,12 +182,12 @@ class _CalculatorsHubScreenState extends State<CalculatorsHubScreen> {
                   const SizedBox(height: 12),
 
                   if (_tab == 0)
-                    _SipCard(
-                      monthly: _sipMonthly,
-                      years: _sipYears,
-                      rate: _sipRate,
-                      result: _calcSip(),
-                    ),
+  _SipCard(
+    monthly: _sipMonthly,
+    years: _sipYears,
+    rate: _sipRate,
+    result: _calcSip(),
+  ),
 
                   if (_tab == 1)
                     _ShareCard(
@@ -325,9 +350,7 @@ class _SipCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           _Field(label: "Expected Return (% p.a.)", controller: rate),
-
           const SizedBox(height: 14),
-
           _ChartWithStats(
             title: "Breakdown",
             slices: data,
@@ -662,8 +685,13 @@ class _CalcCardShell extends StatelessWidget {
 class _Field extends StatelessWidget {
   final String label;
   final TextEditingController controller;
+  final ValueChanged<String>? onChanged;
 
-  const _Field({required this.label, required this.controller});
+  const _Field({
+    required this.label,
+    required this.controller,
+    this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -684,6 +712,7 @@ class _Field extends StatelessWidget {
         const SizedBox(height: 6),
         TextField(
           controller: controller,
+          onChanged: onChanged,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           style: TextStyle(color: AppColors.text(context)),
           cursorColor: const Color(0xFFF7A600),

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_icons.dart';
 import '../core/constants/assets.dart';
 
-class CurvedBottomNav extends StatelessWidget {
+class CurvedBottomNav extends StatefulWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
@@ -12,9 +12,72 @@ class CurvedBottomNav extends StatelessWidget {
     required this.onTap,
   });
 
+  @override
+  State<CurvedBottomNav> createState() => _CurvedBottomNavState();
+}
+
+class _CurvedBottomNavState extends State<CurvedBottomNav>
+    with SingleTickerProviderStateMixin {
   static const double _barHeight = 70;
   static const double _fabSize = 65;
   static const double _fabTop = -48;
+
+  late final AnimationController _logoController;
+  late final Animation<double> _logoBounceAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _logoController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+
+    _logoBounceAnimation = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween<double>(
+          begin: 0,
+          end: -30,
+        ).chain(CurveTween(curve: Curves.easeOut)),
+        weight: 35,
+      ),
+      TweenSequenceItem(
+        tween: Tween<double>(
+          begin: -30,
+          end: 0,
+        ).chain(CurveTween(curve: Curves.bounceOut)),
+        weight: 65,
+      ),
+    ]).animate(_logoController);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _logoController.forward();
+      }
+    });
+  }
+
+  void _playCenterBounce() {
+    if (!_logoController.isAnimating) {
+      _logoController.forward(from: 0);
+    } else {
+      _logoController
+        ..stop()
+        ..forward(from: 0);
+    }
+  }
+
+  void _handleTabTap(int index) {
+    _playCenterBounce();
+    widget.onTap(index);
+  }
+
+  @override
+  void dispose() {
+    _logoController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,9 +127,7 @@ class CurvedBottomNav extends StatelessWidget {
                     icon: Icons.show_chart,
                     index: 1,
                   ),
-
-                  _searchTab(context), // clickable
-
+                  _searchTab(context),
                   _tabItem(
                     context: context,
                     label: "Service",
@@ -83,42 +144,45 @@ class CurvedBottomNav extends StatelessWidget {
               ),
             ),
           ),
-
           Positioned(
             top: _fabTop,
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(_fabSize / 2),
-                onTap: () => onTap(2),
-                child: Container(
-                  width: _fabSize,
-                  height: _fabSize,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFEC657),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: isDark
-                            ? Colors.black.withOpacity(0.6)
-                            : Colors.black.withOpacity(0.25),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  // child: const Icon(
-                  //   AppIcons.corporateAction,
-                  //   color: Colors.white,
-                  //   size: 30,
-                  // ),
-                  child: Center(
-                    child: SizedBox(
-                      width: 30,
-                      height: 30,
-                      child: Image.asset(
-                        AppAssets.searchLogo,
-                        fit: BoxFit.contain,
+            child: AnimatedBuilder(
+              animation: _logoBounceAnimation,
+              builder: (context, child) {
+                return Transform.translate(
+                  offset: Offset(0, _logoBounceAnimation.value),
+                  child: child,
+                );
+              },
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(_fabSize / 2),
+                  onTap: () => _handleTabTap(2),
+                  child: Container(
+                    width: _fabSize,
+                    height: _fabSize,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFEC657),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: isDark
+                              ? Colors.black.withOpacity(0.6)
+                              : Colors.black.withOpacity(0.25),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: SizedBox(
+                        width: 30,
+                        height: 30,
+                        child: Image.asset(
+                          AppAssets.searchLogo,
+                          fit: BoxFit.contain,
+                        ),
                       ),
                     ),
                   ),
@@ -132,7 +196,7 @@ class CurvedBottomNav extends StatelessWidget {
   }
 
   Widget _searchTab(BuildContext context) {
-    final bool active = currentIndex == 2;
+    final bool active = widget.currentIndex == 2;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final color = active
@@ -141,7 +205,7 @@ class CurvedBottomNav extends StatelessWidget {
 
     return Expanded(
       child: InkWell(
-        onTap: () => onTap(2),
+        onTap: () => _handleTabTap(2),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
@@ -149,7 +213,7 @@ class CurvedBottomNav extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                "Corporate Actions",
+                "News",
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -171,7 +235,7 @@ class CurvedBottomNav extends StatelessWidget {
     required IconData icon,
     required int index,
   }) {
-    final bool active = currentIndex == index;
+    final bool active = widget.currentIndex == index;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final color = active
@@ -180,7 +244,7 @@ class CurvedBottomNav extends StatelessWidget {
 
     return Expanded(
       child: InkWell(
-        onTap: () => onTap(index),
+        onTap: () => _handleTabTap(index),
         child: Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Column(

@@ -21,7 +21,7 @@ class _IndicesListPageState extends State<IndicesListPage> {
   List<Map<String, dynamic>> _items = const [];
 
   static const List<int> _indexIds = [
-    17, 59, 1, 2, 3, 4, 5, 6, 7, 8, //
+    59, 1, 2, 3, 5, 6, 7, 8, //
     9, 10, 11, 12, 13, 14, 15, 16, 18, 19,
   ];
 
@@ -62,76 +62,99 @@ class _IndicesListPageState extends State<IndicesListPage> {
     }
   }
 
-  String _n2(num? v) => ((v ?? 0).toDouble()).toStringAsFixed(2);
+String _n2(num? v) => ((v ?? 0).toDouble()).toStringAsFixed(2);
 
-  String _fmtDate(String? isoOrDate) {
-    if (isoOrDate == null || isoOrDate.trim().isEmpty) return "";
-    DateTime? dt = DateTime.tryParse(isoOrDate);
-    dt ??= DateTime.tryParse("${isoOrDate.trim()}T00:00:00");
-    if (dt == null) return isoOrDate;
+double? _toDouble(dynamic v) {
+  if (v == null) return null;
+  if (v is num) return v.toDouble();
+  return double.tryParse(v.toString().trim());
+}
 
-    const m = [
-      "JAN",
-      "FEB",
-      "MAR",
-      "APR",
-      "MAY",
-      "JUN",
-      "JUL",
-      "AUG",
-      "SEP",
-      "OCT",
-      "NOV",
-      "DEC",
-    ];
+String _fmtDate(String? isoOrDate) {
+  if (isoOrDate == null || isoOrDate.trim().isEmpty) return "";
 
-    final day = dt.day.toString().padLeft(2, "0");
-    final mon = m[dt.month - 1];
-    final yr = dt.year;
+  DateTime? dt = DateTime.tryParse(isoOrDate.trim());
+  dt ??= DateTime.tryParse("${isoOrDate.trim()}T00:00:00");
+  if (dt == null) return isoOrDate;
 
-    final hh = dt.hour;
-    final mm = dt.minute.toString().padLeft(2, "0");
-    final ap = hh >= 12 ? "PM" : "AM";
-    final h12 = (hh % 12 == 0 ? 12 : hh % 12).toString().padLeft(2, "0");
+  if (dt.isUtc) {
+    dt = dt.toLocal();
+  }
 
-    // screenshot like: 19 SEP 2025 07:58PM (no space before AM/PM)
-    final time = "$h12:$mm$ap";
+  const m = [
+    "JAN",
+    "FEB",
+    "MAR",
+    "APR",
+    "MAY",
+    "JUN",
+    "JUL",
+    "AUG",
+    "SEP",
+    "OCT",
+    "NOV",
+    "DEC",
+  ];
 
-    // if only date in api
-    if (dt.hour == 0 && dt.minute == 0 && dt.second == 0) {
-      return "$day $mon $yr";
+  final day = dt.day.toString().padLeft(2, "0");
+  final mon = m[dt.month - 1];
+  final yr = dt.year;
+
+  final hh = dt.hour;
+  final mm = dt.minute.toString().padLeft(2, "0");
+  final ap = hh >= 12 ? "PM" : "AM";
+  final h12 = (hh % 12 == 0 ? 12 : hh % 12).toString().padLeft(2, "0");
+
+  if (dt.hour == 0 && dt.minute == 0 && dt.second == 0) {
+    return "$day $mon $yr";
+  }
+
+  return "$day $mon $yr $h12:$mm$ap";
+}
+
+Map<String, dynamic> _mapIndexToUi(Map<String, dynamic> x) {
+  final name = (x["name"] ?? "").toString();
+  final last = _toDouble(x["last"]);
+
+  final List hist = (x["historical"] as List?) ?? const [];
+
+  double? prevClose;
+  if (hist.isNotEmpty) {
+    final first = hist.first;
+    if (first is Map) {
+      final firstMap = Map<String, dynamic>.from(first);
+      prevClose = _toDouble(firstMap["last"]);
     }
-    return "$day $mon $yr $time";
   }
 
-  Map<String, dynamic> _mapIndexToUi(Map<String, dynamic> x) {
-    final name = (x["name"] ?? "").toString();
-    final last = (x["last"] as num?)?.toDouble();
-    final open = (x["open"] as num?)?.toDouble();
-    final pct = (x["pct_change"] as num?)?.toDouble();
+  prevClose ??= _toDouble(x["open"]);
 
-    final changeAbs = (last != null && open != null) ? (last - open) : null;
-    final changePct =
-        pct ??
-        ((last != null && open != null && open != 0)
-            ? ((last - open) / open) * 100
-            : null);
+  final changeAbs =
+      (last != null && prevClose != null) ? (last - prevClose) : null;
 
-    final up = (changeAbs ?? 0) >= 0;
+  final changePct =
+      (last != null && prevClose != null && prevClose != 0)
+          ? ((last - prevClose) / prevClose) * 100
+          : null;
 
-    final dateStr = _fmtDate(
-      (x["interval_start"] ?? x["trade_date"])?.toString(),
-    );
+  final up = (changeAbs ?? 0) >= 0;
 
-    return {
-      "name": name,
-      "price": last != null ? _n2(last) : "--",
-      "changeAbs": changeAbs != null ? _n2(changeAbs.abs()) : null,
-      "changePct": changePct?.abs().toStringAsFixed(2),
-      "up": up,
-      "date": dateStr,
-    };
-  }
+  final dateStr = _fmtDate(
+    (x["interval_start"] ?? x["trade_date"])?.toString(),
+  );
+
+  return {
+    "name": name,
+    "price": last != null ? _n2(last) : "--",
+    "prevClose": prevClose != null ? _n2(prevClose) : "--",
+    "changeAbs": changeAbs != null ? changeAbs.abs().toStringAsFixed(2) : null,
+    "changePct": changePct != null ? changePct.abs().toStringAsFixed(2) : null,
+    "up": up,
+    "date": dateStr,
+  };
+}
+
+
 
   Widget _skeletonList() {
     return ListView.separated(
@@ -305,7 +328,7 @@ class _IndicesListPageState extends State<IndicesListPage> {
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     Text(
-                                      "\$$price",
+                                      price,
                                       style: TextStyle(
                                         fontSize: 13.2,
                                         fontWeight: FontWeight.w900,

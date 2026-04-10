@@ -96,10 +96,11 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
     final bool isWeb = w >= 900;
     final double sidePad = isWeb ? 18 : 14;
 
-    return AppScaffold(
-      title: "Terms & Conditions",
-      menuKey: "terms",
-      child: SingleChildScrollView(
+ return Scaffold(
+  appBar: AppBar(
+    title: const Text("Terms & Conditions"),
+  ),
+  body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         child: Padding(
           padding: EdgeInsets.fromLTRB(sidePad, 8, sidePad, 22),

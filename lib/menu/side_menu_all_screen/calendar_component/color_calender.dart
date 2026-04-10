@@ -20,5 +20,6 @@ class CalendarColors {
 
 class CalendarTabs {
   CalendarTabs._();
-  static const List<String> items = ["Today", "Upcoming", "Past"];
+
+  static const List<String> items = ["Today", "Upcoming"];
 }

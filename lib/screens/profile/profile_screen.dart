@@ -136,14 +136,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
-                        Icons.logout_rounded,
+                        AppIcons.featherTrash2,
                         color: AppColors.primary,
                         size: 26,
                       ),
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      "Logout?",
+                      "Delete Account?",
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
@@ -152,7 +152,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      "Are you sure you want to logout from your account?",
+                      "This action cannot be undone.",
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13,
@@ -197,7 +197,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         _logoutLoading = true;
                                       });
 
-                                      await _authService.logout();
+                                      await _authService.deleteAccount();
 
                                       if (!mounted) return;
 
@@ -250,7 +250,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     ),
                                   )
                                 : const Text(
-                                    "Logout",
+                                    "Delete",
                                     style: TextStyle(
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -403,7 +403,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     //     ),
                     //   ],
                     // ),
-
                     const SizedBox(height: 16),
 
                     Text(
@@ -1039,10 +1038,10 @@ class _LogoutButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.logout, size: 18, color: text),
+            Icon(AppIcons.featherTrash2, size: 18, color: text),
             const SizedBox(width: 8),
             Text(
-              "Logout",
+              "Delete Account",
               style: TextStyle(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w900,

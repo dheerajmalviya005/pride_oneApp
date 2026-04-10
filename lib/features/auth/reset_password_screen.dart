@@ -9,6 +9,7 @@ import '../../widgets/app_button.dart';
 import '../../widgets/app_textfield.dart';
 import '../../app/routes.dart';
 import '../../services/auth_service.dart';
+import 'package:lottie/lottie.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -51,6 +52,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
     if (digit.isEmpty) {
       _otpControllers[i].text = '';
+      setState(() {});
       return;
     }
 
@@ -118,6 +120,67 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     return true;
   }
 
+  String _extractErrorMessage(dynamic error) {
+    final raw = error.toString().trim();
+
+    debugPrint("RAW RESET PASSWORD ERROR: $raw");
+
+    if (error is Map) {
+      if (error['detail'] != null &&
+          error['detail'].toString().trim().isNotEmpty) {
+        return error['detail'].toString().trim();
+      }
+      if (error['message'] != null &&
+          error['message'].toString().trim().isNotEmpty) {
+        return error['message'].toString().trim();
+      }
+      if (error['error'] != null &&
+          error['error'].toString().trim().isNotEmpty) {
+        return error['error'].toString().trim();
+      }
+    }
+
+    final detailMatch = RegExp(r'detail:\s*([^}]+)').firstMatch(raw);
+    if (detailMatch != null) {
+      return detailMatch.group(1)?.trim() ?? "Something went wrong";
+    }
+
+    final messageMatch = RegExp(r'message:\s*([^}]+)').firstMatch(raw);
+    if (messageMatch != null) {
+      return messageMatch.group(1)?.trim() ?? "Something went wrong";
+    }
+
+    return raw.isEmpty ? "Something went wrong" : raw;
+  }
+
+  void _showBottomMessage(
+    String message, {
+    bool isError = true,
+  }) {
+    final messenger = ScaffoldMessenger.of(context);
+
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: const TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
+            color: Colors.white,
+          ),
+        ),
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+        backgroundColor: isError ? const Color(0xFFDC2626) : Colors.green,
+      ),
+    );
+  }
+
   Future<void> _continue() async {
     print("========== _continue CALLED ==========");
 
@@ -161,22 +224,27 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Password reset successfully"),
-          backgroundColor: Colors.green,
-        ),
+      _showBottomMessage(
+        "Password reset successfully",
+        isError: false,
       );
 
-      Navigator.pushNamed(context, AppRoutes.login);
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (!mounted) return;
+        Navigator.pushNamed(context, AppRoutes.login);
+      });
     } catch (e) {
       print("RESET PASSWORD ERROR: $e");
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.toString())));
+      final message = _extractErrorMessage(e);
+
+      setState(() {
+        _error = message;
+      });
+
+      _showBottomMessage(message, isError: true);
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -296,12 +364,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
-              width: imageW,
-              height: imageW,
-              child: Image.asset(AppAssets.framereset, fit: BoxFit.contain),
-            ),
-            const SizedBox(height: 14),
             Text(
               "Reset Password",
               textAlign: TextAlign.center,
@@ -312,6 +374,18 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               ),
             ),
             const SizedBox(height: 8),
+            SizedBox(
+                width: imageW,
+                height: imageW,
+                child: Lottie.network(
+                  'https://lottie.host/437df089-449b-4f8c-a493-382f44ce75d0/YcFZ4ySfjm.json',
+                  fit: BoxFit.contain,
+                  repeat: true,
+                  animate: true,
+                ),
+              ),
+            const SizedBox(height: 14),
+            
             Text(
               "Enter OTP, create a new password and confirm it to continue.",
               textAlign: TextAlign.center,

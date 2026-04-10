@@ -20,5 +20,5 @@ const Map<String, String?> ROUTES = {
   "disclosure": AppRoutes.disclosure,
   "disclaimer": AppRoutes.disclaimer,
   "privacy": AppRoutes.privacyPolicyScreen,
-  "delete": null,
+  "logout": null,
 };

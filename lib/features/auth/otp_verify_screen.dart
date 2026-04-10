@@ -206,8 +206,8 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
     );
 
     final double imageW = isWebLayout
-        ? (size.height * 0.28).clamp(220.0, 320.0)
-        : (size.width * 0.62).clamp(200.0, 280.0);
+        ? (size.height * 1.48).clamp(220.0, 420.0)
+        : (size.width * 1.82).clamp(200.0, 380.0);
 
     final bgColor = AppColors.surface(context);
 
@@ -272,10 +272,10 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
               child: SizedBox(
                 width: imageW,
                 height: imageW,
-                child: Image.asset(AppAssets.frameotp, fit: BoxFit.contain),
+                child: Image.asset(AppAssets.otp, fit: BoxFit.contain),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 5),
             Text(
               "Enter OTP",
               textAlign: TextAlign.center,
