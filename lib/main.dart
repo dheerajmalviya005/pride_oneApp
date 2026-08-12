@@ -6,10 +6,14 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import 'package:firebase_analytics/firebase_analytics.dart';
+
 import 'app/app.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
+
+final FirebaseAnalytics analytics = FirebaseAnalytics.instance;
 
 const AndroidNotificationChannel highImportanceChannel =
     AndroidNotificationChannel(
@@ -140,6 +144,11 @@ Future<void> main() async {
   HttpOverrides.global = _DevHttpOverrides();
 
   await Firebase.initializeApp();
+
+  // Temporary test event (remove after verification)
+  await analytics.logEvent(
+    name: 'prideone_test_event',
+  );
 
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
