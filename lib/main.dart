@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:facebook_app_events/facebook_app_events.dart';
 
 import 'app/app.dart';
 
@@ -14,6 +15,7 @@ final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
 
 final FirebaseAnalytics analytics = FirebaseAnalytics.instance;
+final FacebookAppEvents facebookAppEvents = FacebookAppEvents();
 
 const AndroidNotificationChannel highImportanceChannel =
     AndroidNotificationChannel(
@@ -145,10 +147,30 @@ Future<void> main() async {
 
   await Firebase.initializeApp();
 
-  // Temporary test event (remove after verification)
+  // =========================
+  // Firebase Analytics Test
+  // =========================
   await analytics.logEvent(
     name: 'prideone_test_event',
   );
+
+  // =========================
+  // Meta / Facebook App Events
+  // =========================
+  try {
+    await facebookAppEvents.activateApp();
+
+    await facebookAppEvents.logEvent(
+      name: 'prideone_meta_test_event',
+    );
+
+    await facebookAppEvents.flush();
+
+    debugPrint("==== META APP EVENTS INITIALIZED ====");
+  } catch (e) {
+    debugPrint("==== META APP EVENTS ERROR ====");
+    debugPrint(e.toString());
+  }
 
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 

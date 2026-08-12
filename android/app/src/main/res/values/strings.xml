@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PrideOne</string>
+
+    <!-- Meta / Facebook SDK -->
+    <string name="facebook_app_id">1043580728317714</string>
+    <string name="facebook_client_token">673e07ddb66d735dd39904587003510e</string>
+    <string name="fb_login_protocol_scheme">fb1043580728317714</string>
+</resources>
