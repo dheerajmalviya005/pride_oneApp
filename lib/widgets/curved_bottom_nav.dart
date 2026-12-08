@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../core/constants/app_icons.dart';
 import '../core/constants/assets.dart';
 
 class CurvedBottomNav extends StatefulWidget {
@@ -121,24 +120,18 @@ class _CurvedBottomNavState extends State<CurvedBottomNav>
                     icon: Icons.home,
                     index: 0,
                   ),
-                  _tabItem(
-                    context: context,
-                    label: "Market",
-                    icon: Icons.show_chart,
-                    index: 1,
-                  ),
                   _searchTab(context),
                   _tabItem(
                     context: context,
                     label: "Service",
                     icon: Icons.pie_chart,
-                    index: 3,
+                    index: 2,
                   ),
                   _tabItem(
                     context: context,
                     label: "Profile",
                     icon: Icons.person,
-                    index: 4,
+                    index: 3,
                   ),
                 ],
               ),
@@ -158,7 +151,7 @@ class _CurvedBottomNavState extends State<CurvedBottomNav>
                 color: Colors.transparent,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(_fabSize / 2),
-                  onTap: () => _handleTabTap(2),
+                  onTap: () => _handleTabTap(1),
                   child: Container(
                     width: _fabSize,
                     height: _fabSize,
@@ -196,7 +189,7 @@ class _CurvedBottomNavState extends State<CurvedBottomNav>
   }
 
   Widget _searchTab(BuildContext context) {
-    final bool active = widget.currentIndex == 2;
+    final bool active = widget.currentIndex == 1;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final color = active
@@ -205,7 +198,7 @@ class _CurvedBottomNavState extends State<CurvedBottomNav>
 
     return Expanded(
       child: InkWell(
-        onTap: () => _handleTabTap(2),
+        onTap: () => _handleTabTap(1),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [

@@ -378,7 +378,7 @@ class _ResearchListState extends State<ResearchList> {
                                         context,
                                         MaterialPageRoute(
                                           builder: (_) => MainNav(
-                                            initialIndex: 3,
+                                            initialIndex: 2,
                                           ), // 👈 PlanGridScreen
                                         ),
                                       );

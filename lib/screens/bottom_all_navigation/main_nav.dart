@@ -6,12 +6,8 @@ import '../../menu/global_menu.dart';
 import '../../menu/menu_aware_bottom_nav.dart';
 import '../home_main_component/home_screen.dart';
 import '../../core/constants/colors.dart';
-import '../markets/markets_home.dart';
-// import '../search_component/search_stocks_screen.dart';
-import '../Watchlist/WatchlistScreen.dart';
 import '../profile/profile_screen.dart';
 import '../../menu/side_menu_all_screen/PlanScreens/PlanGridScreen.dart';
-import '../../menu/side_menu_all_screen/corporate_actions_screen.dart';
 import '../newHub/NewsDetailScreen.dart';
 
 class MainNav extends StatefulWidget {
@@ -28,16 +24,15 @@ class _MainNavState extends State<MainNav> {
 
   final _pages = const [
     RecommendationsScreen(), // index 0 = Home
-    MarketsHome(),           // index 1
-    NewsDetailScreen(),      // index 2
-    PlanGridScreen(),        // index 3
-    ProfileScreen(),         // index 4
+    NewsDetailScreen(), // index 1 = News
+    PlanGridScreen(), // index 2 = Service
+    ProfileScreen(), // index 3 = Profile
   ];
 
   @override
   void initState() {
     super.initState();
-    _index = widget.initialIndex;
+    _index = widget.initialIndex.clamp(0, _pages.length - 1);
   }
 
   void _onTap(int i) {

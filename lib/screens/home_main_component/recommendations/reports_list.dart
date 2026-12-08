@@ -473,7 +473,7 @@ class _ReportsListState extends State<ReportsList> {
                                         context,
                                         MaterialPageRoute(
                                           builder: (_) => MainNav(
-                                            initialIndex: 3,
+                                            initialIndex: 2,
                                           ), // 👈 PlanGridScreen
                                         ),
                                       );
