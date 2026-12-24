@@ -666,9 +666,6 @@ class _ConflictsCompensation extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         ...subjectCompanies
-            .map((t) => const _Bullet.smallDot(text: ""))
-            .toList(),
-        ...subjectCompanies
             .map((t) => _Bullet(text: t, smallDot: true))
             .toList(),
         const SizedBox(height: 10),
@@ -1083,12 +1080,7 @@ class _Bullet extends StatelessWidget {
   final List<InlineSpan>? children;
   final bool smallDot;
 
-  const _Bullet({this.text, this.children, this.smallDot = false});
-
-  const _Bullet.smallDot({required String text})
-    : text = text,
-      children = null,
-      smallDot = true;
+  const _Bullet({this.text, this.smallDot = false}) : children = null;
 
   const _Bullet.rich({
     required List<InlineSpan> children,

@@ -602,16 +602,14 @@ class _P extends StatelessWidget {
 
 class _Bullet extends StatelessWidget {
   final String? text;
-  final List<InlineSpan>? rich;
-  final bool smallDot;
 
-  const _Bullet({this.text, this.rich, this.smallDot = false});
+  const _Bullet({this.text});
 
   @override
   Widget build(BuildContext context) {
-    final dotSize = smallDot ? 4.0 : 5.0;
-    final dotTop = smallDot ? 6.0 : 5.0;
-    final dotRight = smallDot ? 7.0 : 8.0;
+    const dotSize = 5.0;
+    const dotTop = 5.0;
+    const dotRight = 8.0;
 
     return Padding(
       padding: const EdgeInsets.only(top: 6),
@@ -628,25 +626,14 @@ class _Bullet extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: rich != null
-                ? RichText(
-                    text: TextSpan(
-                      style: TextStyle(
-                        fontSize: 11,
-                        height: 1.4,
-                        color: AppColors.text(context),
-                      ),
-                      children: rich!,
-                    ),
-                  )
-                : Text(
-                    text ?? "",
-                    style: TextStyle(
-                      fontSize: 11,
-                      height: 1.4,
-                      color: AppColors.text(context),
-                    ),
-                  ),
+            child: Text(
+              text ?? "",
+              style: TextStyle(
+                fontSize: 11,
+                height: 1.4,
+                color: AppColors.text(context),
+              ),
+            ),
           ),
         ],
       ),

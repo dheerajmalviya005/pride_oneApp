@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/app_icons.dart';
@@ -9,7 +8,6 @@ import '../../../widgets/loader.dart';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:open_filex/open_filex.dart';
-import 'dart:io';
 import 'package:lottie/lottie.dart';
 import '../../../screens/bottom_all_navigation/main_nav.dart';
 
@@ -362,80 +360,6 @@ class _ReportsListState extends State<ReportsList> {
               ? ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
-                    // SizedBox(
-                    //   height:
-                    //       MediaQuery.of(context).size.height *
-                    //       0.7, // full screen feel
-                    //   child: Center(
-                    //     child: Container(
-                    //       margin: const EdgeInsets.only(top: 10),
-                    //       padding: const EdgeInsets.all(16),
-                    //       decoration: BoxDecoration(
-                    //         color: AppColors.card(context),
-                    //         borderRadius: BorderRadius.circular(16),
-                    //       ),
-                    //       child: Column(
-                    //         mainAxisSize: MainAxisSize.min,
-                    //         children: [
-                    //           SizedBox(
-                    //             height: 240,
-                    //             width: 240,
-                    //             child: Lottie.network(
-                    //               'https://lottie.host/86fe2703-bc11-4c23-a7ff-e9856908dcec/ZuJbgvnP4s.json',
-                    //               repeat: true,
-                    //               animate: true,
-                    //             ),
-                    //           ),
-
-                    //            SizedBox(
-                    //               width: double.infinity,
-                    //               child: ElevatedButton(
-                    //                 onPressed: () {
-                    //                   Navigator.pushReplacement(
-                    //                     context,
-                    //                     MaterialPageRoute(
-                    //                       builder: (_) => MainNav(
-                    //                         initialIndex: 3,
-                    //                       ), // 👈 PlanGridScreen
-                    //                     ),
-                    //                   );
-                    //                 },
-
-                    //                 style: ElevatedButton.styleFrom(
-                    //                   padding: const EdgeInsets.symmetric(
-                    //                     vertical: 12,
-                    //                   ),
-                    //                   backgroundColor: AppColors.primary,
-                    //                   shape: RoundedRectangleBorder(
-                    //                     borderRadius: BorderRadius.circular(10),
-                    //                   ),
-                    //                   elevation: 0,
-                    //                 ),
-
-                    //                 child: const Text(
-                    //                   "Activate Research Report.",
-                    //                   style: TextStyle(
-                    //                     color: Colors.white,
-                    //                     fontSize: 14,
-                    //                     fontWeight: FontWeight.w600,
-                    //                   ),
-                    //                 ),
-                    //               ),
-                    //             ),
-                    //           // const SizedBox(height: 10),
-                    //           // Text(
-                    //           //   "Reports will appear here once available",
-                    //           //   style: TextStyle(
-                    //           //     color: AppColors.text(context),
-                    //           //     fontSize: 15,
-                    //           //     fontWeight: FontWeight.w700,
-                    //           //   ),
-                    //           // ),
-                    //         ],
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
                      SizedBox(
                       height: MediaQuery.of(context).size.height,
                       child: Align(

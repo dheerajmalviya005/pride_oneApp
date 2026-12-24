@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_icons.dart';
 import '../../core/constants/colors.dart';
-import '../../widgets/app_scaffold.dart';
 
 class TermsConditionsScreen extends StatefulWidget {
   const TermsConditionsScreen({super.key});

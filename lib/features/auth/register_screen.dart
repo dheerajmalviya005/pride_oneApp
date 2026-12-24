@@ -109,8 +109,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-
     final isWeb = _isWebLayout;
     final maxWidth = isWeb ? 560.0 : 420.0;
 
@@ -119,31 +117,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       vertical: isWeb ? 18 : 20,
     );
 
-    final logoW = isWeb
-        ? (size.height * 0.30).clamp(220.0, 320.0)
-        : (size.width * 0.52).clamp(170.0, 240.0);
-
     final gapTop = isWeb ? 8.0 : 34.0;
-
-    Widget logo() {
-      final isDark = Theme.of(context).brightness == Brightness.dark;
-      final String registerImage = isDark
-          ? AppAssets.sign
-          : AppAssets.frameRegister;
-
-      return SizedBox(
-        width: logoW,
-        height: logoW,
-        child: ClipRect(
-          child: Align(
-            alignment: Alignment.center,
-            widthFactor: 0.72,
-            heightFactor: 0.72,
-            child: Image.asset(registerImage, fit: BoxFit.contain),
-          ),
-        ),
-      );
-    }
 
     Widget termsRow() {
       final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -234,10 +208,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   builder: (context) {
                     final isDark =
                         Theme.of(context).brightness == Brightness.dark;
-
-                    final String image = isDark
-                        ? AppAssets.sign
-                        : AppAssets.frameRegister;
 
                     return Column(
                       mainAxisSize: MainAxisSize.min,

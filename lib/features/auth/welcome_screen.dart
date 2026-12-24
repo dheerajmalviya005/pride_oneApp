@@ -99,27 +99,6 @@ class WelcomeScreen extends StatelessWidget {
                                     ),
 
                                     const SizedBox(height: 12),
-
-                                    // TextButton.icon(
-                                    //   onPressed: () {
-                                    //     Navigator.pushNamed(
-                                    //       context,
-                                    //       AppRoutes.login,
-                                    //     );
-                                    //   },
-                                    //   icon: Icon(
-                                    //     AppIcons.entypoChevronRight,
-                                    //     color: AppColors.primary,
-                                    //     size: 20,
-                                    //   ),
-                                    //   label: Text(
-                                    //     "I already have an account",
-                                    //     style: TextStyle(
-                                    //       color: AppColors.primary,
-                                    //       fontWeight: FontWeight.w600,
-                                    //     ),
-                                    //   ),
-                                    // ),
                                   ],
                                 ),
                               ),

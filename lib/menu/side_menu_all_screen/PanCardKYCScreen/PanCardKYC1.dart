@@ -324,22 +324,6 @@ class _StepperRow extends StatelessWidget {
       );
     }
 
-    Widget labelFlex(String s, {TextAlign align = TextAlign.center}) {
-      return Expanded(
-        child: Text(
-          s,
-          textAlign: align,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textMuted(context),
-          ),
-        ),
-      );
-    }
-
     return Column(
       children: [
         SizedBox(
@@ -366,7 +350,6 @@ class _StepperRow extends StatelessWidget {
                   children: [
                     circle(n: "1", active: true),
                     circle(n: "2", active: false),
-                    // circle(n: "3", active: false),
                   ],
                 ),
               ),

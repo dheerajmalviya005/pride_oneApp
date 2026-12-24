@@ -6,7 +6,6 @@ import '../../../widgets/app_scaffold.dart';
 import './PremiumPlanSheetModel/PremiumPlanSheet.dart';
 import '../../../services/user_service.dart';
 import '../../../widgets/loader.dart';
-import 'dart:io';
 import 'package:flutter_cashfree_pg_sdk/api/cferrorresponse/cferrorresponse.dart';
 import 'package:flutter_cashfree_pg_sdk/api/cfpayment/cfwebcheckoutpayment.dart';
 import 'package:flutter_cashfree_pg_sdk/api/cfpaymentgateway/cfpaymentgatewayservice.dart';
@@ -53,10 +52,6 @@ class PlanGridScreen extends StatefulWidget {
 }
 
 class _PlanGridScreenState extends State<PlanGridScreen> {
-  static const List<Map<String, String>> _categories = [
-    {"key": "premium", "label": "PREMIUM"},
-    {"key": "ultra", "label": "ULTRA PREMIUM"},
-  ];
   final UserService _service = UserService();
   late final CFPaymentGatewayService _gateway;
   String? _currentOrderId;
@@ -619,7 +614,7 @@ class _PlanCardRowState extends State<_PlanCardRow> {
 
   return AppColors.success(context);
 }
-    bool expanded = false;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(

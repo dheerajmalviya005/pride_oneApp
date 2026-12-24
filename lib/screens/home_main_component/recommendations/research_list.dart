@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/colors.dart';
-import '../../../core/constants/app_icons.dart';
 import '../../../widgets/loader.dart';
 import 'package:lottie/lottie.dart';
 import '../../../screens/bottom_all_navigation/main_nav.dart';
@@ -888,13 +887,6 @@ class _ResearchListState extends State<ResearchList> {
                               "Status",
                               item.status.isEmpty ? "-" : item.status,
                             ),
-                            // _detailRow(
-                            //   context,
-                            //   "Partial Profit",
-                            //   (item.partialProfit ?? "").isEmpty
-                            //       ? "-"
-                            //       : item.partialProfit!,
-                            // ),
                           ],
                         ),
                       ),

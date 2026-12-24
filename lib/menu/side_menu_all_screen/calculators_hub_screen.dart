@@ -685,12 +685,10 @@ class _CalcCardShell extends StatelessWidget {
 class _Field extends StatelessWidget {
   final String label;
   final TextEditingController controller;
-  final ValueChanged<String>? onChanged;
 
   const _Field({
     required this.label,
     required this.controller,
-    this.onChanged,
   });
 
   @override
@@ -712,7 +710,6 @@ class _Field extends StatelessWidget {
         const SizedBox(height: 6),
         TextField(
           controller: controller,
-          onChanged: onChanged,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           style: TextStyle(color: AppColors.text(context)),
           cursorColor: const Color(0xFFF7A600),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../core/constants/assets.dart';
 
 class CurvedBottomNav extends StatefulWidget {
   final int currentIndex;
@@ -168,14 +167,11 @@ class _CurvedBottomNavState extends State<CurvedBottomNav>
                         ),
                       ],
                     ),
-                    child: Center(
-                      child: SizedBox(
-                        width: 30,
-                        height: 30,
-                        child: Image.asset(
-                          AppAssets.searchLogo,
-                          fit: BoxFit.contain,
-                        ),
+                    child: const Center(
+                      child: Icon(
+                        Icons.newspaper_rounded,
+                        size: 30,
+                        color: Colors.black,
                       ),
                     ),
                   ),

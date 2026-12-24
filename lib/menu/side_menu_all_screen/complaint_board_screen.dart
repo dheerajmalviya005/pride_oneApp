@@ -1,8 +1,6 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/colors.dart';
-import '../../core/constants/app_icons.dart';
 import '../../widgets/app_scaffold.dart';
 import './data/complaint_board_data.dart';
 

@@ -1088,8 +1088,6 @@ class _StateBottomSheet extends StatelessWidget {
     final isDark = AppColors.isDark(context);
     final bg = isDark ? AppColors.darkCard : Colors.white;
     final text = AppColors.text(context);
-    final subText = AppColors.textMuted(context);
-    final border = isDark ? AppColors.darkBorder : const Color(0xFFE0E0E0);
 
     return SafeArea(
       child: Container(

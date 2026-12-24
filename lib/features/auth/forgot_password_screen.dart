@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/constants/assets.dart';
 import '../../core/constants/colors.dart';
 import '../../core/constants/app_icons.dart';
 import '../../widgets/app_button.dart';

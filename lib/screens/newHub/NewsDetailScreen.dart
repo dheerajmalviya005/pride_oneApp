@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -77,8 +76,6 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppColors.isDark(context);
-
     return AppScaffold(
       title: "News",
       menuKey: "news",
@@ -105,50 +102,6 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 10, 14, 24),
                 children: [
                   _SectionTitle(titleA: "Top ", titleB: "News"),
-                  const SizedBox(height: 12),
-                  // Container(
-                  //   width: double.infinity,
-                  //   padding: const EdgeInsets.all(14),
-                  //   decoration: BoxDecoration(
-                  //     color: AppColors.card(context),
-                  //     borderRadius: BorderRadius.circular(16),
-                  //     border: Border.all(color: AppColors.border(context)),
-                  //     boxShadow: [
-                  //       BoxShadow(
-                  //         color: Colors.black.withOpacity(isDark ? 0.16 : 0.06),
-                  //         blurRadius: 10,
-                  //         offset: const Offset(0, 3),
-                  //       ),
-                  //     ],
-                  //   ),
-                    // child: Row(
-                    //   children: [
-                    //     Container(
-                    //       width: 42,
-                    //       height: 42,
-                    //       decoration: BoxDecoration(
-                    //         color: AppColors.primary.withOpacity(0.14),
-                    //         borderRadius: BorderRadius.circular(14),
-                    //       ),
-                    //       child: Icon(
-                    //         Icons.newspaper_rounded,
-                    //         color: AppColors.primaryAlt,
-                    //       ),
-                    //     ),
-                    //     const SizedBox(width: 12),
-                    //     Expanded(
-                    //       child: Text(
-                    //         "${_items.length} stories available",
-                    //         style: TextStyle(
-                    //           color: AppColors.text(context),
-                    //           fontSize: 14,
-                    //           fontWeight: FontWeight.w700,
-                    //         ),
-                    //       ),
-                    //     ),
-                    //   ],
-                    // ),
-                  // ),
                   const SizedBox(height: 14),
                   ..._items.map(
                     (item) => Padding(
@@ -739,52 +692,6 @@ class _InlineSectionTitle extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.card(context),
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border(context)),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 18, color: AppColors.primaryAlt),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  color: AppColors.text(context),
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

@@ -85,7 +85,7 @@ class _SideMenuState extends State<SideMenu>
     final p = _profileManager.profile;
     if (p == null) return "Menu";
 
-    final name = (p.name ?? "").trim();
+    final name = p.name.trim();
     if (name.isNotEmpty) return name;
 
     return "Menu";
@@ -95,7 +95,7 @@ class _SideMenuState extends State<SideMenu>
     final p = _profileManager.profile;
     if (p == null) return "";
 
-    final mobile = (p.mobile ?? "").trim();
+    final mobile = p.mobile.trim();
     if (mobile.isNotEmpty) return mobile;
 
     return "";
